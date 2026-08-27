@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@theme {
+  /* Global default classes map (overridden per section theme) */
+  --color-bg-warm: #FAFAFA;
+  --color-bg-white: #FFFFFF;
+  --color-text-dark: #111111;
+  --color-text-muted: #666666;
+  --color-border-light: #E5E5E5;
+
+  /* Premium Dark Theme tokens */
+  --color-dark-bg: #0A0A0A;
+  --color-dark-panel: #0D0D0D;
+  --color-dark-border: #1A1A1A;
+  --color-dark-text-primary: #FFFFFF;
+  --color-dark-text-secondary: #9E9E9E;
+
+  /* Red Cardiology range */
+  --color-accent-red: #B42318;
+  --color-accent-red-hover: #E53935;
+  --color-accent-red-glow: #B423181F;
+
+  /* Blue Process range */
+  --color-accent-blue: #2E6F9E;
+  --color-accent-blue-hover: #3B8FC4;
+  --color-accent-blue-glow: #2E6F9E1A;
+
+  /* Typography fonts */
+  --font-display: var(--font-display-theme), serif;
+  --font-body: var(--font-body-theme), sans-serif;
+  --font-mono: var(--font-mono), monospace;
+
+  /* Motion animations */
+  --animate-fade-in: fadeIn 0.6s ease-out forwards;
+  --animate-slide-up: slideUp 0.7s ease-out forwards;
+  --animate-marquee: marquee 30s linear infinite;
+
+  @keyframes fadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes slideUp {
+    0% { opacity: 0; transform: translateY(30px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes marquee {
+    0% { transform: translateX(0%); }
+    100% { transform: translateX(-33.33%); }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border-light);
+  }
+
+  html {
+    scroll-behavior: auto;
+    background-color: #0A0A0A; /* Prevent flash on dark theme headers */
+  }
+
+  body {
+    background-color: var(--color-bg-warm);
+    color: var(--color-text-dark);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Custom dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background-color: #0A0A0A;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: #1A1A1A;
+    border: 2px solid #0A0A0A;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: #B42318;
+  }
+
+  ::selection {
+    background-color: #B4231833;
+    color: #FFFFFF;
+  }
+}
+
+@layer utilities {
+  .mask-gradient-horizontal {
+    mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 10%, black 90%, transparent 100%);
+  }
+
+  /* Glow backdrops */
+  .glow-red {
+    background: radial-gradient(circle, rgba(180,35,24,0.12) 0%, transparent 70%);
+    filter: blur(80px);
+  }
+
+  .glow-blue {
+    background: radial-gradient(circle, rgba(46,111,158,0.1) 0%, transparent 70%);
+    filter: blur(80px);
+  }
+
+  /* Cinematic easing (matching Framer Motion ease: [0.16, 1, 0.3, 1]) */
+  .ease-cinematic {
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Hide scrollbar utility */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Section rhythm: alternating dark/light */
+  .section-dark {
+    background-color: var(--color-dark-bg);
+    color: var(--color-dark-text-primary);
+    border-color: var(--color-dark-border);
+  }
+
+  .section-light {
+    background-color: var(--color-bg-warm);
+    color: var(--color-text-dark);
+    border-color: var(--color-border-light);
+  }
+}

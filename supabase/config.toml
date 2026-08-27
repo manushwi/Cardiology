@@ -1,0 +1,43 @@
+project_id = "your-project-id"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage", "auth"]
+max_rows = 1000
+extra_search_path = ["public", "extensions"]
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 15
+minor_version = 6
+
+[studio]
+enabled = true
+port = 54323
+api_url = "http://localhost:54321"
+
+[inbucket]
+enabled = true
+port = 54324
+pop3_port = 54325
+smtp_port = 54326
+
+[storage]
+enabled = true
+port = 54327
+file_size_limit = "50MiB"
+bucket_file_size_limit = "50MiB"
+
+[auth]
+enabled = true
+port = 54328
+jwt_secret = "your-jwt-secret"
+site_url = "http://localhost:3000"
+redirect_urls = ["http://localhost:3000/**", "http://localhost:3000/admin/**"]
+external_email_enabled = false
+external_phone_enabled = false
+
+[functions]
+enabled = false
