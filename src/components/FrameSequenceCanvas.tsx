@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useEffect, useRef, useState, useCallback } from "react";
-import { motion, MotionValue, useMotionValueEvent } from "framer-motion";
-import { clamp, mapRange } from "@/lib/utils";
+import { useEffect, useRef, useState, useCallback } from 'react';
+import { motion, MotionValue, useMotionValueEvent } from 'framer-motion';
+import { clamp, mapRange } from '@/lib/utils';
 
 interface FrameSequenceCanvasProps {
   scrollYProgress: MotionValue<number>;
@@ -12,22 +12,24 @@ interface FrameSequenceCanvasProps {
   loadingTitle?: string;
   loadingSubtitle?: string;
   accentColor?: string;
+  holdLastFrame?: number;
 }
 
 export function FrameSequenceCanvas({
   scrollYProgress,
   totalFrames,
   imageFolderPath,
-  backgroundColor = "#FFFFFF",
-  loadingTitle = "LOADING",
-  loadingSubtitle = "PLEASE WAIT",
-  accentColor = "#B42318",
+  backgroundColor = '#FFFFFF',
+  loadingTitle = 'LOADING',
+  loadingSubtitle = 'PLEASE WAIT',
+  accentColor = '#B42318',
+  holdLastFrame = 0.15,
 }: FrameSequenceCanvasProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imagesRef = useRef<HTMLImageElement[]>([]);
   const loadedCountRef = useRef(0);
-  const currentFrameRef = useRef(-1);
+  const currentFrameRef = useRef(0);
   const canvasSizeRef = useRef({ width: 0, height: 0 });
   const [isLoading, setIsLoading] = useState(true);
   const [loadProgress, setLoadProgress] = useState(0);
@@ -37,7 +39,7 @@ export function FrameSequenceCanvas({
       const canvas = canvasRef.current;
       if (!canvas) return;
 
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
       const { width: cssWidth, height: cssHeight } = canvasSizeRef.current;
@@ -150,12 +152,19 @@ export function FrameSequenceCanvas({
     return () => observer.disconnect();
   }, [isLoading, drawFrame]);
 
-  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+  useMotionValueEvent(scrollYProgress, 'change', (latest) => {
     const clamped = clamp(latest, 0, 1);
-    const frameIndex = Math.floor(
-      mapRange(clamped, 0, 1, 0, totalFrames - 1)
-    );
-    const clampedFrame = clamp(frameIndex, 0, totalFrames - 1);
+    const lastFrameIndex = totalFrames - 1;
+    const hold = clamp(holdLastFrame, 0, 0.9);
+
+    let frameIndex: number;
+    if (clamped >= 1 - hold) {
+      frameIndex = lastFrameIndex;
+    } else {
+      frameIndex = Math.floor(mapRange(clamped, 0, Math.max(1 - hold, 0.0001), 0, lastFrameIndex));
+    }
+
+    const clampedFrame = clamp(frameIndex, 0, lastFrameIndex);
 
     if (clampedFrame !== currentFrameRef.current) {
       currentFrameRef.current = clampedFrame;
@@ -166,16 +175,13 @@ export function FrameSequenceCanvas({
   });
 
   useEffect(() => {
-    if (!isLoading && currentFrameRef.current >= 0) {
+    if (!isLoading) {
       drawFrame(currentFrameRef.current);
     }
   }, [isLoading, drawFrame]);
 
   return (
-    <div
-      ref={wrapperRef}
-      className="absolute inset-0 z-0 w-full h-full"
-    >
+    <div ref={wrapperRef} className="absolute inset-0 z-0 h-full w-full">
       {isLoading ? (
         <div
           className="absolute inset-0 flex flex-col items-center justify-center"
@@ -183,20 +189,20 @@ export function FrameSequenceCanvas({
         >
           <div className="text-center">
             <p
-              className="text-4xl md:text-6xl font-bold tracking-tight mb-2"
-              style={{ color: "#111111" }}
+              className="mb-2 text-4xl font-bold tracking-tight md:text-6xl"
+              style={{ color: '#111111' }}
             >
               {loadingTitle}
             </p>
             <p
-              className="text-sm md:text-base tracking-widest uppercase mb-8"
-              style={{ color: "#666666" }}
+              className="mb-8 text-sm tracking-widest uppercase md:text-base"
+              style={{ color: '#666666' }}
             >
               {loadingSubtitle}
             </p>
             <div
-              className="w-64 h-[1px] relative overflow-hidden"
-              style={{ backgroundColor: "#E0E0E0" }}
+              className="relative h-[1px] w-64 overflow-hidden"
+              style={{ backgroundColor: '#E0E0E0' }}
             >
               <motion.div
                 className="absolute top-0 left-0 h-full"
@@ -206,20 +212,13 @@ export function FrameSequenceCanvas({
                 transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               />
             </div>
-            <p
-              className="text-xs tracking-wider uppercase mt-4"
-              style={{ color: "#666666" }}
-            >
+            <p className="mt-4 text-xs tracking-wider uppercase" style={{ color: '#666666' }}>
               {Math.round(loadProgress * 100)}%
             </p>
           </div>
         </div>
       ) : (
-        <canvas
-          ref={canvasRef}
-          className="w-full h-full block"
-          aria-hidden="true"
-        />
+        <canvas ref={canvasRef} className="block h-full w-full" aria-hidden="true" />
       )}
     </div>
   );

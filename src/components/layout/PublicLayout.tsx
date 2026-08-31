@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, createContext, useContext } from 'react';
+import React, { useState, createContext, useContext, useEffect } from 'react';
 import { ScrollProvider } from '@/lib/animations/ScrollProvider';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -17,6 +17,23 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [bookingReason, setBookingReason] = useState('');
 
+  // If the page was loaded via /book-appointment, open the scheduler automatically
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('book') === '1') {
+        const bookingReason = params.get('reason') || '';
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setBookingReason(bookingReason);
+        setBookingOpen(true);
+        const url = new URL(window.location.href);
+        url.searchParams.delete('book');
+        url.searchParams.delete('reason');
+        window.history.replaceState({}, '', url.toString());
+      }
+    }
+  }, []);
+
   const handleOpenBooking = (reason = '') => {
     setBookingReason(reason);
     setBookingOpen(true);
@@ -27,13 +44,13 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
       <ScrollProvider>
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 z-[1000] btn btn-primary"
+          className="btn btn-primary sr-only z-[1000] focus:not-sr-only focus:absolute focus:top-4 focus:left-4"
         >
           Skip to main content
         </a>
-        
+
         <Header onOpenBooking={() => handleOpenBooking()} />
-        
+
         <main id="main-content" className="min-h-screen pt-20 md:pt-24">
           {children}
         </main>

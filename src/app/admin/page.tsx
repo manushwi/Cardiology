@@ -1,9 +1,18 @@
 import { Metadata } from 'next';
-import { getDashboardStats } from '@/lib/mock-data';
+import { getDashboardStats } from '@/lib/supabase/queries';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import { Counter } from '@/components/animation/ScrollAnimated';
 import { cn } from '@/lib/utils';
-import { Stethoscope, Calendar, Clock, CheckCircle, XCircle, AlertTriangle, TrendingUp, FileText } from 'lucide-react';
+import {
+  Stethoscope,
+  Calendar,
+  Clock,
+  CheckCircle,
+  XCircle,
+  AlertTriangle,
+  TrendingUp,
+  FileText,
+} from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Dashboard | Nanobot Medical Admin',
@@ -52,28 +61,35 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-h1 font-display font-bold text-nanobot-text-primary">Dashboard</h1>
-          <p className="text-body text-nanobot-text-secondary mt-1">Welcome back. Here&apos;s an overview of your practice.</p>
+          <h1 className="text-h1 font-display text-nanobot-text-primary font-bold">Dashboard</h1>
+          <p className="text-body text-nanobot-text-secondary mt-1">
+            Welcome back. Here&apos;s an overview of your practice.
+          </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {statCards.map((stat, index) => (
           <Card key={stat.title} className="relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-transparent to-nanobot-electric-blue/5 rounded-full -translate-x-1/2 translate-y-1/2" aria-hidden="true" />
+            <div
+              className="to-nanobot-electric-blue/5 absolute top-0 right-0 h-24 w-24 -translate-x-1/2 translate-y-1/2 rounded-full bg-gradient-to-bl from-transparent"
+              aria-hidden="true"
+            />
             <CardContent className="relative">
-              <div className="flex items-start justify-between mb-4">
-                <div className={cn('w-12 h-12 rounded-xl flex items-center justify-center', stat.bg)}>
-                  <stat.icon className={cn('w-6 h-6', stat.color)} aria-hidden="true" />
+              <div className="mb-4 flex items-start justify-between">
+                <div
+                  className={cn('flex h-12 w-12 items-center justify-center rounded-xl', stat.bg)}
+                >
+                  <stat.icon className={cn('h-6 w-6', stat.color)} aria-hidden="true" />
                 </div>
-                <TrendingUp className={cn('w-5 h-5', stat.color)} aria-hidden="true" />
+                <TrendingUp className={cn('h-5 w-5', stat.color)} aria-hidden="true" />
               </div>
               <Counter
                 target={stat.value}
                 duration={1.5}
-                className="text-4xl md:text-5xl font-display font-bold text-nanobot-text-primary mb-2"
+                className="font-display text-nanobot-text-primary mb-2 text-4xl font-bold md:text-5xl"
               />
               <p className="text-body-sm text-nanobot-text-secondary">{stat.title}</p>
             </CardContent>
@@ -81,43 +97,62 @@ export default async function AdminDashboardPage() {
         ))}
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Recent Appointments</CardTitle>
           </CardHeader>
           <CardContent>
             {recentAppointments.length === 0 ? (
-              <div className="text-center py-8 text-nanobot-text-muted">
-                <Calendar className="w-12 h-12 mx-auto mb-4 text-nanobot-border" aria-hidden="true" />
+              <div className="text-nanobot-text-muted py-8 text-center">
+                <Calendar
+                  className="text-nanobot-border mx-auto mb-4 h-12 w-12"
+                  aria-hidden="true"
+                />
                 <p className="text-body">No recent appointments</p>
               </div>
             ) : (
               <div className="space-y-4">
                 {recentAppointments.map((apt) => (
-                  <div key={apt.id} className="flex items-center justify-between p-4 bg-nanobot-surface rounded-lg border border-nanobot-border">
+                  <div
+                    key={apt.id}
+                    className="bg-nanobot-surface border-nanobot-border flex items-center justify-between rounded-lg border p-4"
+                  >
                     <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 rounded-xl bg-nanobot-electric-blue/10 flex items-center justify-center">
-                        <Stethoscope className="w-6 h-6 text-nanobot-electric-blue" aria-hidden="true" />
+                      <div className="bg-nanobot-electric-blue/10 flex h-12 w-12 items-center justify-center rounded-xl">
+                        <Stethoscope
+                          className="text-nanobot-electric-blue h-6 w-6"
+                          aria-hidden="true"
+                        />
                       </div>
                       <div>
-                        <p className="font-body font-medium text-nanobot-text-primary">{apt.patient_name}</p>
-                        <p className="text-body-sm text-nanobot-text-secondary">{apt.patient_email}</p>
+                        <p className="font-body text-nanobot-text-primary font-medium">
+                          {apt.patient_name}
+                        </p>
+                        <p className="text-body-sm text-nanobot-text-secondary">
+                          {apt.patient_email}
+                        </p>
                       </div>
                     </div>
                     <div className="text-right">
-                      <span className={cn(
-                        'inline-flex items-center px-3 py-1 rounded-full text-body-sm font-medium',
-                        apt.status === 'confirmed' && 'bg-nanobot-success/10 text-nanobot-success',
-                        apt.status === 'pending' && 'bg-nanobot-warning/10 text-nanobot-warning',
-                        apt.status === 'completed' && 'bg-nanobot-electric-blue/10 text-nanobot-electric-blue',
-                        apt.status === 'cancelled' && 'bg-nanobot-error/10 text-nanobot-error',
-                        apt.status === 'rescheduled' && 'bg-nanobot-text-muted/10 text-nanobot-text-muted'
-                      )}>
+                      <span
+                        className={cn(
+                          'text-body-sm inline-flex items-center rounded-full px-3 py-1 font-medium',
+                          apt.status === 'confirmed' &&
+                            'bg-nanobot-success/10 text-nanobot-success',
+                          apt.status === 'pending' && 'bg-nanobot-warning/10 text-nanobot-warning',
+                          apt.status === 'completed' &&
+                            'bg-nanobot-electric-blue/10 text-nanobot-electric-blue',
+                          apt.status === 'cancelled' && 'bg-nanobot-error/10 text-nanobot-error',
+                          apt.status === 'rescheduled' &&
+                            'bg-nanobot-text-muted/10 text-nanobot-text-muted'
+                        )}
+                      >
                         {apt.status.charAt(0).toUpperCase() + apt.status.slice(1)}
                       </span>
                       <p className="text-body-sm text-nanobot-text-muted mt-1">
-                        {new Date(apt.appointment_date).toLocaleDateString()} at {apt.appointment_time}
+                        {new Date(apt.appointment_date).toLocaleDateString()} at{' '}
+                        {apt.appointment_time}
                       </p>
                     </div>
                   </div>
@@ -133,25 +168,60 @@ export default async function AdminDashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 gap-4">
-              <a href="/admin/appointments" className="card p-6 text-center hover:border-nanobot-electric-blue/50 transition-colors">
-                <Calendar className="w-10 h-10 mx-auto mb-3 text-nanobot-electric-blue" aria-hidden="true" />
-                <h3 className="text-h3 font-display font-semibold text-nanobot-text-primary mb-1">Manage Appointments</h3>
-                <p className="text-body-sm text-nanobot-text-secondary">View, confirm, reschedule</p>
+              <a
+                href="/admin/appointments"
+                className="card hover:border-nanobot-electric-blue/50 p-6 text-center transition-colors"
+              >
+                <Calendar
+                  className="text-nanobot-electric-blue mx-auto mb-3 h-10 w-10"
+                  aria-hidden="true"
+                />
+                <h3 className="text-h3 font-display text-nanobot-text-primary mb-1 font-semibold">
+                  Manage Appointments
+                </h3>
+                <p className="text-body-sm text-nanobot-text-secondary">
+                  View, confirm, reschedule
+                </p>
               </a>
-              <a href="/admin/availability" className="card p-6 text-center hover:border-nanobot-electric-blue/50 transition-colors">
-                <Clock className="w-10 h-10 mx-auto mb-3 text-nanobot-success" aria-hidden="true" />
-                <h3 className="text-h3 font-display font-semibold text-nanobot-text-primary mb-1">Set Availability</h3>
+              <a
+                href="/admin/availability"
+                className="card hover:border-nanobot-electric-blue/50 p-6 text-center transition-colors"
+              >
+                <Clock className="text-nanobot-success mx-auto mb-3 h-10 w-10" aria-hidden="true" />
+                <h3 className="text-h3 font-display text-nanobot-text-primary mb-1 font-semibold">
+                  Set Availability
+                </h3>
                 <p className="text-body-sm text-nanobot-text-secondary">Working hours, breaks</p>
               </a>
-              <a href="/admin/content" className="card p-6 text-center hover:border-nanobot-electric-blue/50 transition-colors">
-                <FileText className="w-10 h-10 mx-auto mb-3 text-nanobot-warning" aria-hidden="true" />
-                <h3 className="text-h3 font-display font-semibold text-nanobot-text-primary mb-1">Update Content</h3>
-                <p className="text-body-sm text-nanobot-text-secondary">Case studies, doctor info</p>
+              <a
+                href="/admin/content"
+                className="card hover:border-nanobot-electric-blue/50 p-6 text-center transition-colors"
+              >
+                <FileText
+                  className="text-nanobot-warning mx-auto mb-3 h-10 w-10"
+                  aria-hidden="true"
+                />
+                <h3 className="text-h3 font-display text-nanobot-text-primary mb-1 font-semibold">
+                  Update Content
+                </h3>
+                <p className="text-body-sm text-nanobot-text-secondary">
+                  Case studies, doctor info
+                </p>
               </a>
-              <a href="/admin/seo" className="card p-6 text-center hover:border-nanobot-electric-blue/50 transition-colors">
-                <TrendingUp className="w-10 h-10 mx-auto mb-3 text-nanobot-electric-blue" aria-hidden="true" />
-                <h3 className="text-h3 font-display font-semibold text-nanobot-text-primary mb-1">SEO Settings</h3>
-                <p className="text-body-sm text-nanobot-text-secondary">Meta tags, structured data</p>
+              <a
+                href="/admin/seo"
+                className="card hover:border-nanobot-electric-blue/50 p-6 text-center transition-colors"
+              >
+                <TrendingUp
+                  className="text-nanobot-electric-blue mx-auto mb-3 h-10 w-10"
+                  aria-hidden="true"
+                />
+                <h3 className="text-h3 font-display text-nanobot-text-primary mb-1 font-semibold">
+                  SEO Settings
+                </h3>
+                <p className="text-body-sm text-nanobot-text-secondary">
+                  Meta tags, structured data
+                </p>
               </a>
             </div>
           </CardContent>

@@ -7,12 +7,12 @@ export default function BookAppointmentRedirect() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/#appointment');
+    router.replace('/?book=1#contact');
   }, [router]);
 
   return (
-    <div className="min-h-screen bg-bg-warm flex items-center justify-center p-6 text-text-muted">
-      <p className="font-mono text-xs uppercase tracking-widest animate-pulse">
+    <div className="bg-bg-warm text-text-muted flex min-h-screen items-center justify-center p-6">
+      <p className="animate-pulse font-mono text-xs tracking-widest uppercase">
         Redirecting to booking system...
       </p>
     </div>

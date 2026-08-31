@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useRef } from "react";
-import { useScroll } from "framer-motion";
-import { FrameSequenceCanvas } from "./FrameSequenceCanvas";
+import { useRef } from 'react';
+import { useScroll } from 'framer-motion';
+import { FrameSequenceCanvas } from './FrameSequenceCanvas';
 
 export interface ScrollAnimationProps {
   totalFrames: number;
@@ -14,26 +14,28 @@ export interface ScrollAnimationProps {
   gradientColors?: [string, string, string];
   loadingTitle?: string;
   loadingSubtitle?: string;
+  holdLastFrame?: number;
   children?: React.ReactNode;
 }
 
 export function ScrollAnimation({
   totalFrames,
   imageFolderPath,
-  accentColor = "#B42318",
-  backgroundColor = "#FFFFFF",
-  scrollHeight = "600vh",
+  accentColor = '#B42318',
+  backgroundColor = '#FFFFFF',
+  scrollHeight = '300vh',
   gradientOverlay = true,
-  gradientColors = ["rgba(255,255,255,0.45)", "transparent", "rgba(255,255,255,0.75)"],
-  loadingTitle = "LOADING",
-  loadingSubtitle = "PLEASE WAIT",
+  gradientColors = ['rgba(255,255,255,0.45)', 'transparent', 'rgba(255,255,255,0.75)'],
+  loadingTitle = 'LOADING',
+  loadingSubtitle = 'PLEASE WAIT',
+  holdLastFrame = 0.15,
   children,
 }: ScrollAnimationProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ["start start", "end end"],
+    offset: ['start start', 'end end'],
   });
 
   return (
@@ -42,11 +44,14 @@ export function ScrollAnimation({
         ref={containerRef}
         style={{
           height: scrollHeight,
-          position: "relative",
+          position: 'relative',
         }}
         aria-label="Scroll animation experience"
       >
-        <div className="sticky top-0 h-screen w-full overflow-hidden">
+        <div
+          className="sticky top-0 h-screen w-full overflow-hidden"
+          style={{ willChange: 'transform' }}
+        >
           <FrameSequenceCanvas
             scrollYProgress={scrollYProgress}
             totalFrames={totalFrames}
@@ -55,11 +60,12 @@ export function ScrollAnimation({
             loadingTitle={loadingTitle}
             loadingSubtitle={loadingSubtitle}
             accentColor={accentColor}
+            holdLastFrame={holdLastFrame}
           />
 
           {gradientOverlay && (
             <div
-              className="absolute inset-0 pointer-events-none"
+              className="pointer-events-none absolute inset-0"
               style={{
                 zIndex: 5,
                 background: `linear-gradient(to bottom, ${gradientColors[0]} 0%, ${gradientColors[1]} 15%, ${gradientColors[1]} 80%, ${gradientColors[2]} 100%)`,
@@ -73,7 +79,7 @@ export function ScrollAnimation({
       {children && (
         <div
           style={{
-            position: "relative",
+            position: 'relative',
             zIndex: 20,
             backgroundColor,
           }}

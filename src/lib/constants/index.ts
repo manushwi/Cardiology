@@ -1,7 +1,22 @@
 export const APPOINTMENT_TYPES = [
-  { value: 'in-person', label: 'In-Person Consultation', description: 'Visit the clinic for a face-to-face consultation', duration: 30 },
-  { value: 'video', label: 'Video Consultation', description: 'Secure video call from the comfort of your home', duration: 30 },
-  { value: 'follow-up', label: 'Follow-up Consultation', description: 'Follow-up for existing treatment plan', duration: 20 },
+  {
+    value: 'in-person',
+    label: 'In-Person Consultation',
+    description: 'Visit the clinic for a face-to-face consultation',
+    duration: 30,
+  },
+  {
+    value: 'video',
+    label: 'Video Consultation',
+    description: 'Secure video call from the comfort of your home',
+    duration: 30,
+  },
+  {
+    value: 'follow-up',
+    label: 'Follow-up Consultation',
+    description: 'Follow-up for existing treatment plan',
+    duration: 20,
+  },
 ] as const;
 
 export const APPOINTMENT_STATUS = [
@@ -32,11 +47,12 @@ export const DAYS_OF_WEEK = [
 ] as const;
 
 export const SEO_DEFAULTS = {
-  siteName: 'Nanobot Medical',
-  defaultTitle: 'Cardiology Medical Animation Studio | Nanobot Medical',
-  defaultDescription: 'Premier medical animation studio specializing in cardiology visualizations, surgical procedures, and medical device animations for healthcare communication.',
-  defaultImage: '/assets/og-default.webp',
-  twitterHandle: '@nanobotmedical',
+  siteName: 'Dr. Saurabh Biswas Cardiology',
+  defaultTitle: 'Dr. Saurabh Biswas | Specialist Cardiologist & Consultant Physician',
+  defaultDescription:
+    'Private medical practice of Dr. Saurabh Biswas, specializing in clinical and interventional cardiology, heart failure care, pacing, and advanced diagnostics.',
+  defaultImage: '/assets/cardiac_tissue_bokeh.jpg',
+  twitterHandle: '@dr_saurabh_biswas',
 };
 
 export const ANIMATION_CONFIG = {

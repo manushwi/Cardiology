@@ -1,44 +1,47 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Mail, Phone, MapPin, Linkedin, Twitter, Instagram, Heart, ShieldAlert, MessageSquare } from 'lucide-react';
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Linkedin,
+  Twitter,
+  Instagram,
+  Heart,
+  ShieldAlert,
+  MessageSquare,
+} from 'lucide-react';
 import { siteData } from '@/data/siteData';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
-  const [showConsent, setShowConsent] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return !localStorage.getItem('dr_biswas_cookie_consent');
-    }
-    return false;
-  });
-
-  const handleAcceptConsent = () => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('dr_biswas_cookie_consent', 'accepted');
-      setShowConsent(false);
-    }
-  };
 
   return (
-    <footer className="bg-dark-bg border-t border-dark-border font-body relative text-white" role="contentinfo">
-      
+    <footer
+      className="bg-dark-bg border-dark-border font-body relative border-t text-white"
+      role="contentinfo"
+    >
       {/* Mega Footer Layout */}
-      <div className="max-w-[1400px] mx-auto px-6 md:px-12 py-16 md:py-24">
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 items-start">
-          
+      <div className="mx-auto max-w-[1400px] px-6 py-16 md:px-12 md:py-24">
+        <div className="grid grid-cols-1 items-start gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Logo & Info column */}
-          <div className="lg:col-span-4 space-y-6">
-            <Link href="/#" className="flex items-center gap-2" aria-label="Dr. Saurabh Biswas Cardiology Home">
-              <Heart className="w-5 h-5 text-accent-red fill-current" />
-              <span className="font-display text-lg font-extrabold tracking-wider text-white">DR. SAURABH BISWAS</span>
+          <div className="space-y-6 lg:col-span-4">
+            <Link
+              href="/#"
+              className="flex items-center gap-2"
+              aria-label="Dr. Saurabh Biswas Cardiology Home"
+            >
+              <Heart className="text-accent-red h-5 w-5 fill-current" />
+              <span className="font-display text-lg font-extrabold tracking-wider text-white">
+                DR. SAURABH BISWAS
+              </span>
             </Link>
-            
-            <p className="text-xs text-dark-text-secondary max-w-sm leading-relaxed font-light">
-              Personalized, evidence-based cardiology consulting and advanced cardiovascular interventions. Restoring patient quality of life with precise diagnostics.
+
+            <p className="text-dark-text-secondary max-w-sm text-xs leading-relaxed font-light">
+              Personalized, evidence-based cardiology consulting and advanced cardiovascular
+              interventions. Restoring patient quality of life with precise diagnostics.
             </p>
 
             <div className="flex gap-4 pt-2">
@@ -49,7 +52,7 @@ export function Footer() {
                 className="text-dark-text-secondary hover:text-accent-red transition-colors"
                 aria-label="LinkedIn"
               >
-                <Linkedin className="w-4.5 h-4.5" />
+                <Linkedin className="h-4.5 w-4.5" />
               </a>
               <a
                 href={siteData.doctor.social_links.twitter}
@@ -58,7 +61,7 @@ export function Footer() {
                 className="text-dark-text-secondary hover:text-accent-red transition-colors"
                 aria-label="Twitter"
               >
-                <Twitter className="w-4.5 h-4.5" />
+                <Twitter className="h-4.5 w-4.5" />
               </a>
               <a
                 href={siteData.doctor.social_links.instagram}
@@ -67,15 +70,15 @@ export function Footer() {
                 className="text-dark-text-secondary hover:text-accent-red transition-colors"
                 aria-label="Instagram"
               >
-                <Instagram className="w-4.5 h-4.5" />
+                <Instagram className="h-4.5 w-4.5" />
               </a>
             </div>
           </div>
 
           {/* Quick links sitemaps */}
-          <div className="lg:col-span-3 grid grid-cols-2 gap-8">
+          <div className="grid grid-cols-2 gap-8 lg:col-span-3">
             <div className="space-y-4">
-              <h3 className="text-[10px] font-mono tracking-widest font-bold text-white uppercase">
+              <h3 className="font-mono text-[10px] font-bold tracking-widest text-white uppercase">
                 CLINIC PAGES
               </h3>
               <ul className="space-y-2.5">
@@ -83,7 +86,7 @@ export function Footer() {
                   <li key={link.name}>
                     <Link
                       href={link.href}
-                      className="text-xs text-dark-text-secondary hover:text-accent-red transition-colors font-mono tracking-wider"
+                      className="text-dark-text-secondary hover:text-accent-red font-mono text-xs tracking-wider transition-colors"
                     >
                       {link.name.toUpperCase()}
                     </Link>
@@ -93,14 +96,14 @@ export function Footer() {
             </div>
 
             <div className="space-y-4">
-              <h3 className="text-[10px] font-mono tracking-widest font-bold text-white uppercase">
+              <h3 className="font-mono text-[10px] font-bold tracking-widest text-white uppercase">
                 HOURS
               </h3>
-              <ul className="space-y-2 text-xs text-dark-text-secondary font-light">
+              <ul className="text-dark-text-secondary space-y-2 text-xs font-light">
                 {siteData.doctor.workingHours.map((wh, idx) => (
                   <li key={idx}>
                     <p className="font-semibold text-white">{wh.days}</p>
-                    <p className="text-[11px] font-mono mt-0.5">{wh.hours}</p>
+                    <p className="mt-0.5 font-mono text-[11px]">{wh.hours}</p>
                   </li>
                 ))}
               </ul>
@@ -108,27 +111,31 @@ export function Footer() {
           </div>
 
           {/* Contact info column */}
-          <div className="lg:col-span-5 space-y-6" id="contact">
-            <h3 className="text-[10px] font-mono tracking-widest font-bold text-white uppercase">
+          <div className="space-y-6 lg:col-span-5" id="contact">
+            <h3 className="font-mono text-[10px] font-bold tracking-widest text-white uppercase">
               CONTACT & ADDRESS
             </h3>
-            
-            <div className="space-y-3.5 text-xs text-dark-text-secondary font-light">
+
+            <div className="text-dark-text-secondary space-y-3.5 text-xs font-light">
               <div className="flex items-start gap-3">
-                <MapPin className="w-4.5 h-4.5 text-accent-red mt-0.5 flex-shrink-0" />
-                <address className="not-italic leading-relaxed">
-                  {siteData.doctor.address}
-                </address>
+                <MapPin className="text-accent-red mt-0.5 h-4.5 w-4.5 flex-shrink-0" />
+                <address className="leading-relaxed not-italic">{siteData.doctor.address}</address>
               </div>
               <div className="flex items-center gap-3">
-                <Phone className="w-4.5 h-4.5 text-accent-red flex-shrink-0" />
-                <a href={`tel:${siteData.doctor.phone}`} className="hover:text-accent-red transition-colors font-mono">
+                <Phone className="text-accent-red h-4.5 w-4.5 flex-shrink-0" />
+                <a
+                  href={`tel:${siteData.doctor.phone}`}
+                  className="hover:text-accent-red font-mono transition-colors"
+                >
                   {siteData.doctor.phone}
                 </a>
               </div>
               <div className="flex items-center gap-3">
-                <Mail className="w-4.5 h-4.5 text-accent-red flex-shrink-0" />
-                <a href={`mailto:${siteData.doctor.email}`} className="hover:text-accent-red transition-colors font-mono">
+                <Mail className="text-accent-red h-4.5 w-4.5 flex-shrink-0" />
+                <a
+                  href={`mailto:${siteData.doctor.email}`}
+                  className="hover:text-accent-red font-mono transition-colors"
+                >
                   {siteData.doctor.email}
                 </a>
               </div>
@@ -137,67 +144,37 @@ export function Footer() {
             <div className="flex gap-4 pt-2">
               <a
                 href={`tel:${siteData.doctor.phone}`}
-                className="btn border border-dark-border hover:border-accent-red text-white flex items-center justify-center gap-2 text-[9px] font-mono tracking-wider font-semibold py-2.5 px-4 rounded-full bg-dark-panel transition-all"
+                className="btn border-dark-border hover:border-accent-red bg-dark-panel flex items-center justify-center gap-2 rounded-full border px-4 py-2.5 font-mono text-[9px] font-semibold tracking-wider text-white transition-all"
               >
-                <Phone className="w-3.5 h-3.5 text-accent-red" />
+                <Phone className="text-accent-red h-3.5 w-3.5" />
                 CALL CLINIC
               </a>
               <a
                 href={`https://wa.me/${siteData.doctor.phone.replace(/[^0-9]/g, '')}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn border border-dark-border hover:border-accent-red text-white flex items-center justify-center gap-2 text-[9px] font-mono tracking-wider font-semibold py-2.5 px-4 rounded-full bg-dark-panel transition-all"
+                className="btn border-dark-border hover:border-accent-red bg-dark-panel flex items-center justify-center gap-2 rounded-full border px-4 py-2.5 font-mono text-[9px] font-semibold tracking-wider text-white transition-all"
               >
-                <MessageSquare className="w-3.5 h-3.5 text-emerald-500" />
+                <MessageSquare className="h-3.5 w-3.5 text-emerald-500" />
                 WHATSAPP CHAT
               </a>
             </div>
           </div>
-
         </div>
 
         {/* Legal Disclaimer block */}
-        <div className="mt-16 pt-8 border-t border-dark-border flex flex-col sm:flex-row items-center justify-between gap-6 text-[10px] text-dark-text-secondary font-light leading-relaxed">
+        <div className="border-dark-border text-dark-text-secondary mt-16 flex flex-col items-center justify-between gap-6 border-t pt-8 text-[10px] leading-relaxed font-light sm:flex-row">
           <p>© {currentYear} Dr. Saurabh Biswas. All rights reserved.</p>
-          <div className="max-w-xl sm:text-right flex gap-3 items-start sm:items-center">
-            <ShieldAlert className="w-4 h-4 text-accent-red flex-shrink-0 mt-0.5 sm:mt-0" />
+          <div className="flex max-w-xl items-start gap-3 sm:items-center sm:text-right">
+            <ShieldAlert className="text-accent-red mt-0.5 h-4 w-4 flex-shrink-0 sm:mt-0" />
             <p className="italic">
-              Medical Disclaimer: The clinical visualizations and health notes presented on this site are for educational purposes. Results may vary. Consult a physician for custom diagnoses.
+              Medical Disclaimer: The clinical visualizations and health notes presented on this
+              site are for educational purposes. Results may vary. Consult a physician for custom
+              diagnoses.
             </p>
           </div>
         </div>
-
       </div>
-
-      {/* Sticky Cookie Consent Bar */}
-      <AnimatePresence>
-        {showConsent && (
-          <div className="fixed bottom-0 left-0 right-0 z-50 p-4 pointer-events-none">
-            <motion.div
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 50 }}
-              transition={{ duration: 0.5, ease: "easeOut" }}
-              className="max-w-4xl mx-auto bg-dark-panel border border-dark-border p-4 rounded-lg shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4 pointer-events-auto z-50 text-white"
-            >
-              <div className="flex items-start sm:items-center gap-3">
-                <ShieldAlert className="w-5 h-5 text-accent-red flex-shrink-0 mt-0.5 sm:mt-0" />
-                <p className="text-[11px] text-dark-text-secondary font-light leading-relaxed">
-                  We use cookies and mock database identifiers to prevent double-booking and secure slots local-time conversions. By browsing this clinical Practice Page, you consent to our security policies.
-                </p>
-              </div>
-
-              <button
-                onClick={handleAcceptConsent}
-                className="btn px-5 py-2 text-[10px] font-mono tracking-widest font-bold bg-accent-red hover:bg-accent-red-hover rounded-full transition-colors focus:outline-none cursor-pointer text-white"
-              >
-                ACCEPT CONSENT
-              </button>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
     </footer>
   );
 }

@@ -1,5 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDoctorProfile, getAvailability, getBlockedDates, createAppointment, getAppointments, updateAppointment } from '@/lib/mock-data';
+import { getAdminSession } from '@/lib/supabase/admin-auth';
+import {
+  getDoctorProfile,
+  getAvailability,
+  getBlockedDates,
+  createAppointment,
+  getAppointments,
+  updateAppointment,
+} from '@/lib/supabase/queries';
 import { sendBookingConfirmation } from '@/lib/notifications';
 import { getAvailableSlots, formatDate, formatTime } from '@/lib/utils';
 import { z } from 'zod';
@@ -19,13 +27,24 @@ const createAppointmentSchema = z.object({
 
 const updateAppointmentSchema = z.object({
   status: z.enum(['pending', 'confirmed', 'rescheduled', 'completed', 'cancelled']).optional(),
-  appointment_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  appointment_time: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+  appointment_date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  appointment_time: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .optional(),
   notes: z.string().optional(),
 });
 
 export async function GET(request: NextRequest) {
   try {
+    const session = await getAdminSession();
+    if (!session) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
+
     const searchParams = request.nextUrl.searchParams;
     const status = searchParams.get('status') || undefined;
     const date = searchParams.get('date') || undefined;
@@ -74,8 +93,13 @@ export async function POST(request: NextRequest) {
       getAppointments({ date }),
     ]);
 
-    const blockedDateStrings = blockedDatesResult.map(bd => bd.date);
-    const availableSlots = getAvailableSlots(date, availability, blockedDateStrings, existingAppointments.data);
+    const blockedDateStrings = blockedDatesResult.map((bd) => bd.date);
+    const availableSlots = getAvailableSlots(
+      date,
+      availability,
+      blockedDateStrings,
+      existingAppointments.data
+    );
 
     if (!availableSlots.includes(time)) {
       return NextResponse.json(
@@ -147,6 +171,11 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
+    const session = await getAdminSession();
+    if (!session) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
+
     const body = await request.json();
     const { id, ...updates } = body;
 

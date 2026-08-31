@@ -1,6 +1,6 @@
 import { sendAppointmentWhatsAppNotifications } from './whatsapp';
 import { sendAppointmentEmails } from './email';
-import { getDoctorProfile } from '@/lib/mock-data';
+import { getDoctorProfile } from '@/lib/supabase/queries';
 import type { DoctorProfile } from '@/types';
 
 export interface NotificationData {
@@ -18,7 +18,14 @@ export interface NotificationData {
   doctor_phone?: string;
 }
 
-function mapToEmailData(data: NotificationData & { doctor_name: string; clinic_info: string; clinic_address: string; doctor_phone: string }) {
+function mapToEmailData(
+  data: NotificationData & {
+    doctor_name: string;
+    clinic_info: string;
+    clinic_address: string;
+    doctor_phone: string;
+  }
+) {
   return {
     patientName: data.patient_name,
     patientEmail: data.patient_email,
@@ -35,8 +42,14 @@ function mapToEmailData(data: NotificationData & { doctor_name: string; clinic_i
 }
 
 export async function sendAllNotifications(data: NotificationData): Promise<{
-  whatsapp: { patient: { success: boolean; error?: string }; doctor: { success: boolean; error?: string } };
-  email: { patient: { success: boolean; error?: string }; doctor: { success: boolean; error?: string } };
+  whatsapp: {
+    patient: { success: boolean; error?: string };
+    doctor: { success: boolean; error?: string };
+  };
+  email: {
+    patient: { success: boolean; error?: string };
+    doctor: { success: boolean; error?: string };
+  };
 }> {
   const doctorProfile = await getDoctorProfile();
 
@@ -57,18 +70,20 @@ export async function sendAllNotifications(data: NotificationData): Promise<{
   ]);
 
   return {
-    whatsapp: whatsappResult.status === 'fulfilled'
-      ? whatsappResult.value
-      : {
-          patient: { success: false, error: whatsappResult.reason?.message },
-          doctor: { success: false, error: whatsappResult.reason?.message },
-        },
-    email: emailResult.status === 'fulfilled'
-      ? emailResult.value
-      : {
-          patient: { success: false, error: emailResult.reason?.message },
-          doctor: { success: false, error: emailResult.reason?.message },
-        },
+    whatsapp:
+      whatsappResult.status === 'fulfilled'
+        ? whatsappResult.value
+        : {
+            patient: { success: false, error: whatsappResult.reason?.message },
+            doctor: { success: false, error: whatsappResult.reason?.message },
+          },
+    email:
+      emailResult.status === 'fulfilled'
+        ? emailResult.value
+        : {
+            patient: { success: false, error: emailResult.reason?.message },
+            doctor: { success: false, error: emailResult.reason?.message },
+          },
   };
 }
 

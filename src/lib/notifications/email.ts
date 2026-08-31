@@ -80,13 +80,13 @@ function patientConfirmationTemplate(data: AppointmentEmailData): string {
     <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Appointment Confirmed - Nanobot Medical</title>
+      <title>Appointment Confirmed - Dr. Saurabh Biswas Cardiology</title>
       ${getEmailStyles()}
     </head>
     <body>
       <div class="container">
         <div class="header">
-          <div class="logo">Nanobot Medical</div>
+          <div class="logo">Dr. Saurabh Biswas</div>
         </div>
         <div class="content">
           <h1 class="greeting">Appointment Confirmed</h1>
@@ -116,12 +116,16 @@ function patientConfirmationTemplate(data: AppointmentEmailData): string {
               <span class="detail-label">Location</span>
               <span class="detail-value">${data.clinicInfo}</span>
             </div>
-            ${data.reason ? `
+            ${
+              data.reason
+                ? `
             <div class="detail-row">
               <span class="detail-label">Reason</span>
               <span class="detail-value">${data.reason}</span>
             </div>
-            ` : ''}
+            `
+                : ''
+            }
           </div>
 
           <p class="message">
@@ -140,7 +144,7 @@ function patientConfirmationTemplate(data: AppointmentEmailData): string {
           </div>
         </div>
         <div class="footer">
-          <p class="footer-text">Nanobot Medical - Cardiology Medical Animation Studio</p>
+          <p class="footer-text">Dr. Saurabh Biswas - Consultant Interventional Cardiologist</p>
           <div class="footer-links">
             <a href="${process.env['NEXT_PUBLIC_SITE_URL']}">Website</a>
             <a href="mailto:${FROM_EMAIL}">Contact</a>
@@ -160,13 +164,13 @@ function doctorNotificationTemplate(data: AppointmentEmailData): string {
     <head>
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>New Appointment - Nanobot Medical</title>
+      <title>New Appointment - Dr. Saurabh Biswas Cardiology</title>
       ${getEmailStyles()}
     </head>
     <body>
       <div class="container">
         <div class="header">
-          <div class="logo">Nanobot Medical</div>
+          <div class="logo">Dr. Saurabh Biswas</div>
         </div>
         <div class="content">
           <h1 class="greeting">New Appointment Booked</h1>
@@ -212,7 +216,7 @@ function doctorNotificationTemplate(data: AppointmentEmailData): string {
           </div>
         </div>
         <div class="footer">
-          <p class="footer-text">Nanobot Medical - Admin Notification</p>
+          <p class="footer-text">Dr. Saurabh Biswas - Admin Notification</p>
         </div>
       </div>
     </body>
@@ -220,7 +224,9 @@ function doctorNotificationTemplate(data: AppointmentEmailData): string {
   `;
 }
 
-export async function sendPatientConfirmationEmail(data: AppointmentEmailData): Promise<{ success: boolean; error?: string }> {
+export async function sendPatientConfirmationEmail(
+  data: AppointmentEmailData
+): Promise<{ success: boolean; error?: string }> {
   if (!process.env['RESEND_API_KEY']) {
     console.warn('Resend API key not configured');
     return { success: false, error: 'Email service not configured' };
@@ -229,9 +235,9 @@ export async function sendPatientConfirmationEmail(data: AppointmentEmailData): 
   try {
     const resend = getResendClient();
     const result = await resend.emails.send({
-      from: `Nanobot Medical <${FROM_EMAIL}>`,
+      from: `Dr. Saurabh Biswas <${FROM_EMAIL}>`,
       to: data.patientEmail,
-      subject: `Appointment Confirmed - ${data.bookingReference} | Nanobot Medical`,
+      subject: `Appointment Confirmed - ${data.bookingReference} | Dr. Saurabh Biswas Cardiology`,
       html: patientConfirmationTemplate(data),
     });
 
@@ -247,7 +253,9 @@ export async function sendPatientConfirmationEmail(data: AppointmentEmailData): 
   }
 }
 
-export async function sendDoctorNotificationEmail(data: AppointmentEmailData): Promise<{ success: boolean; error?: string }> {
+export async function sendDoctorNotificationEmail(
+  data: AppointmentEmailData
+): Promise<{ success: boolean; error?: string }> {
   if (!process.env['RESEND_API_KEY']) {
     console.warn('Resend API key not configured');
     return { success: false, error: 'Email service not configured' };
@@ -256,9 +264,9 @@ export async function sendDoctorNotificationEmail(data: AppointmentEmailData): P
   try {
     const resend = getResendClient();
     const result = await resend.emails.send({
-      from: `Nanobot Medical <${FROM_EMAIL}>`,
+      from: `Dr. Saurabh Biswas <${FROM_EMAIL}>`,
       to: DOCTOR_EMAIL,
-      subject: `New Appointment: ${data.patientName} - ${data.bookingReference}`,
+      subject: `New Appointment: ${data.patientName} - ${data.bookingReference} | Dr. Saurabh Biswas Cardiology`,
       html: doctorNotificationTemplate(data),
     });
 
@@ -284,7 +292,13 @@ export async function sendAppointmentEmails(data: AppointmentEmailData): Promise
   ]);
 
   return {
-    patient: patientResult.status === 'fulfilled' ? patientResult.value : { success: false, error: patientResult.reason?.message },
-    doctor: doctorResult.status === 'fulfilled' ? doctorResult.value : { success: false, error: doctorResult.reason?.message },
+    patient:
+      patientResult.status === 'fulfilled'
+        ? patientResult.value
+        : { success: false, error: patientResult.reason?.message },
+    doctor:
+      doctorResult.status === 'fulfilled'
+        ? doctorResult.value
+        : { success: false, error: doctorResult.reason?.message },
   };
 }

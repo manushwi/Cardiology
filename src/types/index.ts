@@ -109,6 +109,23 @@ export interface Admin {
   created_at: string;
 }
 
+export type ReviewStatus = 'pending' | 'published' | 'rejected';
+
+export interface Review {
+  id: string;
+  patient_name: string;
+  condition: string | null;
+  rating: number;
+  quote: string;
+  consent_granted: boolean;
+  contact_email: string | null;
+  avatar_url: string | null;
+  status: ReviewStatus;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
 export type BookingStep = 'doctor' | 'type' | 'date' | 'time' | 'details' | 'contact' | 'confirm';
 
 export interface BookingState {

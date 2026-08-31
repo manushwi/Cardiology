@@ -26,12 +26,22 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env['NEXT_PUBLIC_SITE_URL'] || 'http://localhost:3000'),
+  applicationName: 'Dr. Saurabh Biswas Cardiology',
   title: {
     default: 'Dr. Saurabh Biswas | Specialist Cardiologist & Consultant Physician',
     template: '%s | Dr. Saurabh Biswas',
   },
-  description: 'Private medical practice of Dr. Saurabh Biswas, Consultant Interventional Cardiologist. Specializing in coronary angioplasties, pacing, valvular care, and preventative diagnostics.',
-  keywords: ['cardiologist kolkata', 'Dr Saurabh Biswas', 'angioplasty', 'pacemaker implant', 'heart doctor', 'cardiac clinic salt lake', 'cardiologist online booking'],
+  description:
+    'Private medical practice of Dr. Saurabh Biswas, Consultant Interventional Cardiologist. Specializing in coronary angioplasties, pacing, valvular care, and preventative diagnostics.',
+  keywords: [
+    'cardiologist kolkata',
+    'Dr Saurabh Biswas',
+    'angioplasty',
+    'pacemaker implant',
+    'heart doctor',
+    'cardiac clinic salt lake',
+    'cardiologist online booking',
+  ],
   authors: [{ name: 'Dr. Saurabh Biswas' }],
   creator: 'Dr. Saurabh Biswas',
   publisher: 'Dr. Saurabh Biswas',
@@ -52,10 +62,11 @@ export const metadata: Metadata = {
     url: '/',
     siteName: 'Dr. Saurabh Biswas Cardiology Clinic',
     title: 'Dr. Saurabh Biswas | Specialist Cardiologist & Consultant Physician',
-    description: 'Private medical practice of Dr. Saurabh Biswas, specializing in clinical and interventional cardiology, heart failure care, and advanced diagnostics.',
+    description:
+      'Private medical practice of Dr. Saurabh Biswas, specializing in clinical and interventional cardiology, heart failure care, and advanced diagnostics.',
     images: [
       {
-        url: '/assets/og-default.webp',
+        url: '/assets/cardiac_tissue_bokeh.jpg',
         width: 1200,
         height: 630,
         alt: 'Dr. Saurabh Biswas Cardiology Clinic',
@@ -65,8 +76,9 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Dr. Saurabh Biswas | Specialist Cardiologist & Consultant Physician',
-    description: 'Private medical practice of Dr. Saurabh Biswas, specializing in clinical and interventional cardiology.',
-    images: ['/assets/og-default.webp'],
+    description:
+      'Private medical practice of Dr. Saurabh Biswas, specializing in clinical and interventional cardiology.',
+    images: ['/assets/cardiac_tissue_bokeh.jpg'],
   },
 };
 
@@ -77,11 +89,7 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   const fontClass = `${manrope.variable} ${playfair.variable} ${jetbrainsMono.variable}`;
 
   return (
@@ -90,7 +98,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className="min-h-screen bg-bg-warm text-text-dark antialiased">
+      <body className="bg-bg-warm text-text-dark min-h-screen antialiased">
         <PublicLayout>{children}</PublicLayout>
       </body>
     </html>
