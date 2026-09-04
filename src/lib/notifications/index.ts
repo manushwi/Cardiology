@@ -1,7 +1,5 @@
-import { sendAppointmentWhatsAppNotifications } from './whatsapp';
-import { sendAppointmentEmails } from './email';
+import { sendAppointmentEmails, sendStatusChangeEmail, type AppointmentStatus } from './email';
 import { getDoctorProfile } from '@/lib/supabase/queries';
-import type { DoctorProfile } from '@/types';
 
 export interface NotificationData {
   patient_name: string;
@@ -15,7 +13,6 @@ export interface NotificationData {
   doctor_name?: string;
   clinic_info?: string;
   clinic_address?: string;
-  doctor_phone?: string;
 }
 
 function mapToEmailData(
@@ -23,7 +20,6 @@ function mapToEmailData(
     doctor_name: string;
     clinic_info: string;
     clinic_address: string;
-    doctor_phone: string;
   }
 ) {
   return {
@@ -41,76 +37,66 @@ function mapToEmailData(
   };
 }
 
-export async function sendAllNotifications(data: NotificationData): Promise<{
-  whatsapp: {
-    patient: { success: boolean; error?: string };
-    doctor: { success: boolean; error?: string };
-  };
-  email: {
-    patient: { success: boolean; error?: string };
-    doctor: { success: boolean; error?: string };
-  };
-}> {
+async function buildEmailData(data: NotificationData) {
   const doctorProfile = await getDoctorProfile();
 
   const notificationData = {
     ...data,
-    doctor_name: doctorProfile?.name || 'Dr. Cardiologist',
-    clinic_info: doctorProfile?.contact_details?.address || 'Nanobot Medical Clinic',
-    clinic_address: doctorProfile?.clinic_address || 'Nanobot Medical Clinic',
-    doctor_phone: doctorProfile?.contact_details?.phone || '',
+    doctor_name: data.doctor_name || doctorProfile?.name || 'Dr. Cardiologist',
+    clinic_info: data.clinic_info || doctorProfile?.contact_details?.address || 'Nanobot Medical Clinic',
+    clinic_address: data.clinic_address || doctorProfile?.clinic_address || 'Nanobot Medical Clinic',
   };
 
-  const emailData = mapToEmailData(notificationData);
+  return mapToEmailData(notificationData);
+}
 
-  // Send notifications in parallel with retry logic
-  const [whatsappResult, emailResult] = await Promise.allSettled([
-    sendAppointmentWhatsAppNotifications(notificationData),
-    sendAppointmentEmails(emailData),
-  ]);
+export async function sendAppointmentEmailNotifications(data: NotificationData): Promise<{
+  patient: { success: boolean; error?: string };
+  doctor: { success: boolean; error?: string };
+}> {
+  const emailData = await buildEmailData(data);
+  return sendAppointmentEmails(emailData);
+}
+
+export async function sendBookingConfirmation(data: NotificationData): Promise<{
+  success: boolean;
+  results: {
+    patient: { success: boolean; error?: string };
+    doctor: { success: boolean; error?: string };
+  };
+}> {
+  const emailResults = await sendAppointmentEmailNotifications(data);
+
+  const success = emailResults.patient.success || emailResults.doctor.success;
+
+  console.log('Email notification results:', {
+    bookingReference: data.booking_reference,
+    patient: emailResults.patient.success,
+    doctor: emailResults.doctor.success,
+  });
 
   return {
-    whatsapp:
-      whatsappResult.status === 'fulfilled'
-        ? whatsappResult.value
-        : {
-            patient: { success: false, error: whatsappResult.reason?.message },
-            doctor: { success: false, error: whatsappResult.reason?.message },
-          },
-    email:
-      emailResult.status === 'fulfilled'
-        ? emailResult.value
-        : {
-            patient: { success: false, error: emailResult.reason?.message },
-            doctor: { success: false, error: emailResult.reason?.message },
-          },
+    success,
+    results: emailResults,
   };
 }
 
-export async function sendBookingConfirmation(
+export async function sendStatusChangeNotifications(
+  status: AppointmentStatus,
   data: NotificationData
-): Promise<{ success: boolean; results: Awaited<ReturnType<typeof sendAllNotifications>> }> {
-  const results = await sendAllNotifications(data);
+): Promise<{ success: boolean; results: { email: { success: boolean; error?: string } } }> {
+  const emailData = await buildEmailData(data);
 
-  const whatsappSuccess = results.whatsapp.patient.success || results.whatsapp.doctor.success;
-  const emailSuccess = results.email.patient.success || results.email.doctor.success;
+  const emailResult = await sendStatusChangeEmail(status, emailData);
 
-  // Log results for monitoring
-  console.log('Notification results:', {
+  console.log('Status change notification results:', {
     bookingReference: data.booking_reference,
-    whatsapp: {
-      patient: results.whatsapp.patient.success,
-      doctor: results.whatsapp.doctor.success,
-    },
-    email: {
-      patient: results.email.patient.success,
-      doctor: results.email.doctor.success,
-    },
+    status,
+    email: emailResult.success,
   });
 
-  // Return success if at least one channel worked for patient
   return {
-    success: whatsappSuccess || emailSuccess,
-    results,
+    success: emailResult.success,
+    results: { email: emailResult },
   };
 }

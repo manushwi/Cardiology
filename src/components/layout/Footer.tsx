@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Mail,
@@ -18,13 +18,52 @@ import { siteData } from '@/data/siteData';
 export function Footer() {
   const currentYear = new Date().getFullYear();
 
+  const [address, setAddress] = useState(siteData.doctor.address);
+  const [phone, setPhone] = useState(siteData.doctor.phone);
+  const [email, setEmail] = useState(siteData.doctor.email);
+  const [lat, setLat] = useState<number | null>(null);
+  const [lng, setLng] = useState<number | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/doctor-profile', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((json) => {
+        if (cancelled || !json.success || !json.data) return;
+        const p = json.data;
+        const liveAddress =
+          p.clinic_address || p.contact_details?.address || siteData.doctor.address;
+        setAddress(liveAddress);
+        if (p.contact_details?.phone) setPhone(p.contact_details.phone);
+        if (p.contact_details?.email) setEmail(p.contact_details.email);
+        if (p.clinic_lat != null) setLat(p.clinic_lat);
+        if (p.clinic_lng != null) setLng(p.clinic_lng);
+      })
+      .catch(() => {
+        /* keep defaults */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const mapQuery =
+    lat != null && lng != null
+      ? `${lat},${lng}`
+      : address
+        ? encodeURIComponent(address)
+        : null;
+  const mapSrc = mapQuery
+    ? `https://maps.google.com/maps?q=${mapQuery}&z=16&output=embed`
+    : undefined;
+
   return (
     <footer
       className="bg-dark-bg border-dark-border font-body relative border-t text-white"
       role="contentinfo"
     >
       {/* Mega Footer Layout */}
-      <div className="mx-auto max-w-[1400px] px-6 py-16 md:px-12 md:py-24">
+      <div className="mx-auto w-full max-w-[1400px] px-6 py-16 md:px-12 md:py-24">
         <div className="grid grid-cols-1 items-start gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           {/* Logo & Info column */}
           <div className="space-y-6 lg:col-span-4">
@@ -33,7 +72,7 @@ export function Footer() {
               className="flex items-center gap-2"
               aria-label="Dr. Saurabh Biswas Cardiology Home"
             >
-              <Heart className="text-accent-red h-5 w-5 fill-current" />
+              <Heart className="text-accent h-5 w-5 fill-current" />
               <span className="font-display text-lg font-extrabold tracking-wider text-white">
                 DR. SAURABH BISWAS
               </span>
@@ -49,7 +88,7 @@ export function Footer() {
                 href={siteData.doctor.social_links.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-dark-text-secondary hover:text-accent-red transition-colors"
+                className="text-dark-text-secondary hover:text-accent transition-colors"
                 aria-label="LinkedIn"
               >
                 <Linkedin className="h-4.5 w-4.5" />
@@ -58,7 +97,7 @@ export function Footer() {
                 href={siteData.doctor.social_links.twitter}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-dark-text-secondary hover:text-accent-red transition-colors"
+                className="text-dark-text-secondary hover:text-accent transition-colors"
                 aria-label="Twitter"
               >
                 <Twitter className="h-4.5 w-4.5" />
@@ -67,7 +106,7 @@ export function Footer() {
                 href={siteData.doctor.social_links.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-dark-text-secondary hover:text-accent-red transition-colors"
+                className="text-dark-text-secondary hover:text-accent transition-colors"
                 aria-label="Instagram"
               >
                 <Instagram className="h-4.5 w-4.5" />
@@ -76,7 +115,7 @@ export function Footer() {
           </div>
 
           {/* Quick links sitemaps */}
-          <div className="grid grid-cols-2 gap-8 lg:col-span-3">
+          <div className="grid lg:col-span-3">
             <div className="space-y-4">
               <h3 className="font-mono text-[10px] font-bold tracking-widest text-white uppercase">
                 CLINIC PAGES
@@ -86,7 +125,7 @@ export function Footer() {
                   <li key={link.name}>
                     <Link
                       href={link.href}
-                      className="text-dark-text-secondary hover:text-accent-red font-mono text-xs tracking-wider transition-colors"
+                      className="text-dark-text-secondary hover:text-accent font-mono text-xs tracking-wider transition-colors"
                     >
                       {link.name.toUpperCase()}
                     </Link>
@@ -95,19 +134,6 @@ export function Footer() {
               </ul>
             </div>
 
-            <div className="space-y-4">
-              <h3 className="font-mono text-[10px] font-bold tracking-widest text-white uppercase">
-                HOURS
-              </h3>
-              <ul className="text-dark-text-secondary space-y-2 text-xs font-light">
-                {siteData.doctor.workingHours.map((wh, idx) => (
-                  <li key={idx}>
-                    <p className="font-semibold text-white">{wh.days}</p>
-                    <p className="mt-0.5 font-mono text-[11px]">{wh.hours}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
 
           {/* Contact info column */}
@@ -118,47 +144,69 @@ export function Footer() {
 
             <div className="text-dark-text-secondary space-y-3.5 text-xs font-light">
               <div className="flex items-start gap-3">
-                <MapPin className="text-accent-red mt-0.5 h-4.5 w-4.5 flex-shrink-0" />
-                <address className="leading-relaxed not-italic">{siteData.doctor.address}</address>
+                <MapPin className="text-accent mt-0.5 h-4.5 w-4.5 flex-shrink-0" />
+                <address className="leading-relaxed not-italic">{address}</address>
               </div>
               <div className="flex items-center gap-3">
-                <Phone className="text-accent-red h-4.5 w-4.5 flex-shrink-0" />
+                <Phone className="text-accent h-4.5 w-4.5 flex-shrink-0" />
                 <a
-                  href={`tel:${siteData.doctor.phone}`}
-                  className="hover:text-accent-red font-mono transition-colors"
+                  href={`tel:${phone}`}
+                  className="hover:text-accent font-mono transition-colors"
                 >
-                  {siteData.doctor.phone}
+                  {phone}
                 </a>
               </div>
               <div className="flex items-center gap-3">
-                <Mail className="text-accent-red h-4.5 w-4.5 flex-shrink-0" />
+                <Mail className="text-accent h-4.5 w-4.5 flex-shrink-0" />
                 <a
-                  href={`mailto:${siteData.doctor.email}`}
-                  className="hover:text-accent-red font-mono transition-colors"
+                  href={`mailto:${email}`}
+                  className="hover:text-accent font-mono transition-colors"
                 >
-                  {siteData.doctor.email}
+                  {email}
                 </a>
               </div>
             </div>
 
-            <div className="flex gap-4 pt-2">
+            <div className="flex flex-wrap gap-4 pt-2">
               <a
-                href={`tel:${siteData.doctor.phone}`}
-                className="btn border-dark-border hover:border-accent-red bg-dark-panel flex items-center justify-center gap-2 rounded-full border px-4 py-2.5 font-mono text-[9px] font-semibold tracking-wider text-white transition-all"
+                href={`tel:${phone}`}
+                className="btn border-dark-border hover:border-accent bg-dark-panel flex items-center justify-center gap-2 rounded-full border px-4 py-2.5 font-mono text-[9px] font-semibold tracking-wider text-white transition-all"
               >
-                <Phone className="text-accent-red h-3.5 w-3.5" />
+                <Phone className="text-accent h-3.5 w-3.5" />
                 CALL CLINIC
               </a>
               <a
-                href={`https://wa.me/${siteData.doctor.phone.replace(/[^0-9]/g, '')}`}
+                href={`https://wa.me/${phone.replace(/[^0-9]/g, '')}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn border-dark-border hover:border-accent-red bg-dark-panel flex items-center justify-center gap-2 rounded-full border px-4 py-2.5 font-mono text-[9px] font-semibold tracking-wider text-white transition-all"
+                className="btn border-dark-border hover:border-accent bg-dark-panel flex items-center justify-center gap-2 rounded-full border px-4 py-2.5 font-mono text-[9px] font-semibold tracking-wider text-white transition-all"
               >
                 <MessageSquare className="h-3.5 w-3.5 text-emerald-500" />
                 WHATSAPP CHAT
               </a>
             </div>
+
+            {/* Location Map */}
+            {mapSrc && (
+              <div className="overflow-hidden rounded-2xl border border-dark-border pt-2">
+                <div className="flex items-center gap-2 px-4 py-3">
+                  <MapPin className="text-accent h-4 w-4" />
+                  <h4 className="font-mono text-[10px] font-bold tracking-widest text-white uppercase">
+                    Clinic Location
+                  </h4>
+                </div>
+                <iframe
+                  title="Clinic location map"
+                  src={mapSrc}
+                  width="100%"
+                  height="220"
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="block w-full border-0"
+                />
+              </div>
+            )}
           </div>
         </div>
 
@@ -166,7 +214,7 @@ export function Footer() {
         <div className="border-dark-border text-dark-text-secondary mt-16 flex flex-col items-center justify-between gap-6 border-t pt-8 text-[10px] leading-relaxed font-light sm:flex-row">
           <p>© {currentYear} Dr. Saurabh Biswas. All rights reserved.</p>
           <div className="flex max-w-xl items-start gap-3 sm:items-center sm:text-right">
-            <ShieldAlert className="text-accent-red mt-0.5 h-4 w-4 flex-shrink-0 sm:mt-0" />
+            <ShieldAlert className="text-accent mt-0.5 h-4 w-4 flex-shrink-0 sm:mt-0" />
             <p className="italic">
               Medical Disclaimer: The clinical visualizations and health notes presented on this
               site are for educational purposes. Results may vary. Consult a physician for custom

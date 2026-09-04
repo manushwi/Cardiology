@@ -22,7 +22,7 @@ export function FrameSequenceCanvas({
   backgroundColor = '#FFFFFF',
   loadingTitle = 'LOADING',
   loadingSubtitle = 'PLEASE WAIT',
-  accentColor = '#B42318',
+  accentColor = '#2e6f9e',
   holdLastFrame = 0.15,
 }: FrameSequenceCanvasProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);

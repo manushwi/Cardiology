@@ -16,7 +16,7 @@ export function ArticlesGrid() {
         
         {/* Header eyebrow */}
         <div className="space-y-3">
-          <span className="text-[9px] font-mono tracking-[0.3em] text-accent-red font-bold uppercase block">
+          <span className="text-[9px] font-mono tracking-[0.3em] text-accent font-bold uppercase block">
             13 / PATIENT RESOURCES
           </span>
           <h2 id="articles-title" className="text-3xl md:text-4xl font-display font-extrabold tracking-tight leading-none uppercase">
@@ -29,7 +29,7 @@ export function ArticlesGrid() {
           {siteData.articles.map((item) => (
             <div
               key={item.num}
-              className="bg-dark-panel border border-dark-border rounded-xl overflow-hidden flex flex-col justify-between group hover:border-accent-red/35 transition-all duration-300 shadow-2xl"
+              className="bg-dark-panel border border-dark-border rounded-xl overflow-hidden flex flex-col justify-between group hover:border-accent/35 transition-all duration-300 shadow-2xl"
             >
               {/* Aspect Ratio containing Image card */}
               <div className="aspect-[16/10] overflow-hidden relative border-b border-dark-border">
@@ -54,7 +54,7 @@ export function ArticlesGrid() {
                     <span>{item.readTime.toUpperCase()}</span>
                   </div>
 
-                  <h3 className="text-sm font-display font-bold text-white uppercase group-hover:text-accent-red transition-colors duration-200">
+                  <h3 className="text-sm font-display font-bold text-white uppercase group-hover:text-accent transition-colors duration-200">
                     {item.title}
                   </h3>
                   
@@ -66,7 +66,7 @@ export function ArticlesGrid() {
                 <div className="pt-4 border-t border-dark-border/60 flex items-center">
                   <Link
                     href="/#articles"
-                    className="inline-flex items-center gap-1.5 text-[9px] font-mono tracking-wider font-bold text-accent-red hover:underline uppercase"
+                    className="inline-flex items-center gap-1.5 text-[9px] font-mono tracking-wider font-bold text-accent hover:underline uppercase"
                   >
                     Read more <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
@@ -80,7 +80,7 @@ export function ArticlesGrid() {
         <div className="flex justify-end pt-2">
           <Link
             href="/#articles"
-            className="inline-flex items-center gap-2 text-[10px] font-mono tracking-widest font-bold text-accent-red hover:underline uppercase"
+            className="inline-flex items-center gap-2 text-[10px] font-mono tracking-widest font-bold text-accent hover:underline uppercase"
           >
             All articles <ArrowRight className="w-3.5 h-3.5" />
           </Link>

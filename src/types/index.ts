@@ -1,9 +1,41 @@
+export interface EducationEntry {
+  degree: string;
+  school: string;
+  period: string;
+  detail: string;
+  research?: string;
+}
+
+export interface ExperienceEntry {
+  role: string;
+  org: string;
+  period: string;
+}
+
+export interface SpecializationEntry {
+  title: string;
+  desc: string;
+}
+
+export interface LanguageEntry {
+  name: string;
+  level: string;
+}
+
 export interface DoctorProfile {
   id: string;
   name: string;
   specialization: string;
+  title?: string;
+  tagline?: string;
+  location?: string;
   biography: string;
   qualifications: string[];
+  skills?: string[];
+  education?: EducationEntry[];
+  experience?: ExperienceEntry[];
+  specializations?: SpecializationEntry[];
+  languages?: LanguageEntry[];
   experience_years: number;
   consultation_fee: number;
   profile_image: string | null;
@@ -13,6 +45,11 @@ export interface DoctorProfile {
     address: string;
   };
   clinic_address: string;
+  clinic_lat?: number | null;
+  clinic_lng?: number | null;
+  clinic_start_time?: string | null;
+  clinic_end_time?: string | null;
+  slot_duration?: number | null;
   social_links: {
     linkedin?: string;
     twitter?: string;
@@ -29,7 +66,7 @@ export interface Appointment {
   appointment_type: 'in-person' | 'video' | 'follow-up';
   appointment_date: string;
   appointment_time: string;
-  status: 'pending' | 'confirmed' | 'rescheduled' | 'completed' | 'cancelled';
+  status: 'pending' | 'confirmed' | 'rescheduled' | 'completed' | 'cancelled' | 'rejected';
   reason: string;
   notes: string | null;
   booking_reference: string;
@@ -47,11 +84,32 @@ export interface Availability {
   created_at: string;
 }
 
+export interface WorkingDay {
+  id: string;
+  date: string;
+  start_time: string;
+  end_time: string;
+  slot_duration: number;
+  created_at: string;
+}
+
 export interface BlockedDate {
   id: string;
   date: string;
   reason: string | null;
   created_at: string;
+}
+
+export interface OffDay {
+  id: string;
+  date: string;
+  created_at: string;
+}
+
+export interface ClinicSchedule {
+  start_time: string;
+  end_time: string;
+  slot_duration: number;
 }
 
 export interface CaseStudy {
@@ -121,6 +179,7 @@ export interface Review {
   contact_email: string | null;
   avatar_url: string | null;
   status: ReviewStatus;
+  featured: boolean;
   sort_order: number;
   created_at: string;
   updated_at: string;
@@ -165,6 +224,32 @@ export interface EmailPayload {
   subject: string;
   html: string;
   text?: string;
+}
+
+export interface GalleryImage {
+  id: string;
+  title: string;
+  description: string;
+  image_url: string;
+  category: string;
+  sort_order: number;
+  published: boolean;
+  featured: boolean;
+  file_id?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Award {
+  id: string;
+  title: string;
+  description: string;
+  image_url: string;
+  file_id?: string | null;
+  sort_order: number;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface ApiResponse<T = unknown> {

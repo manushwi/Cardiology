@@ -30,7 +30,7 @@ export function ServicesGrid({ onOpenBooking }: ServicesGridProps) {
         {/* Header with scroll arrows */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
           <div className="space-y-3 max-w-xl">
-            <span className="text-[9px] font-mono tracking-[0.3em] text-accent-red font-bold uppercase block">
+            <span className="text-[9px] font-mono tracking-[0.3em] text-accent font-bold uppercase block">
               04 / CLINICAL PRACTICE
             </span>
             <h2 id="services-title" className="text-4xl md:text-5xl font-display font-extrabold tracking-tight leading-none uppercase">
@@ -45,14 +45,14 @@ export function ServicesGrid({ onOpenBooking }: ServicesGridProps) {
           <div className="flex items-center gap-3">
             <button
               onClick={() => scroll('left')}
-              className="w-10 h-10 rounded-full border border-[#E5E5E5] hover:border-accent-red flex items-center justify-center hover:bg-accent-red/5 transition-all cursor-pointer focus:outline-none"
+              className="w-10 h-10 rounded-full border border-[#E5E5E5] hover:border-accent flex items-center justify-center hover:bg-accent/5 transition-all cursor-pointer focus:outline-none"
               aria-label="Scroll left"
             >
               <ArrowLeft className="w-4 h-4 text-[#111111]" />
             </button>
             <button
               onClick={() => scroll('right')}
-              className="w-10 h-10 rounded-full border border-[#E5E5E5] hover:border-accent-red flex items-center justify-center hover:bg-accent-red/5 transition-all cursor-pointer focus:outline-none"
+              className="w-10 h-10 rounded-full border border-[#E5E5E5] hover:border-accent flex items-center justify-center hover:bg-accent/5 transition-all cursor-pointer focus:outline-none"
               aria-label="Scroll right"
             >
               <ArrowRight className="w-4 h-4 text-[#111111]" />
@@ -69,7 +69,7 @@ export function ServicesGrid({ onOpenBooking }: ServicesGridProps) {
           {siteData.services.map((service) => (
             <div
               key={service.id}
-              className="w-[290px] sm:w-[320px] shrink-0 bg-[#FAFAFA] border border-[#E5E5E5] rounded-xl overflow-hidden flex flex-col justify-between group hover:border-accent-red/35 transition-all duration-300 snap-start"
+              className="w-[290px] sm:w-[320px] shrink-0 bg-[#FAFAFA] border border-[#E5E5E5] rounded-xl overflow-hidden flex flex-col justify-between group hover:border-accent/35 transition-all duration-300 snap-start"
             >
               {/* Aspect Ratio containing Image card */}
               <div className="aspect-[16/10] overflow-hidden relative border-b border-[#E5E5E5]">
@@ -89,7 +89,7 @@ export function ServicesGrid({ onOpenBooking }: ServicesGridProps) {
               {/* Card content */}
               <div className="p-6 space-y-4 flex-grow flex flex-col justify-between">
                 <div className="space-y-1.5">
-                  <h3 className="text-sm font-display font-bold text-[#111111] uppercase group-hover:text-accent-red transition-colors duration-200">
+                  <h3 className="text-sm font-display font-bold text-[#111111] uppercase group-hover:text-accent transition-colors duration-200">
                     {service.title}
                   </h3>
                   <p className="text-xs text-[#666666] leading-relaxed font-light">
@@ -100,7 +100,7 @@ export function ServicesGrid({ onOpenBooking }: ServicesGridProps) {
                 <div className="pt-4 border-t border-[#E5E5E5]/60 flex items-center">
                   <button
                     onClick={() => onOpenBooking(`Requesting details for ${service.title}`)}
-                    className="inline-flex items-center gap-1 text-[9px] font-mono tracking-wider font-bold text-accent-red hover:underline focus:outline-none cursor-pointer"
+                    className="inline-flex items-center gap-1 text-[9px] font-mono tracking-wider font-bold text-accent hover:underline focus:outline-none cursor-pointer"
                   >
                     LEARN MORE <ArrowRight className="w-3 h-3 ml-1" />
                   </button>

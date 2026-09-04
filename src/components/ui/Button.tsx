@@ -13,13 +13,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
 }
 
-const baseStyles = 'inline-flex items-center justify-center gap-2 font-body font-semibold tracking-wider text-xs transition-all duration-200 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-red focus-visible:ring-offset-2 focus-visible:ring-offset-bg-warm disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98] cursor-pointer';
+const baseStyles = 'inline-flex items-center justify-center gap-2 font-body font-semibold tracking-wider text-xs transition-all duration-200 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-warm disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98] cursor-pointer';
 
 const variants = {
-  primary: 'bg-accent-red text-white hover:bg-[#c92a20] shadow-[0_0_20px_rgba(180,35,24,0.3)] hover:shadow-[0_0_30px_rgba(180,35,24,0.5)]',
+  primary: 'bg-accent text-white hover:bg-[#4da6e8] shadow-[0_0_20px_rgba(46,111,158,0.3)] hover:shadow-[0_0_30px_rgba(46,111,158,0.5)]',
   secondary: 'bg-bg-white border border-border-light text-text-dark hover:bg-border-light hover:border-text-muted/30',
   ghost: 'bg-transparent text-text-muted hover:text-text-dark hover:bg-bg-white/40',
-  outline: 'bg-transparent border border-accent-red text-accent-red hover:bg-accent-red/5',
+  outline: 'bg-transparent border border-accent text-accent hover:bg-accent/5',
 };
 
 const sizes = {

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminSession } from '@/lib/supabase/admin-auth';
+import { getAdminUser } from '@/lib/supabase/admin';
 import {
   createReview,
   getPublishedReviews,
@@ -29,6 +29,7 @@ const updateReviewSchema = z.object({
   contact_email: z.string().email().nullable().optional(),
   avatar_url: z.string().nullable().optional(),
   status: z.enum(['pending', 'published', 'rejected']).optional(),
+  featured: z.boolean().optional(),
   sort_order: z.number().int().optional(),
 });
 
@@ -38,7 +39,7 @@ export async function GET(request: NextRequest) {
     const requestedStatus = searchParams.get('status');
 
     // Admin can filter by status; public always gets published only
-    const session = await getAdminSession();
+    const session = await getAdminUser();
 
     if (session) {
       const { data, total } = await getReviews({
@@ -98,7 +99,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PATCH(request: NextRequest) {
-  const session = await getAdminSession();
+  const session = await getAdminUser();
   if (!session) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
@@ -135,7 +136,7 @@ export async function PATCH(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const session = await getAdminSession();
+  const session = await getAdminUser();
   if (!session) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }

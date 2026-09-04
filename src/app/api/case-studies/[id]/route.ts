@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminSession } from '@/lib/supabase/admin-auth';
+import { getAdminUser } from '@/lib/supabase/admin';
 import { updateCaseStudy, deleteCaseStudy } from '@/lib/supabase/queries';
 import { slugify } from '@/lib/utils';
 import { z } from 'zod';
@@ -19,7 +19,7 @@ const caseStudyUpdateSchema = z.object({
 });
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getAdminSession();
+  const session = await getAdminUser();
   if (!session) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
@@ -68,7 +68,7 @@ export async function DELETE(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const session = await getAdminSession();
+  const session = await getAdminUser();
   if (!session) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }

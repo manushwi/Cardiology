@@ -26,18 +26,15 @@ export function Header({ onOpenBooking }: HeaderProps) {
   return (
     <header
       className={cn(
-        'fixed top-0 left-0 right-0 z-40 transition-all duration-300 font-body',
-        scrolled
-          ? 'bg-dark-bg/85 backdrop-blur-md border-b border-dark-border shadow-lg py-4'
-          : 'bg-transparent border-b border-transparent py-6'
+        'fixed top-0 left-0 right-0 z-40 transition-all duration-300 font-body bg-dark-bg/85 backdrop-blur-md border-b border-dark-border shadow-lg py-4'
       )}
     >
       <nav className="max-w-[1400px] mx-auto flex items-center justify-between px-6 md:px-12" aria-label="Main Navigation">
         
         {/* Brand Logo (Left) */}
         <Link href="/#" className="flex flex-col z-[101]" aria-label="Dr. Saurabh Biswas Cardiology Home">
-          <span className="font-display text-sm md:text-base font-extrabold text-white tracking-wider leading-none flex items-center gap-2 hover:text-accent-red transition-colors">
-            <Heart className="w-4.5 h-4.5 text-accent-red fill-current" />
+          <span className="font-display text-sm md:text-base font-extrabold text-white tracking-wider leading-none flex items-center gap-2 hover:text-accent transition-colors">
+            <Heart className="w-4.5 h-4.5 text-accent fill-current" />
             {siteData.doctor.name.toUpperCase()}
           </span>
           <span className="font-body text-[8px] text-dark-text-secondary tracking-[0.25em] font-semibold mt-1">
@@ -54,7 +51,7 @@ export function Header({ onOpenBooking }: HeaderProps) {
               className="text-[10px] font-mono tracking-widest text-dark-text-secondary hover:text-white transition-colors duration-200 uppercase relative py-1 group"
             >
               {item.name}
-              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-accent-red group-hover:w-full transition-all duration-300" />
+              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-accent group-hover:w-full transition-all duration-300" />
             </Link>
           ))}
         </div>
@@ -63,7 +60,7 @@ export function Header({ onOpenBooking }: HeaderProps) {
         <div className="hidden lg:flex items-center">
           <button
             onClick={onOpenBooking}
-            className="btn btn-primary px-5 py-2 text-[9px] font-mono tracking-widest font-bold focus:outline-none cursor-pointer bg-accent-red text-white hover:bg-accent-red-hover rounded-full transition-all shadow-[0_0_15px_rgba(180,35,24,0.25)]"
+            className="btn btn-primary px-5 py-2 text-[9px] font-mono tracking-widest font-bold focus:outline-none cursor-pointer bg-accent text-white hover:bg-accent-hover rounded-full transition-all shadow-[0_0_15px_rgba(46,111,158,0.25)]"
           >
             BOOK APPOINTMENT
           </button>
@@ -71,7 +68,7 @@ export function Header({ onOpenBooking }: HeaderProps) {
 
         {/* Mobile menu trigger button */}
         <button
-          className="lg:hidden p-2 text-white hover:text-accent-red transition-colors cursor-pointer"
+          className="lg:hidden p-2 text-white hover:text-accent transition-colors cursor-pointer"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-menu"
@@ -107,7 +104,7 @@ export function Header({ onOpenBooking }: HeaderProps) {
                   setMobileMenuOpen(false);
                   onOpenBooking();
                 }}
-                className="w-full btn btn-primary mt-6 py-3 tracking-widest bg-accent-red text-white hover:bg-accent-red-hover rounded-full"
+                className="w-full btn btn-primary mt-6 py-3 tracking-widest bg-accent text-white hover:bg-accent-hover rounded-full"
               >
                 BOOK APPOINTMENT
               </button>

@@ -369,5 +369,5 @@ export async function mockDestroyAdminSession() {
 
 export async function sendBookingConfirmation(data: any) {
   console.log('Mock notification sent:', data);
-  return { success: true, results: { whatsapp: { patient: { success: true }, doctor: { success: true } }, email: { patient: { success: true }, doctor: { success: true } } } };
+  return { success: true, results: { patient: { success: true }, doctor: { success: true } } };
 }

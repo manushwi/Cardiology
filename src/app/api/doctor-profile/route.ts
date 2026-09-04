@@ -1,18 +1,49 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDoctorProfile, updateDoctorProfile } from '@/lib/supabase/queries';
-import { getAdminSession } from '@/lib/supabase/admin-auth';
+import { getAdminUser } from '@/lib/supabase/admin';
 import type { DoctorProfile } from '@/types';
 import { z } from 'zod';
+
+const educationEntrySchema = z.object({
+  degree: z.string().optional(),
+  school: z.string().optional(),
+  period: z.string().optional(),
+  detail: z.string().optional(),
+  research: z.string().optional(),
+});
+const experienceEntrySchema = z.object({
+  role: z.string().optional(),
+  org: z.string().optional(),
+  period: z.string().optional(),
+});
+const specializationEntrySchema = z.object({
+  title: z.string().optional(),
+  desc: z.string().optional(),
+});
+const languageEntrySchema = z.object({
+  name: z.string().optional(),
+  level: z.string().optional(),
+});
 
 const doctorUpdateSchema = z.object({
   name: z.string().min(2).optional(),
   specialization: z.string().min(2).optional(),
+  title: z.string().optional(),
+  tagline: z.string().optional(),
+  location: z.string().optional(),
   biography: z.string().optional(),
   qualifications: z.array(z.string()).optional(),
+  skills: z.array(z.string()).optional(),
+  education: z.array(educationEntrySchema).optional(),
+  experience: z.array(experienceEntrySchema).optional(),
+  specializations: z.array(specializationEntrySchema).optional(),
+  languages: z.array(languageEntrySchema).optional(),
   experience_years: z.number().int().min(0).optional(),
   consultation_fee: z.number().min(0).optional(),
   profile_image: z.string().nullable().optional(),
   clinic_address: z.string().optional(),
+  clinic_lat: z.union([z.number(), z.null()]).optional(),
+  clinic_lng: z.union([z.number(), z.null()]).optional(),
   contact_details: z
     .object({
       phone: z.string().optional(),
@@ -41,7 +72,7 @@ export async function GET() {
 }
 
 export async function PATCH(request: NextRequest) {
-  const session = await getAdminSession();
+  const session = await getAdminUser();
   if (!session) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }

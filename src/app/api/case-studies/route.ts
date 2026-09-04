@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminSession } from '@/lib/supabase/admin-auth';
+import { getAdminUser } from '@/lib/supabase/admin';
 import { getCaseStudies, getCaseStudyBySlug, createCaseStudy } from '@/lib/supabase/queries';
 import { slugify } from '@/lib/utils';
 import type { CaseStudy } from '@/types';
@@ -20,14 +20,14 @@ const caseStudySchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
-  const session = await getAdminSession();
+  const session = await getAdminUser();
   const readAll = session && request.nextUrl.searchParams.get('all') === '1';
   const data = await getCaseStudies(!readAll);
   return NextResponse.json({ success: true, data });
 }
 
 export async function POST(request: NextRequest) {
-  const session = await getAdminSession();
+  const session = await getAdminUser();
   if (!session) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }

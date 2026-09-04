@@ -27,7 +27,7 @@ export function PartnerLogos() {
         {/* Header eyebrow */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-3">
-            <span className="text-[9px] font-mono tracking-[0.3em] text-accent-red font-bold uppercase block">
+            <span className="text-[9px] font-mono tracking-[0.3em] text-accent font-bold uppercase block">
               11 / AFFILIATIONS & COVERAGE
             </span>
             <h2 id="affiliations-title" className="text-3xl md:text-4xl font-display font-extrabold tracking-tight leading-none uppercase">
@@ -43,7 +43,7 @@ export function PartnerLogos() {
               key={idx}
               className="p-8 flex flex-col items-center justify-center text-center border border-dark-border min-h-[130px] group hover:bg-dark-bg/60 transition-colors"
             >
-              <ShieldCheck className="w-5 h-5 text-accent-red/20 group-hover:text-accent-red transition-colors mb-3" />
+              <ShieldCheck className="w-5 h-5 text-accent/20 group-hover:text-accent transition-colors mb-3" />
               <span className="text-xs font-mono font-bold tracking-widest text-dark-text-secondary group-hover:text-white uppercase transition-colors">
                 {partner.name}
               </span>
@@ -58,7 +58,7 @@ export function PartnerLogos() {
         <div className="flex justify-end pt-2">
           <Link
             href="/#contact"
-            className="inline-flex items-center gap-2 text-[10px] font-mono tracking-widest font-bold text-accent-red hover:underline uppercase"
+            className="inline-flex items-center gap-2 text-[10px] font-mono tracking-widest font-bold text-accent hover:underline uppercase"
           >
             All affiliations <ArrowRight className="w-3.5 h-3.5" />
           </Link>

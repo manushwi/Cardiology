@@ -15,7 +15,7 @@ export function ApproachSection() {
         {/* Left: Heading & Paragraphs */}
         <div className="lg:col-span-7 space-y-6">
           <div className="space-y-4">
-            <span className="text-[9px] font-mono tracking-[0.3em] text-accent-red font-bold uppercase block">
+            <span className="text-[9px] font-mono tracking-[0.3em] text-accent font-bold uppercase block">
               08 / PRACTICE PHILOSOPHY
             </span>
             <h2 id="approach-title" className="text-4xl md:text-5xl font-display font-extrabold tracking-tight leading-none uppercase">

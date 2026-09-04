@@ -2,13 +2,15 @@ import { createServerSupabaseClientWithServiceRole } from './server';
 import type {
   DoctorProfile,
   Appointment,
-  Availability,
-  BlockedDate,
+  OffDay,
+  ClinicSchedule,
   CaseStudy,
   SiteSetting,
   SEOMetadata,
   Review,
   ReviewStatus,
+  GalleryImage,
+  Award,
 } from '@/types';
 
 async function getSupabase() {
@@ -69,6 +71,21 @@ export async function getAppointments(filters?: {
   return { data: data as Appointment[], total: count || 0 };
 }
 
+export async function getAppointmentsInRange(
+  fromDate: string,
+  toDate: string
+): Promise<Appointment[]> {
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
+    .from('appointments')
+    .select('*')
+    .gte('appointment_date', fromDate)
+    .lte('appointment_date', toDate);
+
+  if (error || !data) return [];
+  return data as Appointment[];
+}
+
 export async function getAppointmentById(id: string): Promise<Appointment | null> {
   const supabase = await getSupabase();
   const { data, error } = await supabase.from('appointments').select('*').eq('id', id).single();
@@ -78,7 +95,7 @@ export async function getAppointmentById(id: string): Promise<Appointment | null
 
 export async function createAppointment(
   appointment: Omit<Appointment, 'id' | 'created_at' | 'updated_at' | 'booking_reference'>
-): Promise<{ success: boolean; data?: Appointment; error?: string }> {
+): Promise<{ success: boolean; data?: Appointment; error?: string; code?: string }> {
   const supabase = await getSupabase();
   const bookingReference = `NBM-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
@@ -88,7 +105,7 @@ export async function createAppointment(
     .select()
     .single();
 
-  if (error) return { success: false, error: error.message };
+  if (error) return { success: false, error: error.message, code: error.code };
   return { success: true, data: data as Appointment };
 }
 
@@ -106,62 +123,64 @@ export async function updateAppointment(
   return { success: true };
 }
 
-export async function getAvailability(): Promise<Availability[]> {
+export async function getOffDays(): Promise<OffDay[]> {
   const supabase = await getSupabase();
   const { data, error } = await supabase
-    .from('availability')
-    .select('*')
-    .eq('is_active', true)
-    .order('day_of_week')
-    .order('start_time');
-
-  if (error) return [];
-  return data as Availability[];
-}
-
-export async function updateAvailability(
-  availability: Omit<Availability, 'id' | 'created_at'>[]
-): Promise<{ success: boolean; error?: string }> {
-  const supabase = await getSupabase();
-
-  // Delete existing and insert new
-  const { error: deleteError } = await supabase
-    .from('availability')
-    .delete()
-    .neq('id', '00000000-0000-0000-0000-000000000000');
-  if (deleteError) return { success: false, error: deleteError.message };
-
-  const { error } = await supabase.from('availability').insert(availability);
-  if (error) return { success: false, error: error.message };
-
-  return { success: true };
-}
-
-export async function getBlockedDates(): Promise<BlockedDate[]> {
-  const supabase = await getSupabase();
-  const { data, error } = await supabase
-    .from('blocked_dates')
+    .from('off_days')
     .select('*')
     .gte('date', new Date().toISOString().split('T')[0])
     .order('date');
 
-  if (error) return [];
-  return data as BlockedDate[];
+  if (error || !data) return [];
+  return data as OffDay[];
 }
 
-export async function addBlockedDate(
-  date: string,
-  reason?: string
-): Promise<{ success: boolean; error?: string }> {
+export async function updateOffDays(dates: string[]): Promise<{ success: boolean; error?: string }> {
   const supabase = await getSupabase();
-  const { error } = await supabase.from('blocked_dates').insert({ date, reason });
+
+  const { error: deleteError } = await supabase
+    .from('off_days')
+    .delete()
+    .neq('id', '00000000-0000-0000-0000-000000000000');
+  if (deleteError) return { success: false, error: deleteError.message };
+
+  if (dates.length === 0) return { success: true };
+
+  const { error } = await supabase.from('off_days').insert(dates.map((date) => ({ date })));
   if (error) return { success: false, error: error.message };
+
   return { success: true };
 }
 
-export async function removeBlockedDate(id: string): Promise<{ success: boolean; error?: string }> {
+export async function getClinicSchedule(): Promise<ClinicSchedule> {
+  const profile = await getDoctorProfile();
+  if (!profile) {
+    return { start_time: '09:00', end_time: '17:00', slot_duration: 30 };
+  }
+  return {
+    start_time: profile.clinic_start_time || '09:00',
+    end_time: profile.clinic_end_time || '17:00',
+    slot_duration: profile.slot_duration || 30,
+  };
+}
+
+export async function updateClinicSchedule(
+  schedule: ClinicSchedule
+): Promise<{ success: boolean; error?: string }> {
   const supabase = await getSupabase();
-  const { error } = await supabase.from('blocked_dates').delete().eq('id', id);
+  const profile = await getDoctorProfile();
+  if (!profile) return { success: false, error: 'Doctor profile not found' };
+
+  const { error } = await supabase
+    .from('doctor_profile')
+    .update({
+      clinic_start_time: schedule.start_time,
+      clinic_end_time: schedule.end_time,
+      slot_duration: schedule.slot_duration,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', profile.id);
+
   if (error) return { success: false, error: error.message };
   return { success: true };
 }
@@ -282,6 +301,9 @@ export async function getDashboardStats(): Promise<{
   pending: number;
   completed: number;
   cancelled: number;
+  totalReviews: number;
+  pendingReviews: number;
+  totalGallery: number;
   recentPatients: Appointment[];
 }> {
   const supabase = await getSupabase();
@@ -294,6 +316,9 @@ export async function getDashboardStats(): Promise<{
     { count: pendingCount },
     { count: completedCount },
     { count: cancelledCount },
+    { count: totalReviewsCount },
+    { count: pendingReviewsCount },
+    { count: totalGalleryCount },
     { data: recentPatients },
   ] = await Promise.all([
     supabase
@@ -318,6 +343,12 @@ export async function getDashboardStats(): Promise<{
       .from('appointments')
       .select('*', { count: 'exact', head: true })
       .eq('status', 'cancelled'),
+    supabase.from('reviews').select('*', { count: 'exact', head: true }),
+    supabase
+      .from('reviews')
+      .select('*', { count: 'exact', head: true })
+      .eq('status', 'pending'),
+    supabase.from('gallery_images').select('*', { count: 'exact', head: true }),
     supabase.from('appointments').select('*').order('created_at', { ascending: false }).limit(5),
   ]);
 
@@ -328,6 +359,9 @@ export async function getDashboardStats(): Promise<{
     pending: pendingCount || 0,
     completed: completedCount || 0,
     cancelled: cancelledCount || 0,
+    totalReviews: totalReviewsCount || 0,
+    pendingReviews: pendingReviewsCount || 0,
+    totalGallery: totalGalleryCount || 0,
     recentPatients: (recentPatients || []) as Appointment[],
   };
 }
@@ -366,7 +400,7 @@ export async function getPublishedReviews(): Promise<Review[]> {
   const { data, error } = await supabase
     .from('reviews')
     .select('*')
-    .eq('status', 'published')
+    .eq('featured', true)
     .order('sort_order', { ascending: true })
     .order('created_at', { ascending: false });
 
@@ -408,6 +442,157 @@ export async function updateReview(
 export async function deleteReview(id: string): Promise<{ success: boolean; error?: string }> {
   const supabase = await getSupabase();
   const { error } = await supabase.from('reviews').delete().eq('id', id);
+  if (error) return { success: false, error: error.message };
+  return { success: true };
+}
+
+// ---------- Gallery ----------
+
+export async function getGalleryImages(publishedOnly = true): Promise<GalleryImage[]> {
+  const supabase = await getSupabase();
+  if (!supabase) return [];
+  let query = supabase
+    .from('gallery_images')
+    .select('*')
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: false });
+
+  if (publishedOnly) {
+    query = query.eq('published', true);
+  }
+
+  const { data, error } = await query;
+  if (error) return [];
+  return data as GalleryImage[];
+}
+
+export async function getFeaturedGalleryImages(): Promise<GalleryImage[]> {
+  const supabase = await getSupabase();
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from('gallery_images')
+    .select('*')
+    .eq('published', true)
+    .eq('featured', true)
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: false })
+    .limit(6);
+  if (error) return [];
+  return data as GalleryImage[];
+}
+
+export async function getGalleryImageById(id: string): Promise<GalleryImage | null> {
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
+    .from('gallery_images')
+    .select('*')
+    .eq('id', id)
+    .single();
+  if (error || !data) return null;
+  return data as GalleryImage;
+}
+
+export async function createGalleryImage(
+  image: Omit<GalleryImage, 'id' | 'created_at' | 'updated_at'>
+): Promise<{ success: boolean; data?: GalleryImage; error?: string }> {
+  const supabase = await getSupabase();
+  const { data, error } = await supabase
+    .from('gallery_images')
+    .insert(image)
+    .select()
+    .single();
+  if (error) return { success: false, error: error.message };
+  return { success: true, data: data as GalleryImage };
+}
+
+export async function updateGalleryImage(
+  id: string,
+  updates: Partial<GalleryImage>
+): Promise<{ success: boolean; error?: string }> {
+  const supabase = await getSupabase();
+  const { error } = await supabase
+    .from('gallery_images')
+    .update({ ...updates, updated_at: new Date().toISOString() })
+    .eq('id', id);
+  if (error) return { success: false, error: error.message };
+  return { success: true };
+}
+
+export async function deleteGalleryImage(id: string): Promise<{ success: boolean; error?: string }> {
+  const supabase = await getSupabase();
+  const { error } = await supabase.from('gallery_images').delete().eq('id', id);
+  if (error) return { success: false, error: error.message };
+  return { success: true };
+}
+
+export async function reorderGalleryImages(
+  items: { id: string; sort_order: number }[]
+): Promise<{ success: boolean; error?: string }> {
+  const supabase = await getSupabase();
+  const updates = items.map((item) =>
+    supabase
+      .from('gallery_images')
+      .update({ sort_order: item.sort_order, updated_at: new Date().toISOString() })
+      .eq('id', item.id)
+  );
+  const results = await Promise.all(updates);
+  const firstError = results.find((r) => r.error);
+  if (firstError?.error) return { success: false, error: firstError.error.message };
+  return { success: true };
+}
+
+// ---------- Awards & Certificates ----------
+
+export async function getAwards(publishedOnly = true): Promise<Award[]> {
+  const supabase = await getSupabase();
+  if (!supabase) return [];
+  let query = supabase
+    .from('awards')
+    .select('*')
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: false });
+
+  if (publishedOnly) {
+    query = query.eq('published', true);
+  }
+
+  const { data, error } = await query;
+  if (error) return [];
+  return data as Award[];
+}
+
+export async function getAwardById(id: string): Promise<Award | null> {
+  const supabase = await getSupabase();
+  const { data, error } = await supabase.from('awards').select('*').eq('id', id).single();
+  if (error || !data) return null;
+  return data as Award;
+}
+
+export async function createAward(
+  award: Omit<Award, 'id' | 'created_at' | 'updated_at'>
+): Promise<{ success: boolean; data?: Award; error?: string }> {
+  const supabase = await getSupabase();
+  const { data, error } = await supabase.from('awards').insert(award).select().single();
+  if (error) return { success: false, error: error.message };
+  return { success: true, data: data as Award };
+}
+
+export async function updateAward(
+  id: string,
+  updates: Partial<Award>
+): Promise<{ success: boolean; error?: string }> {
+  const supabase = await getSupabase();
+  const { error } = await supabase
+    .from('awards')
+    .update({ ...updates, updated_at: new Date().toISOString() })
+    .eq('id', id);
+  if (error) return { success: false, error: error.message };
+  return { success: true };
+}
+
+export async function deleteAward(id: string): Promise<{ success: boolean; error?: string }> {
+  const supabase = await getSupabase();
+  const { error } = await supabase.from('awards').delete().eq('id', id);
   if (error) return { success: false, error: error.message };
   return { success: true };
 }

@@ -13,12 +13,12 @@ export function FreeConsultation() {
       aria-labelledby="cta-heading"
     >
       {/* Ambient glows */}
-      <div className="bg-accent-red/[0.06] pointer-events-none absolute top-1/2 left-1/2 h-[800px] w-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[160px]" />
+      <div className="bg-accent/[0.06] pointer-events-none absolute top-1/2 left-1/2 h-[800px] w-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[160px]" />
 
       <div className="relative z-10 mx-auto max-w-[1400px] px-6 text-center md:px-12">
         <Reveal variant="slide-up">
           <h2 id="cta-heading" className="ref-display-fluid">
-            <span className="text-accent-red block">Free</span>
+            <span className="text-accent block">Book</span>
             <span className="block">Consultation</span>
           </h2>
         </Reveal>
@@ -28,13 +28,13 @@ export function FreeConsultation() {
             To get more specific details about cardiology visualizations and patient education, feel
             free to contact us.
           </p>
-          <p className="text-accent-red font-display mt-4 italic">We&apos;ve got you covered!</p>
+          <p className="text-accent font-display mt-4 italic">We&apos;ve got you covered!</p>
         </Reveal>
 
         <Reveal variant="slide-up" delay={0.2}>
           <button
             onClick={() => openBooking()}
-            className="bg-accent-red hover:bg-accent-red-hover mt-14 cursor-pointer rounded-full px-10 py-4 font-mono text-[10px] font-bold tracking-[0.25em] text-white uppercase shadow-[0_0_30px_rgba(180,35,24,0.35)] transition-all duration-200"
+            className="bg-accent hover:bg-accent-hover mt-14 cursor-pointer rounded-full px-10 py-4 font-mono text-[10px] font-bold tracking-[0.25em] text-white uppercase shadow-[0_0_30px_rgba(46,111,158,0.35)] transition-all duration-200"
           >
             Book a call
           </button>

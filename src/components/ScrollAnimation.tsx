@@ -21,7 +21,7 @@ export interface ScrollAnimationProps {
 export function ScrollAnimation({
   totalFrames,
   imageFolderPath,
-  accentColor = '#B42318',
+  accentColor = '#2e6f9e',
   backgroundColor = '#FFFFFF',
   scrollHeight = '300vh',
   gradientOverlay = true,

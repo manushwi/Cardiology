@@ -1,20 +1,59 @@
 'use client';
 
 import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import {
+  HeartPulse,
+  Activity,
+  Gauge,
+  Zap,
+  Stethoscope,
+  ShieldCheck,
+  ArrowRight,
+} from 'lucide-react';
 import { Reveal } from '@/components/animation/ScrollAnimated';
-import { siteData } from '@/data/siteData';
 
-const helpLinks: { label: string; href: string }[] = [
-  { label: 'Orthopedic', href: '/#services' },
-  { label: 'Gynecology', href: '/#services' },
-  { label: 'Dentistry', href: '/#services' },
-  { label: 'Neurology', href: '/#services' },
-  { label: 'Cardiology', href: '/#services' },
-  { label: 'Urology', href: '/#services' },
-  { label: 'Surgery', href: '/#services' },
-  { label: 'Dermatology', href: '/#services' },
-  { label: 'Medical Devices', href: '/#services' },
+const careAreas: {
+  no: string;
+  title: string;
+  desc: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  {
+    no: '01',
+    title: 'Heart Health & Prevention',
+    desc: 'Stay ahead of heart disease with regular screenings, risk assessment, and preventive care.',
+    icon: HeartPulse,
+  },
+  {
+    no: '02',
+    title: 'Chest Pain & Breathlessness',
+    desc: 'Get the right evaluation for unexplained chest discomfort, shortness of breath, or fatigue.',
+    icon: Activity,
+  },
+  {
+    no: '03',
+    title: 'Blood Pressure & Cholesterol',
+    desc: 'Personalized management to keep hypertension and cholesterol under control.',
+    icon: Gauge,
+  },
+  {
+    no: '04',
+    title: 'Heart Rhythm Problems',
+    desc: 'Diagnosis and treatment for palpitations, irregular heartbeat, dizziness, and arrhythmias.',
+    icon: Zap,
+  },
+  {
+    no: '05',
+    title: 'Coronary & Structural Heart Conditions',
+    desc: 'Expert care for coronary artery disease, valve disorders, cardiomyopathy, and related conditions.',
+    icon: Stethoscope,
+  },
+  {
+    no: '06',
+    title: 'Post-Procedure & Long-Term Care',
+    desc: 'Comprehensive follow-up and cardiac care to support recovery and long-term heart health.',
+    icon: ShieldCheck,
+  },
 ];
 
 export function WhoWeHelp() {
@@ -23,45 +62,47 @@ export function WhoWeHelp() {
       <div className="mx-auto max-w-[1400px] px-6 md:px-12">
         <div className="max-w-3xl">
           <Reveal variant="slide-up">
+            <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.25em] text-accent">
+              Scope of Care
+            </p>
             <h2 id="who-help-heading" className="ref-title-2">
               Who we help?
             </h2>
           </Reveal>
           <Reveal variant="slide-up" delay={0.1}>
-            <div className="mt-8 space-y-6 text-[2.2rem] leading-[1.4] font-light text-white">
-              <p>
-                For educational purposes, our specialists visualize cardiological diagnostics,
-                devices and treatment processes, and build interactive simulations for practical
-                studies. Similar animated assets can also be used during Ph.D. protections or
-                medical presentations.
-              </p>
-              <p>
-                To conveniently educate patients, we turn the most complex medical concepts into
-                easily digestible information.
-              </p>
-            </div>
+            <p className="text-dark-text-secondary mt-6 max-w-2xl text-sm leading-relaxed font-light md:text-base">
+              Specialized heart care for every stage of your journey — from prevention and timely
+              diagnosis to advanced intervention and long-term recovery.
+            </p>
           </Reveal>
         </div>
 
-        <div className="bg-dark-border border-dark-border mt-16 grid gap-px border sm:grid-cols-2 lg:grid-cols-3">
-          {helpLinks.map((l, i) => (
-            <Reveal key={l.label} variant="fade" delay={i * 0.03}>
-              <a
-                href={l.href}
-                className="group bg-dark-bg hover:bg-dark-panel flex items-center justify-between gap-4 px-6 py-8 transition-colors"
-              >
-                <span className="font-display group-hover:text-accent-red text-xl tracking-wide text-white uppercase transition-colors md:text-2xl">
-                  {l.label}
-                </span>
-                <ArrowRight className="text-accent-red h-5 w-5 -translate-x-2 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
-              </a>
-            </Reveal>
-          ))}
+        <div className="mt-14 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {careAreas.map((area, idx) => {
+            const Icon = area.icon;
+            return (
+              <Reveal key={area.no} variant="slide-up" delay={0.05 * idx}>
+                <div className="group hover:border-accent/50 bg-dark-panel relative h-full overflow-hidden rounded-2xl border border-dark-border p-6 transition-all duration-300 hover:-translate-y-1 md:p-7">
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="border-accent/20 bg-dark-bg text-accent flex h-12 w-12 items-center justify-center rounded-xl border">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="font-mono text-xs font-bold tracking-[0.2em] text-white/20">
+                      {area.no}
+                    </span>
+                  </div>
+                  <h3 className="mt-5 text-base font-bold text-white md:text-lg">{area.title}</h3>
+                  <p className="text-dark-text-secondary mt-2 text-sm leading-relaxed font-light">
+                    {area.desc}
+                  </p>
+                  <span className="text-accent mt-5 inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-widest uppercase opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                    Learn more <ArrowRight className="h-3 w-3" />
+                  </span>
+                </div>
+              </Reveal>
+            );
+          })}
         </div>
-        <a className="ref-link mt-10" href="#services">
-          {siteData.doctor.name.split(' ')[0]} cardiology services
-          <ArrowRight className="h-4 w-4" />
-        </a>
       </div>
     </section>
   );

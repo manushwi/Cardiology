@@ -1,19 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminSession } from '@/lib/supabase/admin-auth';
+import { getAdminUser } from '@/lib/supabase/admin';
 import {
   getDoctorProfile,
-  getAvailability,
-  getBlockedDates,
+  getAppointmentById,
+  getOffDays,
+  getClinicSchedule,
   createAppointment,
   getAppointments,
   updateAppointment,
 } from '@/lib/supabase/queries';
-import { sendBookingConfirmation } from '@/lib/notifications';
+import { sendBookingConfirmation, sendStatusChangeNotifications } from '@/lib/notifications';
 import { getAvailableSlots, formatDate, formatTime } from '@/lib/utils';
 import { z } from 'zod';
 
 const createAppointmentSchema = z.object({
-  doctorId: z.string().uuid(),
   appointmentType: z.enum(['in-person', 'video', 'follow-up']),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   time: z.string().regex(/^\d{2}:\d{2}$/),
@@ -26,7 +26,9 @@ const createAppointmentSchema = z.object({
 });
 
 const updateAppointmentSchema = z.object({
-  status: z.enum(['pending', 'confirmed', 'rescheduled', 'completed', 'cancelled']).optional(),
+  status: z
+    .enum(['pending', 'confirmed', 'rescheduled', 'completed', 'cancelled', 'rejected'])
+    .optional(),
   appointment_date: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
@@ -40,7 +42,7 @@ const updateAppointmentSchema = z.object({
 
 export async function GET(request: NextRequest) {
   try {
-    const session = await getAdminSession();
+    const session = await getAdminUser();
     if (!session) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
@@ -84,20 +86,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { doctorId, appointmentType, date, time, patient, reason } = validation.data;
+    const { appointmentType, date, time, patient, reason } = validation.data;
 
     // Verify slot is available
-    const [availability, blockedDatesResult, existingAppointments] = await Promise.all([
-      getAvailability(),
-      getBlockedDates(),
+    const [offDays, schedule, existingAppointments] = await Promise.all([
+      getOffDays(),
+      getClinicSchedule(),
       getAppointments({ date }),
     ]);
 
-    const blockedDateStrings = blockedDatesResult.map((bd) => bd.date);
+    const offDayStrings = offDays.map((o) => o.date);
     const availableSlots = getAvailableSlots(
       date,
-      availability,
-      blockedDateStrings,
+      offDayStrings,
+      schedule,
       existingAppointments.data
     );
 
@@ -122,6 +124,15 @@ export async function POST(request: NextRequest) {
     });
 
     if (!result.success || !result.data) {
+      if (result.code === '23505') {
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'That time slot was just booked by someone else. Please pick another.',
+          },
+          { status: 409 }
+        );
+      }
       return NextResponse.json(
         { success: false, error: result.error || 'Failed to create appointment' },
         { status: 500 }
@@ -146,7 +157,6 @@ export async function POST(request: NextRequest) {
       doctor_name: doctor?.name || 'Dr. Cardiologist',
       clinic_info: doctor?.clinic_address || 'Nanobot Medical Clinic',
       clinic_address: doctor?.clinic_address || 'Nanobot Medical Clinic',
-      doctor_phone: doctor?.contact_details?.phone || '',
     }).catch(console.error);
 
     return NextResponse.json({
@@ -171,7 +181,7 @@ export async function POST(request: NextRequest) {
 
 export async function PATCH(request: NextRequest) {
   try {
-    const session = await getAdminSession();
+    const session = await getAdminUser();
     if (!session) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
@@ -201,6 +211,26 @@ export async function PATCH(request: NextRequest) {
         { success: false, error: result.error || 'Failed to update appointment' },
         { status: 500 }
       );
+    }
+
+    if (validation.data.status) {
+      const currentAppointment = await getAppointmentById(id);
+      if (currentAppointment) {
+        const doctor = await getDoctorProfile();
+        sendStatusChangeNotifications(validation.data.status, {
+          patient_name: currentAppointment.patient_name,
+          patient_phone: currentAppointment.patient_phone,
+          patient_email: currentAppointment.patient_email,
+          appointment_date: currentAppointment.appointment_date,
+          appointment_time: currentAppointment.appointment_time,
+          appointment_type: currentAppointment.appointment_type,
+          reason: currentAppointment.reason,
+          booking_reference: currentAppointment.booking_reference,
+          doctor_name: doctor?.name || 'Dr. Cardiologist',
+          clinic_info: doctor?.clinic_address || 'Nanobot Medical Clinic',
+          clinic_address: doctor?.clinic_address || 'Nanobot Medical Clinic',
+        }).catch(console.error);
+      }
     }
 
     return NextResponse.json({ success: true });

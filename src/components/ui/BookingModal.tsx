@@ -168,6 +168,47 @@ const generateAvailableDates = () => {
   return dates;
 };
 
+function useAvailableDates(isOpen: boolean) {
+  const [dates, setDates] = useState<{ dateStr: string; display: string; raw: Date; day: number }[]>(
+    []
+  );
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setLoading(true);
+    (async () => {
+      try {
+        const res = await fetch('/api/availability?upcoming=1&days=30', { cache: 'no-store' });
+        const json = await res.json();
+        if (cancelled) return;
+
+        const entries = (json.data?.upcoming ||
+          []) as { date: string; display: string; slotCount: number }[];
+
+        const listed: { dateStr: string; display: string; raw: Date; day: number }[] = [];
+        for (const e of entries.slice(0, 8)) {
+          const d = new Date(`${e.date}T00:00:00`);
+          listed.push({ dateStr: e.date, display: e.display, raw: d, day: d.getDay() });
+        }
+
+        setDates(listed);
+      } catch {
+        if (!cancelled) setDates(generateAvailableDates().map((d) => ({ ...d, day: d.raw.getDay() })));
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
+
+  return { dates, loading };
+}
+
 export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingModalProps) {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [selectedSpecialty, setSelectedSpecialty] = useState('');
@@ -191,8 +232,8 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
 
   const { slots, loading: slotsLoading, error: slotsError } = useAvailability(selectedDate);
   const { createBooking, isSubmitting } = useCreateBooking();
+  const { dates: availableDates, loading: datesLoading } = useAvailableDates(isOpen);
   const modalRef = useRef<HTMLDivElement>(null);
-  const availableDates = generateAvailableDates();
 
   // Esc-to-close listener & Focus Trapping
   useEffect(() => {
@@ -342,7 +383,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
               </h2>
               <button
                 onClick={onClose}
-                className="close-btn text-dark-text-secondary hover:text-accent-red hover:bg-dark-bg rounded-full p-1.5 transition-colors focus:outline-none"
+                className="close-btn text-dark-text-secondary hover:text-accent hover:bg-dark-bg rounded-full p-1.5 transition-colors focus:outline-none"
                 aria-label="Close modal"
               >
                 <X className="h-4 w-4" />
@@ -353,7 +394,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
             {step < 4 && (
               <div className="bg-dark-bg relative flex h-[2px]">
                 <div
-                  className="bg-accent-red absolute top-0 bottom-0 left-0 transition-all duration-300"
+                  className="bg-accent absolute top-0 bottom-0 left-0 transition-all duration-300"
                   style={{ width: `${(step - 1) * 33.3}%` }}
                 />
               </div>
@@ -362,8 +403,8 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
             {/* Content Body */}
             <div className="p-6 md:p-8">
               {validationError && (
-                <div className="bg-accent-red/10 border-accent-red/20 mb-5 flex items-start gap-3 rounded border p-3.5 text-[11px] text-white">
-                  <ShieldAlert className="text-accent-red mt-0.5 h-4 w-4 flex-shrink-0" />
+                <div className="bg-accent/10 border-accent/20 mb-5 flex items-start gap-3 rounded border p-3.5 text-[11px] text-white">
+                  <ShieldAlert className="text-accent mt-0.5 h-4 w-4 flex-shrink-0" />
                   <span>{validationError}</span>
                 </div>
               )}
@@ -387,11 +428,6 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                         type: 'in-person' as const,
                       },
                       { label: 'Video Consultation (Secure Online)', type: 'video' as const },
-                      {
-                        label: 'Interventional Evaluation (Angioplasty / Stents)',
-                        type: 'in-person' as const,
-                      },
-                      { label: 'Preventive Lipid & Plaque Assessment', type: 'follow-up' as const },
                     ].map((spec) => (
                       <button
                         key={spec.label}
@@ -402,13 +438,13 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                         }}
                         className={`flex w-full cursor-pointer items-center justify-between rounded-lg border px-5 py-4 text-left font-mono text-[11px] font-bold tracking-wider uppercase transition-all ${
                           selectedSpecialty === spec.label
-                            ? 'bg-accent-red/5 border-accent-red text-white'
+                            ? 'bg-accent/5 border-accent text-white'
                             : 'bg-dark-bg border-dark-border hover:border-dark-text-secondary/35 text-dark-text-secondary hover:text-white'
                         }`}
                       >
                         <span>{spec.label}</span>
                         <ArrowRight
-                          className={`h-3.5 w-3.5 ${selectedSpecialty === spec.label ? 'text-accent-red' : 'text-transparent'}`}
+                          className={`h-3.5 w-3.5 ${selectedSpecialty === spec.label ? 'text-accent' : 'text-transparent'}`}
                         />
                       </button>
                     ))}
@@ -417,7 +453,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                   <div className="flex justify-end pt-4">
                     <button
                       onClick={handleNextStep}
-                      className="bg-accent-red hover:bg-accent-red-hover flex items-center gap-1.5 rounded-full px-6 py-3 font-mono text-[9px] font-bold tracking-widest text-white transition-all"
+                      className="bg-accent hover:bg-accent-hover flex items-center gap-1.5 rounded-full px-6 py-3 font-mono text-[9px] font-bold tracking-widest text-white transition-all"
                     >
                       CHOOSE TIME SLOT <ArrowRight className="h-3.5 w-3.5" />
                     </button>
@@ -430,12 +466,12 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                 <div className="space-y-5">
                   <div className="space-y-1">
                     <h3 className="font-display flex items-center gap-2 text-base font-bold text-white uppercase">
-                      <Calendar className="text-accent-red h-4 w-4" />
+                      <Calendar className="text-accent h-4 w-4" />
                       Select Date & Time Slot
                     </h3>
                     <p className="text-dark-text-secondary text-[11px] font-light">
                       All slot hours are configured in clinic local time:{' '}
-                      <span className="text-accent-red font-mono font-bold">
+                      <span className="text-accent font-mono font-bold">
                         ASIA/KOLKATA (IST)
                       </span>
                       .
@@ -445,26 +481,36 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                   {/* Date Grid */}
                   <div className="space-y-2">
                     <label className="text-dark-text-secondary block font-mono text-[9px] font-bold tracking-wider uppercase">
-                      AVAILABLE DAYS (MON - SAT)
+                      AVAILABLE DAYS (DOCTOR&apos;S SCHEDULE)
                     </label>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                      {availableDates.map((item) => (
-                        <button
-                          key={item.dateStr}
-                          onClick={() => {
-                            setSelectedDate(item.dateStr);
-                            setValidationError('');
-                          }}
-                          className={`cursor-pointer rounded-lg border px-3 py-3 text-center font-mono text-[11px] font-bold tracking-wider transition-all ${
-                            selectedDate === item.dateStr
-                              ? 'bg-accent-red/5 border-accent-red text-white'
-                              : 'bg-dark-bg border-dark-border hover:border-dark-text-secondary/20 text-dark-text-secondary hover:text-white'
-                          }`}
-                        >
-                          {item.display.toUpperCase()}
-                        </button>
-                      ))}
-                    </div>
+                    {datesLoading ? (
+                      <p className="text-dark-text-secondary/60 bg-dark-bg border-dark-border rounded-lg border px-3 py-2.5 text-[10px]">
+                        Loading available days...
+                      </p>
+                    ) : availableDates.length === 0 ? (
+                      <p className="text-dark-text-secondary/60 bg-dark-bg border-dark-border rounded-lg border px-3 py-2.5 text-[10px]">
+                        No dates are available right now — the doctor may be booked or off. Please check back soon.
+                      </p>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                        {availableDates.map((item) => (
+                          <button
+                            key={item.dateStr}
+                            onClick={() => {
+                              setSelectedDate(item.dateStr);
+                              setValidationError('');
+                            }}
+                            className={`cursor-pointer rounded-lg border px-3 py-3 text-center font-mono text-[11px] font-bold tracking-wider transition-all ${
+                              selectedDate === item.dateStr
+                                ? 'bg-accent/5 border-accent text-white'
+                                : 'bg-dark-bg border-dark-border hover:border-dark-text-secondary/20 text-dark-text-secondary hover:text-white'
+                            }`}
+                          >
+                            {item.display.toUpperCase()}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   {/* Time Slot Grid */}
@@ -473,13 +519,13 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                       <label className="text-dark-text-secondary block flex items-center justify-between font-mono text-[9px] font-bold tracking-wider uppercase">
                         <span>AVAILABLE SLOTS (IST)</span>
                         {slotsLoading && (
-                          <span className="text-accent-red animate-pulse text-[8px]">
+                          <span className="text-accent animate-pulse text-[8px]">
                             CHECKING...
                           </span>
                         )}
                       </label>
                       {slotsError ? (
-                        <p className="text-accent-red bg-accent-red/5 border-accent-red/20 rounded-lg border px-3 py-2.5 text-[10px]">
+                        <p className="text-accent bg-accent/5 border-accent/20 rounded-lg border px-3 py-2.5 text-[10px]">
                           {slotsError}
                         </p>
                       ) : slots.length === 0 ? (
@@ -503,7 +549,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                                 }}
                                 className={`cursor-pointer rounded-lg border px-1 py-2.5 text-center font-mono text-[10px] font-bold transition-all ${
                                   isSelected
-                                    ? 'bg-accent-red/5 border-accent-red text-white'
+                                    ? 'bg-accent/5 border-accent text-white'
                                     : 'bg-dark-bg border-dark-border hover:border-dark-text-secondary/30 text-dark-text-secondary hover:text-white'
                                 }`}
                               >
@@ -525,7 +571,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                     </button>
                     <button
                       onClick={handleNextStep}
-                      className="bg-accent-red hover:bg-accent-red-hover flex items-center gap-1.5 rounded-full px-6 py-3 font-mono text-[9px] font-bold tracking-widest text-white transition-all"
+                      className="bg-accent hover:bg-accent-hover flex items-center gap-1.5 rounded-full px-6 py-3 font-mono text-[9px] font-bold tracking-widest text-white transition-all"
                     >
                       PATIENT DETAILS <ArrowRight className="h-3.5 w-3.5" />
                     </button>
@@ -538,7 +584,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                 <form onSubmit={handleSubmit} className="space-y-5">
                   <div className="space-y-1">
                     <h3 className="font-display flex items-center gap-2 text-base font-bold text-white uppercase">
-                      <User className="text-accent-red h-4 w-4" />
+                      <User className="text-accent h-4 w-4" />
                       Patient Information
                     </h3>
                     <p className="text-dark-text-secondary text-[11px] font-light">
@@ -566,7 +612,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                           htmlFor="name"
                           className="text-dark-text-secondary block font-mono text-[9px] font-bold tracking-wider uppercase"
                         >
-                          FULL NAME <span className="text-accent-red">*</span>
+                          FULL NAME <span className="text-accent">*</span>
                         </label>
                         <input
                           type="text"
@@ -577,7 +623,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                             setPatientDetails((p) => ({ ...p, name: e.target.value }))
                           }
                           placeholder="Full Name"
-                          className="bg-dark-bg border-dark-border focus:border-accent-red w-full rounded-lg border px-4 py-2.5 text-xs text-white focus:outline-none"
+                          className="bg-dark-bg border-dark-border focus:border-accent w-full rounded-lg border px-4 py-2.5 text-xs text-white focus:outline-none"
                         />
                       </div>
                       <div className="space-y-1">
@@ -596,7 +642,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                               status: e.target.value as 'new' | 'existing',
                             }))
                           }
-                          className="bg-dark-bg border-dark-border focus:border-accent-red text-dark-text-secondary w-full rounded-lg border px-4 py-2.5 text-xs focus:outline-none"
+                          className="bg-dark-bg border-dark-border focus:border-accent text-dark-text-secondary w-full rounded-lg border px-4 py-2.5 text-xs focus:outline-none"
                         >
                           <option value="new">New Patient</option>
                           <option value="existing">Existing Patient</option>
@@ -610,7 +656,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                           htmlFor="phone"
                           className="text-dark-text-secondary block font-mono text-[9px] font-bold tracking-wider uppercase"
                         >
-                          PHONE NUMBER <span className="text-accent-red">*</span>
+                          PHONE NUMBER <span className="text-accent">*</span>
                         </label>
                         <input
                           type="tel"
@@ -621,7 +667,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                             setPatientDetails((p) => ({ ...p, phone: e.target.value }))
                           }
                           placeholder="+91 98300 12345"
-                          className="bg-dark-bg border-dark-border focus:border-accent-red w-full rounded-lg border px-4 py-2.5 text-xs text-white focus:outline-none"
+                          className="bg-dark-bg border-dark-border focus:border-accent w-full rounded-lg border px-4 py-2.5 text-xs text-white focus:outline-none"
                         />
                       </div>
                       <div className="space-y-1">
@@ -629,7 +675,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                           htmlFor="email"
                           className="text-dark-text-secondary block font-mono text-[9px] font-bold tracking-wider uppercase"
                         >
-                          EMAIL ADDRESS <span className="text-accent-red">*</span>
+                          EMAIL ADDRESS <span className="text-accent">*</span>
                         </label>
                         <input
                           type="email"
@@ -640,7 +686,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                             setPatientDetails((p) => ({ ...p, email: e.target.value }))
                           }
                           placeholder="email@example.com"
-                          className="bg-dark-bg border-dark-border focus:border-accent-red w-full rounded-lg border px-4 py-2.5 text-xs text-white focus:outline-none"
+                          className="bg-dark-bg border-dark-border focus:border-accent w-full rounded-lg border px-4 py-2.5 text-xs text-white focus:outline-none"
                         />
                       </div>
                     </div>
@@ -660,7 +706,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                           setPatientDetails((p) => ({ ...p, notes: e.target.value }))
                         }
                         placeholder="Briefly describe your cardiac symptoms or history..."
-                        className="bg-dark-bg border-dark-border focus:border-accent-red w-full rounded-lg border px-4 py-2.5 text-xs text-white focus:outline-none"
+                        className="bg-dark-bg border-dark-border focus:border-accent w-full rounded-lg border px-4 py-2.5 text-xs text-white focus:outline-none"
                       />
                     </div>
                   </div>
@@ -676,7 +722,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="bg-accent-red hover:bg-accent-red-hover flex cursor-pointer items-center gap-1.5 rounded-full px-6 py-3 font-mono text-[9px] font-bold tracking-widest text-white transition-all"
+                      className="bg-accent hover:bg-accent-hover flex cursor-pointer items-center gap-1.5 rounded-full px-6 py-3 font-mono text-[9px] font-bold tracking-widest text-white transition-all"
                     >
                       {isSubmitting ? 'REGISTERING...' : 'CONFIRM APPOINTMENT'}
                     </button>
@@ -687,7 +733,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
               {/* STEP 4: Success confirmation screen */}
               {step === 4 && (
                 <div className="animate-in scale-in flex flex-col items-center space-y-6 py-6 text-center duration-300">
-                  <div className="bg-accent-red/10 text-accent-red flex h-14 w-14 items-center justify-center rounded-full">
+                  <div className="bg-accent/10 text-accent flex h-14 w-14 items-center justify-center rounded-full">
                     <CheckCircle className="h-7 w-7" />
                   </div>
 
@@ -709,12 +755,12 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                       {bookingReference && (
                         <p>
                           <span className="font-bold text-white">BOOKING REF:</span>{' '}
-                          <span className="text-accent-red">{bookingReference}</span>
+                          <span className="text-accent">{bookingReference}</span>
                         </p>
                       )}
                       <p>
                         <span className="font-bold text-white">COMMUNICATION:</span>{' '}
-                        <span className="text-accent-red">[SIMULATED]</span> SMS/WHATSAPP DISPATCHED
+                        <span className="text-accent">EMAIL DISPATCHED</span>
                       </p>
                       <p>
                         <span className="font-bold text-white">TIMEZONE:</span> Asia/Kolkata (IST)

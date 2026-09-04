@@ -55,8 +55,8 @@ export const siteData = {
     bioLong:
       'Dr. Saurabh Biswas is a recognized leader in interventional cardiology. Holding a DM in Cardiology as a gold medalist, he completed advanced fellowships in complex coronary therapeutics and structural heart repair. He has successfully guided thousands of patients through advanced diagnostics and customized treatment plans, combining clinical mastery with genuine human empathy.',
     address: 'Biswas Heart Care Clinic, 1st Floor, Medical Plaza, Salt Lake, Kolkata 700091',
-    phone: '+91 98300 12345',
-    email: 'appointments@drbiswascardiology.com',
+    phone: '+91 7015731540',
+    email: 'doctors.beyond.medicine.india@gmail.com',
     consultationFee: 1500,
     workingHours: [
       { days: 'Monday – Friday', hours: '09:00 AM – 05:00 PM' },
@@ -72,13 +72,10 @@ export const siteData = {
 
   navigation: [
     { name: 'Home', href: '/#' },
-    { name: 'About', href: '/#about' },
-    { name: 'Cases', href: '/#cases-heading' },
+    { name: 'About', href: '/about' },
+    { name: 'Gallery', href: '/gallery' },
     { name: 'Who We Help', href: '/#who-help-heading' },
-    { name: 'Approach', href: '/#approach' },
-    { name: 'Awards', href: '/#awards-heading' },
     { name: 'Testimonials', href: '/#testimonials' },
-    { name: 'Articles', href: '/#articles' },
     { name: 'Contact', href: '/#contact' },
   ],
 

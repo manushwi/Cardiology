@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAdminSession } from '@/lib/supabase/admin-auth';
+import { getAdminUser } from '@/lib/supabase/admin';
 import { getAllSEOMetadata, setSEOMetadata } from '@/lib/supabase/queries';
 import type { SEOMetadata } from '@/types';
 import { z } from 'zod';
@@ -15,7 +15,7 @@ const seoRowSchema = z.object({
 });
 
 export async function GET() {
-  const session = await getAdminSession();
+  const session = await getAdminUser();
   if (!session) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
@@ -25,7 +25,7 @@ export async function GET() {
 }
 
 export async function PUT(request: NextRequest) {
-  const session = await getAdminSession();
+  const session = await getAdminUser();
   if (!session) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }

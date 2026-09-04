@@ -16,7 +16,7 @@ export function BookingProcessSteps() {
         
         {/* Eyebrow and Header */}
         <div className="max-w-2xl mb-20 space-y-3">
-          <span className="text-[9px] font-mono tracking-[0.3em] text-accent-red font-bold uppercase block">
+          <span className="text-[9px] font-mono tracking-[0.3em] text-accent font-bold uppercase block">
             09 / APPOINTMENT WORKFLOW
           </span>
           <h2 id="booking-steps-title" className="text-4xl md:text-5xl font-display font-extrabold tracking-tight leading-none uppercase">

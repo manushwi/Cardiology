@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import ImageKit from 'imagekit';
-import { getAdminSession } from '@/lib/supabase/admin-auth';
+import { getAdminUser } from '@/lib/supabase/admin';
 
 function getImageKit() {
   return new ImageKit({
@@ -11,7 +11,7 @@ function getImageKit() {
 }
 
 export async function POST(request: NextRequest) {
-  const session = await getAdminSession();
+  const session = await getAdminUser();
   if (!session) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
@@ -24,18 +24,47 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const body = await request.json();
-    const { file, fileName, folder } = body;
+    const contentType = request.headers.get('content-type') || '';
+    let file: string | File;
+    let fileName: string;
+    let folder: string | undefined;
 
-    if (!file || !fileName) {
-      return NextResponse.json(
-        { success: false, error: 'file and fileName are required' },
-        { status: 400 }
-      );
+    if (contentType.includes('multipart/form-data')) {
+      const formData = await request.formData();
+      const uploaded = formData.get('file');
+      if (!(uploaded instanceof File)) {
+        return NextResponse.json(
+          { success: false, error: 'file is required (FormData)' },
+          { status: 400 }
+        );
+      }
+      file = uploaded;
+      fileName = uploaded.name;
+      folder = String(formData.get('folder') || 'admin');
+    } else {
+      const body = await request.json();
+      const sentFileName = body.fileName;
+      if (!body.file || !sentFileName) {
+        return NextResponse.json(
+          { success: false, error: 'file and fileName are required' },
+          { status: 400 }
+        );
+      }
+      file = body.file;
+      fileName = sentFileName;
+      folder = body.folder;
+    }
+
+    // Convert a File (FormData) to base64, or use the base64/data-URL string as-is
+    let base64: string;
+    if (file instanceof File) {
+      const arrayBuffer = await file.arrayBuffer();
+      base64 = Buffer.from(arrayBuffer).toString('base64');
+    } else {
+      base64 = String(file);
     }
 
     // Strip data URL prefix if present (data:image/webp;base64,....)
-    let base64 = String(file);
     const mimeMatch = base64.match(/^data:([^;]+);base64,(.*)$/);
     if (mimeMatch && mimeMatch[2]) {
       base64 = mimeMatch[2];

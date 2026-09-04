@@ -23,7 +23,7 @@ export function VideoReel() {
               /* Simulated active video embed */
               <div className="absolute inset-0 bg-[#000000] flex items-center justify-center p-6 text-center">
                 <div className="space-y-4">
-                  <span className="text-[10px] font-mono tracking-[0.25em] text-accent-red font-bold uppercase block">
+                  <span className="text-[10px] font-mono tracking-[0.25em] text-accent font-bold uppercase block">
                     CLINICAL REEL PLAYBACK
                   </span>
                   <p className="text-xs text-dark-text-secondary max-w-xs font-light">
@@ -31,7 +31,7 @@ export function VideoReel() {
                   </p>
                   <button
                     onClick={() => setIsPlaying(false)}
-                    className="inline-flex items-center gap-1.5 text-[9px] font-mono tracking-widest font-bold text-white uppercase border border-dark-border hover:border-accent-red px-4 py-2 rounded-full cursor-pointer bg-dark-bg"
+                    className="inline-flex items-center gap-1.5 text-[9px] font-mono tracking-widest font-bold text-white uppercase border border-dark-border hover:border-accent px-4 py-2 rounded-full cursor-pointer bg-dark-bg"
                   >
                     <RotateCcw className="w-3.5 h-3.5" /> REPLAY WELCOME VIDEO
                   </button>
@@ -51,7 +51,7 @@ export function VideoReel() {
                 {/* Centered Play Button */}
                 <button
                   onClick={() => setIsPlaying(true)}
-                  className="absolute inset-0 m-auto w-16 h-16 rounded-full bg-accent-red hover:bg-accent-red-hover flex items-center justify-center text-white shadow-2xl hover:scale-105 transition-all duration-300 cursor-pointer focus:outline-none z-10"
+                  className="absolute inset-0 m-auto w-16 h-16 rounded-full bg-accent hover:bg-accent-hover flex items-center justify-center text-white shadow-2xl hover:scale-105 transition-all duration-300 cursor-pointer focus:outline-none z-10"
                   aria-label="Play welcome video"
                 >
                   <Play className="w-6 h-6 fill-current ml-1" />
@@ -70,7 +70,7 @@ export function VideoReel() {
         {/* Right: Paragraph Copy */}
         <div className="lg:col-span-5 space-y-6">
           <div className="space-y-4">
-            <span className="text-[9px] font-mono tracking-[0.3em] text-accent-red font-bold uppercase block">
+            <span className="text-[9px] font-mono tracking-[0.3em] text-accent font-bold uppercase block">
               06 / DIGITAL CLINIC WELCOME
             </span>
             <h2 id="video-title" className="text-3xl md:text-4xl font-display font-extrabold tracking-tight leading-none uppercase">
@@ -84,7 +84,7 @@ export function VideoReel() {
           <div className="pt-2">
             <button
               onClick={() => setIsPlaying(true)}
-              className="inline-flex items-center gap-2 text-[9px] font-mono tracking-widest font-bold text-white uppercase hover:text-accent-red transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 text-[9px] font-mono tracking-widest font-bold text-white uppercase hover:text-accent transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" /> REPLAY WELCOME REEL
             </button>

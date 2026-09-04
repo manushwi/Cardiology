@@ -16,10 +16,10 @@ export function BookingCTA({ onOpenBooking }: BookingCTAProps) {
     >
       
       {/* Red ambient radial glow backdrop (Screenshot match) */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-accent-red/[0.1] blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-accent/[0.1] blur-[140px] pointer-events-none" />
 
       {/* Styled Grid lines */}
-      <div className="absolute inset-0 opacity-[0.02] bg-[linear-gradient(to_right,#B42318_1px,transparent_1px),linear-gradient(to_bottom,#B42318_1px,transparent_1px)] [background-size:40px_40px] pointer-events-none" />
+      <div className="absolute inset-0 opacity-[0.02] bg-[linear-gradient(to_right,#2e6f9e_1px,transparent_1px),linear-gradient(to_bottom,#2e6f9e_1px,transparent_1px)] [background-size:40px_40px] pointer-events-none" />
 
       <div className="max-w-[1000px] mx-auto relative z-10 flex flex-col items-center text-center space-y-8">
         
@@ -33,14 +33,14 @@ export function BookingCTA({ onOpenBooking }: BookingCTAProps) {
 
         {/* Supporting copy */}
         <p className="text-xs text-dark-text-secondary font-body leading-relaxed font-light max-w-lg mx-auto">
-          Secure your slot with Dr. Saurabh Biswas. Booking takes less than 2 minutes. Receive confirmation via SMS/WhatsApp with automatic local timezone safety.
+          Secure your slot with Dr. Saurabh Biswas. Booking takes less than 2 minutes. Receive a confirmation by email after the clinic approves your slot.
         </p>
 
         {/* Primary Pill Button */}
         <div className="pt-4">
           <button
             onClick={onOpenBooking}
-            className="px-10 py-4 text-[10px] font-mono tracking-[0.25em] font-bold uppercase rounded-full bg-accent-red text-white hover:bg-accent-red-hover transition-all duration-200 shadow-[0_0_25px_rgba(180,35,24,0.35)] cursor-pointer"
+            className="px-10 py-4 text-[10px] font-mono tracking-[0.25em] font-bold uppercase rounded-full bg-accent text-white hover:bg-accent-hover transition-all duration-200 shadow-[0_0_25px_rgba(46,111,158,0.35)] cursor-pointer"
           >
             BOOK APPOINTMENT
           </button>

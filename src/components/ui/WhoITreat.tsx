@@ -31,7 +31,7 @@ export function WhoITreat() {
         {/* Right: Copy paragraph & Tag Cloud */}
         <div className="lg:col-span-7 space-y-8">
           <div className="space-y-4">
-            <span className="text-[9px] font-mono tracking-[0.3em] text-accent-red font-bold uppercase block">
+            <span className="text-[9px] font-mono tracking-[0.3em] text-accent font-bold uppercase block">
               05 / PATIENT OUTCOMES & SPECIALTIES
             </span>
             <h2 id="who-i-treat-title" className="text-4xl md:text-5xl font-display font-extrabold tracking-tight leading-none uppercase">
@@ -55,7 +55,7 @@ export function WhoITreat() {
                 <Link
                   key={idx}
                   href={spec.anchor}
-                  className="px-3.5 py-2 rounded-full border border-[#E5E5E5] hover:border-accent-red hover:bg-accent-red/5 text-[10px] font-mono tracking-wider font-semibold text-[#666666] hover:text-accent-red uppercase transition-all duration-200"
+                  className="px-3.5 py-2 rounded-full border border-[#E5E5E5] hover:border-accent hover:bg-accent/5 text-[10px] font-mono tracking-wider font-semibold text-[#666666] hover:text-accent uppercase transition-all duration-200"
                 >
                   {spec.name}
                 </Link>
@@ -67,7 +67,7 @@ export function WhoITreat() {
           <div className="pt-4">
             <Link
               href="/#services"
-              className="inline-flex items-center gap-2 text-[10px] font-mono tracking-widest font-bold text-accent-red hover:underline uppercase"
+              className="inline-flex items-center gap-2 text-[10px] font-mono tracking-widest font-bold text-accent hover:underline uppercase"
             >
               Load more conditions <ArrowRight className="w-3.5 h-3.5" />
             </Link>

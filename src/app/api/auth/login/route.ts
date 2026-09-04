@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { verifyAdminCredentials, createAdminSession } from '@/lib/supabase/admin-auth';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { userIsAdmin } from '@/lib/supabase/admin';
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { email, password, remember } = body;
+    const { email, password } = body;
 
     if (!email || !password) {
       return NextResponse.json(
@@ -13,20 +14,32 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const admin = await verifyAdminCredentials(email, password);
+    const supabase = await createServerSupabaseClient();
 
-    if (!admin) {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error || !data.user) {
       return NextResponse.json(
         { success: false, error: 'Invalid email or password' },
         { status: 401 }
       );
     }
 
-    await createAdminSession(admin);
+    const admin = userIsAdmin(data.user);
+    if (!admin) {
+      await supabase.auth.signOut();
+      return NextResponse.json(
+        { success: false, error: 'This account does not have admin access' },
+        { status: 403 }
+      );
+    }
 
     return NextResponse.json({
       success: true,
-      data: { admin: { id: admin.id, email: admin.email, name: admin.name, role: admin.role } },
+      data: { admin: { id: data.user.id, email: data.user.email, name: admin.name, role: admin.role } },
     });
   } catch (error) {
     console.error('Login error:', error);
@@ -38,7 +51,11 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE() {
-  const { destroyAdminSession } = await import('@/lib/supabase/admin-auth');
-  await destroyAdminSession();
-  return NextResponse.json({ success: true });
+  try {
+    const supabase = await createServerSupabaseClient();
+    await supabase.auth.signOut();
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ success: true });
+  }
 }

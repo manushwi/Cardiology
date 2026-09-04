@@ -1,57 +1,113 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
-  getAvailability,
-  getBlockedDates,
+  getOffDays,
+  getClinicSchedule,
   getAppointments,
-  updateAvailability,
+  getAppointmentsInRange,
+  updateOffDays,
+  updateClinicSchedule,
 } from '@/lib/supabase/queries';
-import { getAvailableSlots, formatTime } from '@/lib/utils';
-import { getAdminSession } from '@/lib/supabase/admin-auth';
+import { getAvailableSlots, getTimeSlots, formatTime } from '@/lib/utils';
+import { getAdminUser } from '@/lib/supabase/admin';
 import { z } from 'zod';
 
-const availabilityRowSchema = z.object({
-  day_of_week: z.number().int().min(0).max(6),
-  start_time: z.string().regex(/^\d{2}:\d{2}$/),
-  end_time: z.string().regex(/^\d{2}:\d{2}$/),
-  slot_duration: z.number().int().min(5).max(120).default(30),
-  is_active: z.boolean().default(true),
+const timeString = z
+  .string()
+  .regex(/^\d{2}:\d{2}(:\d{2})?$/)
+  .transform((t) => t.slice(0, 5));
+
+const dateString = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((d) => !Number.isNaN(new Date(`${d}T00:00:00`).getTime()), {
+    message: 'Invalid date',
+  });
+
+const offDaySchema = z.object({ date: dateString });
+
+const scheduleSchema = z.object({
+  start_time: timeString,
+  end_time: timeString,
+  slot_duration: z.coerce.number().int().min(5).max(120).default(30),
 });
 
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
     const date = searchParams.get('date');
+    const upcoming = searchParams.get('upcoming');
 
-    if (!date) {
-      const session = await getAdminSession();
-      if (!session) {
-        return NextResponse.json(
-          { success: false, error: 'Date parameter is required' },
-          { status: 400 }
+    const [offDays, schedule] = await Promise.all([getOffDays(), getClinicSchedule()]);
+    const offDayStrings = offDays.map((o) => o.date);
+
+    // Upcoming dates with at least one remaining slot (public booking, no auth)
+    if (upcoming === '1') {
+      const days = Math.min(parseInt(searchParams.get('days') || '30', 10) || 30, 60);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const fromDate = today.toISOString().split('T')[0]!;
+      const toDate = new Date(today.getTime() + days * 86400000)
+        .toISOString()
+        .split('T')[0]!;
+
+      const existing = await getAppointmentsInRange(fromDate, toDate);
+
+      const daysOfWeek = [
+        'Sunday',
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+      ];
+      const months = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
+      ];
+
+      const entries: { date: string; display: string; slotCount: number }[] = [];
+      for (let i = 1; i <= days; i++) {
+        const d = new Date(today.getTime() + i * 86400000);
+        const dateStr = d.toISOString().split('T')[0]!;
+        if (offDayStrings.includes(dateStr)) continue;
+
+        const booked = new Set(
+          existing
+            .filter((a) => a.appointment_date === dateStr && a.status !== 'cancelled' && a.status !== 'rejected')
+            .map((a) => a.appointment_time)
         );
+        const allSlots = getTimeSlots(schedule.start_time, schedule.end_time, schedule.slot_duration);
+        const remaining = allSlots.filter((t) => !booked.has(t));
+
+        if (remaining.length > 0) {
+          entries.push({
+            date: dateStr,
+            display: `${daysOfWeek[d.getDay()]}, ${months[d.getMonth()]} ${d.getDate()}`,
+            slotCount: remaining.length,
+          });
+        }
       }
 
-      const [availability, blockedDates] = await Promise.all([
-        getAvailability(),
-        getBlockedDates(),
-      ]);
-
-      return NextResponse.json({ success: true, data: { availability, blockedDates } });
+      return NextResponse.json({ success: true, data: { upcoming: entries } });
     }
 
-    const [availability, blockedDatesResult, appointmentsResult] = await Promise.all([
-      getAvailability(),
-      getBlockedDates(),
-      getAppointments({ date }),
-    ]);
+    if (!date) {
+      return NextResponse.json({ success: true, data: { offDays: offDayStrings, schedule } });
+    }
 
-    const blockedDateStrings = blockedDatesResult.map((bd) => bd.date);
-    const slots = getAvailableSlots(
-      date,
-      availability,
-      blockedDateStrings,
-      appointmentsResult.data
-    );
+    const appointmentsResult = await getAppointments({ date });
+    const slots = getAvailableSlots(date, offDayStrings, schedule, appointmentsResult.data);
 
     const formattedSlots = slots.map((time) => ({
       time,
@@ -63,6 +119,7 @@ export async function GET(request: NextRequest) {
       success: true,
       data: {
         date,
+        isWorkingDay: !offDayStrings.includes(date),
         slots: formattedSlots,
         timezone: 'Asia/Kolkata',
       },
@@ -77,36 +134,67 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const session = await getAdminSession();
+  const session = await getAdminUser();
   if (!session) {
     return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
   }
 
   try {
     const body = await request.json();
-    const { availability } = body;
+    const { offDays, schedule } = body;
 
-    if (!Array.isArray(availability) || availability.length === 0) {
-      return NextResponse.json(
-        { success: false, error: 'Availability rows are required' },
-        { status: 400 }
-      );
+    if (schedule !== undefined) {
+      const scheduleValidation = scheduleSchema.safeParse(schedule);
+      if (!scheduleValidation.success) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Invalid schedule data',
+            details: scheduleValidation.error.flatten(),
+          },
+          { status: 400 }
+        );
+      }
+      const scheduleResult = await updateClinicSchedule(scheduleValidation.data);
+      if (!scheduleResult.success) {
+        return NextResponse.json(
+          { success: false, error: scheduleResult.error || 'Failed to save schedule' },
+          { status: 500 }
+        );
+      }
     }
 
-    const validation = z.array(availabilityRowSchema).safeParse(availability);
-    if (!validation.success) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid availability data', details: validation.error.flatten() },
-        { status: 400 }
-      );
-    }
+    if (offDays !== undefined) {
+      if (!Array.isArray(offDays) || offDays.some((d) => typeof d === 'object')) {
+        return NextResponse.json(
+          { success: false, error: 'offDays must be an array of date strings' },
+          { status: 400 }
+        );
+      }
 
-    const result = await updateAvailability(validation.data);
-    if (!result.success) {
-      return NextResponse.json(
-        { success: false, error: result.error || 'Failed to save availability' },
-        { status: 500 }
-      );
+      const offDayStrings = Array.isArray(offDays)
+        ? offDays.map((d) => (typeof d === 'string' ? d : (d as { date: string }).date))
+        : [];
+      const validation = z.array(offDaySchema).safeParse(offDayStrings.map((date) => ({ date })));
+
+      if (!validation.success) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: 'Invalid off days data',
+            details: validation.error.flatten(),
+          },
+          { status: 400 }
+        );
+      }
+
+      const offDaysResult = await updateOffDays(validation.data.map((o) => o.date));
+      if (!offDaysResult.success) {
+        return NextResponse.json(
+          { success: false, error: offDaysResult.error || 'Failed to save off days' },
+          { status: 500 }
+        );
+      }
     }
 
     return NextResponse.json({ success: true });

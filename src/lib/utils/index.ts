@@ -122,19 +122,20 @@ export function getTimeSlots(startTime: string, endTime: string, duration: numbe
 
 export function getAvailableSlots(
   date: string,
-  availability: { day_of_week: number; start_time: string; end_time: string; slot_duration: number }[],
-  blockedDates: string[],
-  existingAppointments: { appointment_time: string }[]
+  offDays: string[],
+  schedule: { start_time: string; end_time: string; slot_duration: number },
+  existingAppointments: { appointment_time: string; status?: string }[]
 ): string[] {
-  const dayOfWeek = new Date(date).getDay();
-  const dayAvailability = availability.find((a) => a.day_of_week === dayOfWeek);
-
-  if (!dayAvailability || blockedDates.includes(date)) {
+  if (offDays.includes(date)) {
     return [];
   }
 
-  const allSlots = getTimeSlots(dayAvailability.start_time, dayAvailability.end_time, dayAvailability.slot_duration);
-  const bookedTimes = new Set(existingAppointments.map((a) => a.appointment_time));
+  const allSlots = getTimeSlots(schedule.start_time, schedule.end_time, schedule.slot_duration);
+  const bookedTimes = new Set(
+    existingAppointments
+      .filter((a) => a.status !== 'cancelled' && a.status !== 'rejected')
+      .map((a) => a.appointment_time)
+  );
 
   return allSlots.filter((slot) => !bookedTimes.has(slot));
 }

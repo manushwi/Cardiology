@@ -1,0 +1,148 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  LayoutDashboard,
+  Calendar,
+  Clock,
+  Star,
+  FileText,
+  ImageIcon,
+  Award,
+  Settings,
+  LogOut,
+  Menu,
+  ChevronLeft,
+  ChevronRight,
+  Stethoscope,
+} from 'lucide-react';
+
+const adminNavigation = [
+  { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+  { name: 'Appointments', href: '/admin/appointments', icon: Calendar },
+  { name: 'Availability', href: '/admin/availability', icon: Clock },
+  { name: 'Reviews', href: '/admin/reviews', icon: Star },
+  { name: 'Profile', href: '/admin/content', icon: FileText },
+  { name: 'Gallery', href: '/admin/gallery', icon: ImageIcon },
+  { name: 'Certificates & Awards', href: '/admin/certificates', icon: Award },
+  { name: 'SEO', href: '/admin/seo', icon: Settings },
+];
+
+export default function AdminSidebar({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+
+  const handleSignOut = async () => {
+    try {
+      await fetch('/api/auth/login', { method: 'DELETE' });
+    } finally {
+      router.push('/admin/login');
+      router.refresh();
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen" style={{ backgroundColor: '#0C0D0B' }}>
+      <AnimatePresence>
+        {sidebarOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-40 bg-black/50 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+      </AnimatePresence>
+
+      <motion.aside
+        initial={false}
+        animate={{ x: sidebarOpen ? 0 : collapsed ? -280 : 0 }}
+        className={`fixed z-50 flex h-screen flex-col border-r transition-all duration-300 md:relative ${
+          collapsed ? 'w-20' : 'w-64'
+        }`}
+        style={{
+          backgroundColor: '#161714',
+          borderColor: 'rgba(255,255,255,0.06)',
+        }}
+      >
+        <div
+          className="flex h-[72px] items-center justify-between border-b px-4"
+          style={{ borderColor: 'rgba(255,255,255,0.06)' }}
+        >
+          <Link href="/admin" className="flex items-center gap-2">
+            <Stethoscope className="h-6 w-6" style={{ color: 'var(--accent)' }} />
+            {!collapsed && (
+              <span className="text-base font-semibold text-white/85">Nanobot Admin</span>
+            )}
+          </Link>
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            className="hidden p-2 text-white/30 hover:text-white/60 md:block"
+          >
+            {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+          </button>
+        </div>
+
+        <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-4">
+          {adminNavigation.map((item) => {
+            const isActive =
+              pathname === item.href || (item.href !== '/admin' && pathname.startsWith(item.href));
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                  isActive
+                    ? 'text-white/85'
+                    : 'text-white/35 hover:text-white/60'
+                }`}
+                style={
+                  isActive
+                    ? { backgroundColor: 'rgba(61,89,72,0.12)', color: 'var(--accent)' }
+                    : undefined
+                }
+              >
+                <item.icon className="h-[18px] w-[18px] shrink-0" />
+                {!collapsed && <span>{item.name}</span>}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="border-t p-3" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
+          <button
+            onClick={handleSignOut}
+            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/35 transition-colors hover:text-[#EF4444] ${
+              collapsed ? 'justify-center' : ''
+            }`}
+          >
+            <LogOut className="h-[18px] w-[18px] shrink-0" />
+            {!collapsed && <span>Sign Out</span>}
+          </button>
+        </div>
+      </motion.aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header
+          className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b px-4 md:px-8"
+          style={{ backgroundColor: '#161714', borderColor: 'rgba(255,255,255,0.06)' }}
+        >
+          <button
+            className="p-2 text-white/60 md:hidden"
+            onClick={() => setSidebarOpen(true)}
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+          <div />
+        </header>
+        <main className="flex-1 overflow-auto p-4 md:p-6 lg:p-8">{children}</main>
+      </div>
+    </div>
+  );
+}
