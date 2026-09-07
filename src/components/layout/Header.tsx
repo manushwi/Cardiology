@@ -82,16 +82,28 @@ export function Header({ onOpenBooking }: HeaderProps) {
                   : 'invisible -translate-y-1 opacity-0'
               }`}
             >
-              <div className="border-dark-border bg-dark-panel w-[300px] rounded-xl border p-2 shadow-2xl">
-                {siteData.treatments.map((treatment) => (
-                  <Link
-                    key={treatment.href}
-                    href={treatment.href}
-                    className="text-dark-text-secondary hover:bg-dark-bg hover:text-accent block rounded-lg px-4 py-2.5 font-mono text-[10px] tracking-wider transition-colors"
-                  >
-                    {treatment.name}
-                  </Link>
-                ))}
+              <div className="border-dark-border bg-dark-panel w-[min(92vw,660px)] rounded-xl border p-6 shadow-2xl">
+                <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+                  {siteData.treatmentGroups.map((group) => (
+                    <div key={group.category}>
+                      <p className="text-accent font-mono text-[8px] font-bold tracking-[0.2em] uppercase">
+                        {group.category}
+                      </p>
+                      <ul className="mt-2.5 space-y-1">
+                        {group.items.map((item) => (
+                          <li key={item.href}>
+                            <Link
+                              href={item.href}
+                              className="text-dark-text-secondary hover:bg-dark-bg hover:text-accent block rounded-md py-1.5 font-mono text-[10px] tracking-wide transition-colors"
+                            >
+                              {item.name}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -159,19 +171,29 @@ export function Header({ onOpenBooking }: HeaderProps) {
                 <div
                   id="mobile-treatments"
                   className={`overflow-hidden transition-all duration-300 ${
-                    treatmentsOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+                    treatmentsOpen ? 'max-h-[640px] opacity-100' : 'max-h-0 opacity-0'
                   }`}
                 >
-                  <div className="space-y-1 pt-1 pb-2">
-                    {siteData.treatments.map((treatment) => (
-                      <Link
-                        key={treatment.href}
-                        href={treatment.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="text-dark-text-secondary hover:text-accent block py-2 pl-3 font-mono text-[10px] tracking-wider"
-                      >
-                        {treatment.name}
-                      </Link>
+                  <div className="space-y-4 pt-1 pb-2">
+                    {siteData.treatmentGroups.map((group) => (
+                      <div key={group.category}>
+                        <p className="text-accent font-mono text-[8px] font-bold tracking-[0.2em] uppercase">
+                          {group.category}
+                        </p>
+                        <ul className="mt-1.5 space-y-1">
+                          {group.items.map((item) => (
+                            <li key={item.href}>
+                              <Link
+                                href={item.href}
+                                onClick={() => setMobileMenuOpen(false)}
+                                className="text-dark-text-secondary hover:text-accent block py-1.5 pl-3 font-mono text-[10px] tracking-wider"
+                              >
+                                {item.name}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
                     ))}
                   </div>
                 </div>

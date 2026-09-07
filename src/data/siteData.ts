@@ -88,6 +88,41 @@ export const siteData = {
     { name: 'Radial Coronary Angiography', href: '/procedures/radial-coronary-angiography' },
   ],
 
+  treatmentGroups: [
+    {
+      category: 'Device Implantation',
+      items: [
+        { name: 'Pacemaker Implantation (PPI)', href: '/procedures/pacemaker-implantation' },
+        { name: 'ICD & CRTD Implants', href: '/procedures/icd-crtd-implantation' },
+      ],
+    },
+    {
+      category: 'Structural Heart Diseases',
+      items: [
+        { name: 'Structural Heart Care', href: '/procedures/structural-heart-treatment' },
+        { name: 'TAVI / TAVR Surgery', href: '/procedures/tavi-tavr' },
+        { name: 'Device Closure', href: '/procedures/asd-vsd-pda-closure' },
+        { name: 'MitraClip (TEER)', href: '/procedures/mitraclip-teer' },
+      ],
+    },
+    {
+      category: 'Interventional Cardiology',
+      items: [
+        { name: 'Complex Coronary Angioplasty', href: '/procedures/complex-coronary-angioplasty' },
+        { name: 'Coronary & Radial Angiography', href: '/procedures/radial-coronary-angiography' },
+        { name: 'Rota-ablation (Atherectomy)', href: '/procedures/rota-ablation-atherectomy' },
+        { name: 'Orbital Atherectomy', href: '/procedures/orbital-atherectomy' },
+      ],
+    },
+    {
+      category: 'Vascular Intervention',
+      items: [
+        { name: 'Peripheral Angioplasty', href: '/procedures/peripheral-angioplasty' },
+        { name: 'DVT & Penumbra Treatment', href: '/procedures/dvt-penumbra-treatment' },
+      ],
+    },
+  ],
+
   services: [
     {
       id: 'srv-1',

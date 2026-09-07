@@ -10,6 +10,7 @@ export interface Procedure {
   recommendedFor: string[];
   image: string;
   alt: string;
+  featured?: boolean;
 }
 
 export const procedures: Procedure[] = [
@@ -70,7 +71,7 @@ export const procedures: Procedure[] = [
       'Bradycardia associated with certain medications.',
       'Pacemaker-dependent conduction disease.',
     ],
-    image: '/assets/procedures/pacemaker-implantation.jpg',
+    image: '/assets/procedures/pacemaker-implantation.gif',
     alt: 'Permanent pacemaker leads placed within the heart chambers',
   },
   {
@@ -100,7 +101,7 @@ export const procedures: Procedure[] = [
       'Patients with prior heart attack and high arrhythmic risk.',
       'Dyssynchronous heart failure requiring resynchronization.',
     ],
-    image: '/assets/procedures/icd-crtd-implantation.jpg',
+    image: '/assets/procedures/icd-crtd-implantation.gif',
     alt: 'Implantable cardioverter-defibrillator leads positioned within the heart',
   },
   {
@@ -130,7 +131,7 @@ export const procedures: Procedure[] = [
       'Patients with prior cardiac surgery or significant comorbidities.',
       'Degenerative aortic valve disease.',
     ],
-    image: '/assets/procedures/tavi-tavr.jpg',
+    image: '/assets/procedures/tavi-tavr.gif',
     alt: 'Transcatheter aortic valve replacement device positioned across the aortic valve',
   },
   {
@@ -160,7 +161,7 @@ export const procedures: Procedure[] = [
       'Patent ductus arteriosus (PDA) in children and adults.',
       'Significant shunts leading to volume overload or symptoms.',
     ],
-    image: '/assets/procedures/asd-vsd-pda-closure.jpg',
+    image: '/assets/procedures/asd-vsd-pda-closure.gif',
     alt: 'Closure device sealing a septal defect between the heart chambers',
   },
   {
@@ -190,8 +191,191 @@ export const procedures: Procedure[] = [
       'Follow-up after stenting or bypass surgery.',
       'Assessment of heart failure of uncertain cause.',
     ],
-    image: '/assets/procedures/radial-coronary-angiography.jpg',
+    image: '/assets/procedures/radial-coronary-angiography.gif',
     alt: 'Coronary angiography catheter entering the heart via the radial artery at the wrist',
+  },
+  {
+    slug: 'rota-ablation-atherectomy',
+    title: 'Rota-ablation (Atherectomy)',
+    eyebrow: 'INTERVENTION',
+    tagline: 'Diamond-tipped rotational atherectomy for rock-hard, severely calcified blockages.',
+    summary:
+      'Diamond-tipped drilling to safely clear rock-hard, severely calcified arterial blockages.',
+    overview:
+      'Rota-ablation uses a high-speed diamond-tipped burr to shave and pulverize severely calcified plaque that balloons and stents cannot cross or expand. The pulverized particles pass harmlessly through the bloodstream, creating a smooth channel for subsequent balloon and stent therapy.',
+    details: [
+      'Rotational atherectomy with a high-speed diamond burr.',
+      'IVUS and pressure-wire assessment of the calcified segment.',
+      'Saline flush and controlled passes for maximal safety.',
+      'Seamless transition to balloon dilatation and stenting.',
+    ],
+    benefits: [
+      'Opens vessels that resist balloon or stent expansion.',
+      'Restores optimal blood flow in severe calcific disease.',
+      'Enables precise, complete stent expansion.',
+      'Avoids bypass surgery in otherwise inoperable calcified disease.',
+    ],
+    recommendedFor: [
+      'Heavily calcified coronary or peripheral lesions.',
+      'Undilatable plaques that resist balloon expansion.',
+      'Ostial or tortuous calcified vessels.',
+      'In-stent restenosis with heavy calcification.',
+    ],
+    image: '/assets/procedures/rota-ablation-atherectomy.gif',
+    alt: 'Diamond-tipped rotational atherectomy burr clearing calcified plaque',
+  },
+  {
+    slug: 'peripheral-angioplasty',
+    title: 'Peripheral Angioplasty',
+    eyebrow: 'VASCULAR',
+    tagline: 'Restoring blood flow to the legs to relieve cramping and protect the limb.',
+    summary:
+      'Restoring blood flow to the legs to treat severe cramping and prevent limb amputation.',
+    overview:
+      'Peripheral angioplasty reopens narrowed or blocked arteries supplying the legs, treating claudication, rest pain, and non-healing wounds. Balloon, drug-coated, and stent techniques restore circulation, relieve pain, and protect the limb from amputation.',
+    details: [
+      'Balloon angioplasty of iliac, femoral, or below-knee arteries.',
+      'Stent or drug-coated balloon options tailored to each lesion.',
+      'Crossing chronic occlusions with specialized guidewires.',
+      'Completion angiography to confirm restored flow.',
+    ],
+    benefits: [
+      'Relieves leg cramping and enables longer walking distances.',
+      'Heals chronic ulcers and prevents limb loss.',
+      'Day-care procedure through a tiny access site.',
+      'Fast recovery with durable symptom relief.',
+    ],
+    recommendedFor: [
+      'Intermittent claudication that limits daily activity.',
+      'Critical limb ischemia with rest pain.',
+      'Non-healing diabetic or ischemic ulcers.',
+      'Failing vascular bypass grafts.',
+    ],
+    image: '/assets/procedures/peripheral-angioplasty.gif',
+    alt: 'Balloon angioplasty reopening a narrowed artery in the leg',
+  },
+  {
+    slug: 'structural-heart-treatment',
+    title: 'Structural Heart Treatment',
+    eyebrow: 'STRUCTURAL',
+    tagline: 'Minimally invasive catheter techniques that avoid open-heart surgery.',
+    summary:
+      'Avoid the trauma of open-heart surgery. Using cutting-edge, minimally invasive catheter techniques.',
+    overview:
+      'Structural heart treatment uses catheter-based techniques to correct a wide range of valve and septal disorders without opening the chest. Advanced 3D imaging guides precise device placement, delivering durable results and a dramatically faster recovery.',
+    details: [
+      'Transcatheter valve repair and replacement options.',
+      'Device closure of septal defects.',
+      'Advanced 3D echocardiographic and fluoroscopic guidance.',
+      'Heart-team evaluation and personalized treatment planning.',
+    ],
+    benefits: [
+      'No sternotomy or cardiopulmonary bypass required.',
+      'Dramatically faster recovery than open surgery.',
+      'Low complication profile even in complex patients.',
+      'Treats conditions that once required major surgery.',
+    ],
+    recommendedFor: [
+      'Aortic or mitral valve disease in high-risk patients.',
+      'Septal defects such as ASD, VSD, or PDA.',
+      'Patients declined for open surgery due to frailty.',
+      'Structural disease confirmed on echocardiography.',
+    ],
+    image: '/assets/procedures/structural-heart-treatment.gif',
+    alt: 'Catheter delivering a structural heart device to the heart',
+  },
+  {
+    slug: 'orbital-atherectomy',
+    title: 'Orbital Atherectomy',
+    eyebrow: 'INTERVENTION',
+    tagline: 'Orbiting crown technology sands calcified plaque into microscopic dust.',
+    summary:
+      'Orbital atherectomy for calcified disease using a rotating crown that sands plaque into dust.',
+    overview:
+      'Orbital atherectomy uses a spinning crown that orbits the vessel, differentially abrading calcified plaque while preserving healthy tissue. Multiple progressive passes enlarge the lumen, preparing heavily calcified segments for ballooning and stenting.',
+    details: [
+      'Orbiting crown with differential tissue ablation.',
+      'Progressive lumen expansion over multiple passes.',
+      'Combination with balloon and stent revascularization.',
+      'Used in peripheral and selected coronary lesions.',
+    ],
+    benefits: [
+      'Treats calcified plaque ordinary balloons cannot.',
+      'Preserves healthy vessel wall tissue.',
+      'Facilitates complete, symmetric stent expansion.',
+      'Minimally invasive with a quick recovery.',
+    ],
+    recommendedFor: [
+      'Peripheral arterial calcification.',
+      'Calcified coronary lesions.',
+      'Under-expanded stents due to heavy calcium.',
+      'Patients with extensive vascular calcification.',
+    ],
+    image: '/assets/procedures/orbital-atherectomy.gif',
+    alt: 'Orbital atherectomy crown polishing calcified plaque within an artery',
+    featured: false,
+  },
+  {
+    slug: 'mitraclip-teer',
+    title: 'MitraClip (TEER)',
+    eyebrow: 'STRUCTURAL',
+    tagline: 'Fixing a leaky mitral valve through a catheter with no surgery required.',
+    summary:
+      'Transcatheter edge-to-edge repair (TEER) for significant mitral regurgitation without open-heart surgery.',
+    overview:
+      'The MitraClip device captures the leaky mitral leaflets edge-to-edge, dramatically reducing regurgitation. Delivered through the femoral vein under 3D echo guidance, it provides a proven minimally invasive option for patients too high-risk for valve surgery.',
+    details: [
+      'Transseptal access guided by echocardiography.',
+      'Edge-to-edge leaflet approximation with the clip.',
+      'Sequential clips for optimal leak reduction.',
+      'Minimally invasive via a small groin puncture.',
+    ],
+    benefits: [
+      'Reduces severe mitral regurgitation substantially.',
+      'Improves breathlessness and heart-failure symptoms.',
+      'No chest incision and a short hospital stay.',
+      'An option for patients declined for valve surgery.',
+    ],
+    recommendedFor: [
+      'Functional or degenerative mitral regurgitation.',
+      'Symptomatic patients with high surgical risk.',
+      'Severe MR with heart failure.',
+      'Prior mitral surgery requiring further repair.',
+    ],
+    image: '/assets/procedures/mitraclip-teer.gif',
+    alt: 'MitraClip device attaching the mitral valve leaflets edge-to-edge',
+    featured: false,
+  },
+  {
+    slug: 'dvt-penumbra-treatment',
+    title: 'DVT & Penumbra Treatment',
+    eyebrow: 'VASCULAR',
+    tagline: 'Clot removal and vein restoration for deep vein thrombosis.',
+    summary:
+      'Mechanical thrombectomy and catheter-directed therapy for DVT, preserving vein function.',
+    overview:
+      'Deep vein thrombosis (DVT) treatment combines anticoagulation with catheter-directed clot removal using aspiration or penetration-and-aspiration devices. Prompt mechanical clearance reduces swelling, restores vein patency, and protects long-term valve function.',
+    details: [
+      'Catheter-directed thrombolysis or aspiration thrombectomy.',
+      'Venogram-guided clot mapping.',
+      'Pharmacomechanical devices including Penumbra aspiration.',
+      'Post-procedure compression and follow-up imaging.',
+    ],
+    benefits: [
+      'Rapid relief of leg swelling and pain.',
+      'Preserves deep-vein valve function.',
+      'Reduces the risk of post-thrombotic syndrome.',
+      'Prevents clot propagation and pulmonary embolism.',
+    ],
+    recommendedFor: [
+      'Acute proximal deep vein thrombosis.',
+      'Extensive iliofemoral clot.',
+      'Persistent symptoms despite anticoagulation.',
+      'Phlegmasia or a threatened limb.',
+    ],
+    image: '/assets/procedures/dvt-penumbra-treatment.gif',
+    alt: 'Catheter performing mechanical thrombectomy within a deep leg vein',
+    featured: false,
   },
 ];
 
