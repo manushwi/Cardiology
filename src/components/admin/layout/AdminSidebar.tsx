@@ -60,12 +60,10 @@ export default function AdminSidebar({ children }: { children: React.ReactNode }
         )}
       </AnimatePresence>
 
-      <motion.aside
-        initial={false}
-        animate={{ x: sidebarOpen ? 0 : collapsed ? -280 : 0 }}
-        className={`fixed z-50 flex h-screen flex-col border-r transition-all duration-300 md:relative ${
-          collapsed ? 'w-20' : 'w-64'
-        }`}
+      <aside
+        className={`fixed left-0 z-50 flex h-screen flex-col border-r transition-all duration-300 md:relative ${
+          collapsed ? 'max-md:w-64 md:w-20' : 'w-64'
+        } ${sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}
         style={{
           backgroundColor: '#161714',
           borderColor: 'rgba(255,255,255,0.06)',
@@ -77,9 +75,15 @@ export default function AdminSidebar({ children }: { children: React.ReactNode }
         >
           <Link href="/admin" className="flex items-center gap-2">
             <Stethoscope className="h-6 w-6" style={{ color: 'var(--accent)' }} />
-            {!collapsed && (
-              <span className="text-base font-semibold text-white/85">Nanobot Admin</span>
-            )}
+            <span
+              className={
+                collapsed
+                  ? 'hidden text-base font-semibold text-white/85 md:block'
+                  : 'text-base font-semibold text-white/85'
+              }
+            >
+              Nanobot Admin
+            </span>
           </Link>
           <button
             onClick={() => setCollapsed(!collapsed)}
@@ -97,10 +101,9 @@ export default function AdminSidebar({ children }: { children: React.ReactNode }
               <Link
                 key={item.name}
                 href={item.href}
+                onClick={() => setSidebarOpen(false)}
                 className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
-                  isActive
-                    ? 'text-white/85'
-                    : 'text-white/35 hover:text-white/60'
+                  isActive ? 'text-white/85' : 'text-white/35 hover:text-white/60'
                 }`}
                 style={
                   isActive
@@ -109,7 +112,7 @@ export default function AdminSidebar({ children }: { children: React.ReactNode }
                 }
               >
                 <item.icon className="h-[18px] w-[18px] shrink-0" />
-                {!collapsed && <span>{item.name}</span>}
+                <span className={collapsed ? 'hidden md:inline' : ''}>{item.name}</span>
               </Link>
             );
           })}
@@ -119,24 +122,21 @@ export default function AdminSidebar({ children }: { children: React.ReactNode }
           <button
             onClick={handleSignOut}
             className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/35 transition-colors hover:text-[#EF4444] ${
-              collapsed ? 'justify-center' : ''
+              collapsed ? 'md:justify-center' : ''
             }`}
           >
             <LogOut className="h-[18px] w-[18px] shrink-0" />
-            {!collapsed && <span>Sign Out</span>}
+            <span className={collapsed ? 'hidden md:inline' : ''}>Sign Out</span>
           </button>
         </div>
-      </motion.aside>
+      </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header
           className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b px-4 md:px-8"
           style={{ backgroundColor: '#161714', borderColor: 'rgba(255,255,255,0.06)' }}
         >
-          <button
-            className="p-2 text-white/60 md:hidden"
-            onClick={() => setSidebarOpen(true)}
-          >
+          <button className="p-2 text-white/60 md:hidden" onClick={() => setSidebarOpen(true)}>
             <Menu className="h-5 w-5" />
           </button>
           <div />

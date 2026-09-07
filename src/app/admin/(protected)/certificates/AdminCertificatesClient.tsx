@@ -22,7 +22,13 @@ interface FormState {
   published: boolean;
 }
 
-const emptyForm: FormState = { title: '', description: '', image_url: '', file_id: null, published: true };
+const emptyForm: FormState = {
+  title: '',
+  description: '',
+  image_url: '',
+  file_id: null,
+  published: true,
+};
 
 export function AdminCertificatesClient() {
   const [awards, setAwards] = useState<AwardRow[]>([]);
@@ -53,7 +59,6 @@ export function AdminCertificatesClient() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const resetForm = () => {
@@ -94,7 +99,11 @@ export function AdminCertificatesClient() {
       if (!uploadRes.ok || !uploadJson.success) {
         throw new Error(uploadJson.error || 'Upload failed');
       }
-      setForm((f) => ({ ...f, image_url: uploadJson.data.url, file_id: uploadJson.data.fileId || null }));
+      setForm((f) => ({
+        ...f,
+        image_url: uploadJson.data.url,
+        file_id: uploadJson.data.fileId || null,
+      }));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed');
     } finally {
@@ -184,10 +193,10 @@ export function AdminCertificatesClient() {
 
   return (
     <div>
-      <div className="mb-5 flex items-center justify-between">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="flex items-center gap-2 text-lg font-semibold text-white/85">
-            <Award className="h-5 w-5" style={{ color: 'var(--accent)' }} />
+            <Award className="h-5 w-5 shrink-0" style={{ color: 'var(--accent)' }} />
             Certificates &amp; Awards
           </h2>
           <p className="mt-1 text-xs text-white/30">
@@ -343,7 +352,11 @@ export function AdminCertificatesClient() {
       {loading ? (
         <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="aspect-[4/3] rounded-xl" style={{ backgroundColor: 'rgba(255,255,255,0.05)' }} />
+            <div
+              key={i}
+              className="aspect-[4/3] rounded-xl"
+              style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}
+            />
           ))}
         </div>
       ) : awards.length === 0 && !formOpen ? (
@@ -356,7 +369,11 @@ export function AdminCertificatesClient() {
             <div key={a.id} className="group overflow-hidden" style={cardStyle}>
               <div className="relative aspect-[4/3] overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={a.image_url} alt={a.title || 'Certificate'} className="h-full w-full object-cover" />
+                <img
+                  src={a.image_url}
+                  alt={a.title || 'Certificate'}
+                  className="h-full w-full object-cover"
+                />
                 {!a.published && (
                   <div
                     className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-[10px] font-bold"
@@ -369,17 +386,28 @@ export function AdminCertificatesClient() {
                   <span
                     className="flex h-8 w-8 cursor-pointer items-center justify-center rounded text-sm transition-all"
                     style={{
-                      backgroundColor: a.published ? 'rgba(255,255,255,0.1)' : 'rgba(34,197,94,0.25)',
+                      backgroundColor: a.published
+                        ? 'rgba(255,255,255,0.1)'
+                        : 'rgba(34,197,94,0.25)',
                       color: a.published ? 'rgba(255,255,255,0.8)' : '#22C55E',
                     }}
                     onClick={() => togglePublished(a)}
                     title={a.published ? 'Hide from website' : 'Show on website'}
                   >
-                    {busyId === a.id ? '...' : a.published ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {busyId === a.id ? (
+                      '...'
+                    ) : a.published ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
                   </span>
                   <span
                     className="flex h-8 w-8 cursor-pointer items-center justify-center rounded text-sm transition-all"
-                    style={{ backgroundColor: 'rgba(255,255,255,0.1)', color: 'rgba(255,255,255,0.8)' }}
+                    style={{
+                      backgroundColor: 'rgba(255,255,255,0.1)',
+                      color: 'rgba(255,255,255,0.8)',
+                    }}
                     onClick={() => openEdit(a)}
                     title="Edit"
                   >
@@ -389,7 +417,8 @@ export function AdminCertificatesClient() {
                     className="flex h-8 w-8 cursor-pointer items-center justify-center rounded text-sm transition-all"
                     style={{ backgroundColor: 'rgba(239,68,68,0.25)', color: '#EF4444' }}
                     onClick={() => {
-                      if (confirm('Delete this certificate and its image from ImageKit?')) remove(a.id);
+                      if (confirm('Delete this certificate and its image from ImageKit?'))
+                        remove(a.id);
                     }}
                     title="Delete"
                   >
@@ -398,8 +427,12 @@ export function AdminCertificatesClient() {
                 </div>
               </div>
               <div className="border-t p-3" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
-                <div className="truncate text-xs font-medium text-white/70">{a.title || 'Untitled'}</div>
-                {a.description && <div className="mt-1 line-clamp-2 text-[11px] text-white/30">{a.description}</div>}
+                <div className="truncate text-xs font-medium text-white/70">
+                  {a.title || 'Untitled'}
+                </div>
+                {a.description && (
+                  <div className="mt-1 line-clamp-2 text-[11px] text-white/30">{a.description}</div>
+                )}
               </div>
             </div>
           ))}

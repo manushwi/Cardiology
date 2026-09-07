@@ -113,12 +113,10 @@ export function AdminGalleryClient() {
 
   return (
     <div>
-      <div className="mb-5 flex items-center justify-between">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-white/85">Gallery</h2>
-          <p className="mt-1 text-xs text-white/30">
-            {images.length} images — manage your gallery
-          </p>
+          <p className="mt-1 text-xs text-white/30">{images.length} images — manage your gallery</p>
         </div>
         <button
           onClick={() => fileRef.current?.click()}
@@ -140,7 +138,7 @@ export function AdminGalleryClient() {
 
       {error && (
         <div
-          className="mb-4 rounded-8 border p-3 text-sm"
+          className="rounded-8 mb-4 border p-3 text-sm"
           style={{
             backgroundColor: 'rgba(239,68,68,0.08)',
             borderColor: 'rgba(239,68,68,0.2)',
@@ -154,14 +152,18 @@ export function AdminGalleryClient() {
       {loading ? (
         <div className="animate-pulse">
           <div
-            className="mb-5 rounded-12 p-8"
+            className="rounded-12 mb-5 p-8"
             style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }}
           >
-            <div className="h-12 w-full rounded-12" style={{ backgroundColor: 'white/5' }} />
+            <div className="rounded-12 h-12 w-full" style={{ backgroundColor: 'white/5' }} />
           </div>
           <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-              <div key={i} className="aspect-[4/3] rounded-12" style={{ backgroundColor: 'white/5' }} />
+              <div
+                key={i}
+                className="rounded-12 aspect-[4/3]"
+                style={{ backgroundColor: 'white/5' }}
+              />
             ))}
           </div>
         </div>
@@ -174,11 +176,15 @@ export function AdminGalleryClient() {
           {images.map((img) => (
             <div
               key={img.id}
-              className="group overflow-hidden rounded-12"
+              className="group rounded-12 overflow-hidden"
               style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }}
             >
               <div className="relative aspect-[4/3] overflow-hidden">
-                <img src={img.image_url} alt={img.title || 'Gallery'} className="h-full w-full object-cover" />
+                <img
+                  src={img.image_url}
+                  alt={img.title || 'Gallery'}
+                  className="h-full w-full object-cover"
+                />
                 {img.featured && (
                   <div
                     className="absolute top-2 left-2 rounded-full px-2 py-0.5 text-[10px] font-bold"
@@ -191,7 +197,9 @@ export function AdminGalleryClient() {
                   <span
                     className="flex h-8 w-8 cursor-pointer items-center justify-center rounded text-sm transition-all"
                     style={{
-                      backgroundColor: img.featured ? 'rgba(34,197,94,0.25)' : 'rgba(255,255,255,0.1)',
+                      backgroundColor: img.featured
+                        ? 'rgba(34,197,94,0.25)'
+                        : 'rgba(255,255,255,0.1)',
                       color: img.featured ? '#22C55E' : 'rgba(255,255,255,0.8)',
                     }}
                     onClick={() => toggleFeatured(img)}
@@ -203,7 +211,8 @@ export function AdminGalleryClient() {
                     className="flex h-8 w-8 cursor-pointer items-center justify-center rounded text-sm transition-all"
                     style={{ backgroundColor: 'rgba(239,68,68,0.25)', color: '#EF4444' }}
                     onClick={() => {
-                      if (confirm('Delete this image from the gallery and ImageKit?')) remove(img.id);
+                      if (confirm('Delete this image from the gallery and ImageKit?'))
+                        remove(img.id);
                     }}
                     title="Delete"
                   >

@@ -13,6 +13,7 @@ import { GalleryPreview } from '@/components/ui/GalleryPreview';
 import { WhoWeHelp } from '@/components/ui/WhoWeHelp';
 import { Awards } from '@/components/ui/Awards';
 import { FreeConsultation } from '@/components/ui/FreeConsultation';
+import { AdvancedCardiacInterventions } from '@/components/ui/AdvancedCardiacInterventions';
 
 export default function HomeClient({ children }: { children: React.ReactNode }) {
   const openBooking = useBooking();
@@ -73,17 +74,17 @@ export default function HomeClient({ children }: { children: React.ReactNode }) 
         <Hero onOpenBooking={() => handleOpenBookingSafe()} />
       </div>
 
-      
-
       {/* 03 — HEART SCROLL ANATOMY EXPERIENCE (kept) */}
       <section className="relative">
         <ScrollAnimation
           totalFrames={147}
           imageFolderPath="/assets/scroll-animation2"
           accentColor="#2e6f9e"
-        >
-        </ScrollAnimation>
+        ></ScrollAnimation>
       </section>
+
+      {/* 03.5 — ADVANCED CARDIAC INTERVENTIONS */}
+      <AdvancedCardiacInterventions />
 
       {/* 04 — GALLERY */}
       <GalleryPreview />
@@ -94,13 +95,11 @@ export default function HomeClient({ children }: { children: React.ReactNode }) 
       {/* 06 — SHOWREEL / VIDEO REEL (near-black) */}
       <VideoReel />
 
-
       {/* 10 — AWARDS */}
       <Awards />
 
       {/* 11 — TESTIMONIALS */}
       {children}
-
 
       {/* 13 — FREE CONSULTATION CTA */}
       <FreeConsultation />

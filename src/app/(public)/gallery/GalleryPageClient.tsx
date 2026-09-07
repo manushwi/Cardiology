@@ -35,7 +35,7 @@ export function GalleryPageClient({ images }: GalleryPageClientProps) {
   }, [lightboxIndex]);
 
   return (
-    <section className="bg-dark-bg min-h-screen px-6 py-24 text-white md:px-12 md:py-32">
+    <section className="bg-dark-bg min-h-screen px-6 pt-8 pb-24 text-white md:px-12 md:pt-12 md:pb-32">
       <div className="mx-auto max-w-[1400px]">
         {/* Header */}
         <div className="mb-12 text-center">
@@ -61,7 +61,7 @@ export function GalleryPageClient({ images }: GalleryPageClientProps) {
               <button
                 key={image.id}
                 onClick={() => setLightboxIndex(idx)}
-                className="group border-dark-border mb-4 block w-full overflow-hidden rounded-2xl border break-inside-avoid text-left"
+                className="group border-dark-border mb-4 block w-full break-inside-avoid overflow-hidden rounded-2xl border text-left"
               >
                 <div className={`relative w-full ${getHeight(idx)}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -71,7 +71,7 @@ export function GalleryPageClient({ images }: GalleryPageClientProps) {
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
-                  <div className="from-black/60 absolute inset-0 bg-gradient-to-t to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                   <div className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 opacity-0 backdrop-blur-sm transition-opacity duration-300 group-hover:opacity-100">
                     <ZoomIn className="h-4 w-4 text-white" />
                   </div>

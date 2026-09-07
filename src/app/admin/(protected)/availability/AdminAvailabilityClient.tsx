@@ -31,7 +31,11 @@ const inputStyle = {
 
 export function AdminAvailabilityClient() {
   const [offDays, setOffDays] = useState<string[]>([]);
-  const [schedule, setSchedule] = useState({ start_time: '09:00', end_time: '17:00', slot_duration: 30 });
+  const [schedule, setSchedule] = useState({
+    start_time: '09:00',
+    end_time: '17:00',
+    slot_duration: 30,
+  });
   const [cursorMonth, setCursorMonth] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
@@ -119,8 +123,8 @@ export function AdminAvailabilityClient() {
   if (loading) {
     return (
       <div className="animate-pulse">
-        <div className="mb-5 h-6 w-40 rounded-8" style={{ backgroundColor: 'white/5' }} />
-        <div className="h-96 rounded-12" style={{ backgroundColor: '#161714' }} />
+        <div className="rounded-8 mb-5 h-6 w-40" style={{ backgroundColor: 'white/5' }} />
+        <div className="rounded-12 h-96" style={{ backgroundColor: '#161714' }} />
       </div>
     );
   }
@@ -166,7 +170,7 @@ export function AdminAvailabilityClient() {
           className="rounded-12 p-6"
           style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }}
         >
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-sm font-semibold text-white/85">
               <span style={{ color: 'var(--accent)' }}>📅</span> Mark Non-Working (OFF) Dates
             </h3>
@@ -191,7 +195,7 @@ export function AdminAvailabilityClient() {
 
           <div className="mt-4 grid grid-cols-7 gap-1 text-center">
             {WEEKDAY_LABELS.map((w, i) => (
-              <div key={i} className="py-1 text-[10px] font-semibold uppercase text-white/30">
+              <div key={i} className="py-1 text-[10px] font-semibold text-white/30 uppercase">
                 {w}
               </div>
             ))}
@@ -216,7 +220,7 @@ export function AdminAvailabilityClient() {
                 >
                   {parseInt(dateStr.slice(8), 10)}
                   {isOff && (
-                    <span className="absolute right-1 top-1 text-[7px] font-bold text-white">
+                    <span className="absolute top-1 right-1 text-[7px] font-bold text-white">
                       OFF
                     </span>
                   )}
@@ -231,14 +235,17 @@ export function AdminAvailabilityClient() {
               OFF (non-working)
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm border" style={{ borderColor: 'rgba(255,255,255,0.2)' }} />
+              <span
+                className="h-2.5 w-2.5 rounded-sm border"
+                style={{ borderColor: 'rgba(255,255,255,0.2)' }}
+              />
               Working (default)
             </span>
           </div>
 
           <p className="mt-3 text-xs text-white/40">
-            {offDays.length} OFF date{offDays.length === 1 ? '' : 's'} marked. Everything else is
-            a working day.
+            {offDays.length} OFF date{offDays.length === 1 ? '' : 's'} marked. Everything else is a
+            working day.
           </p>
         </div>
 
@@ -256,31 +263,31 @@ export function AdminAvailabilityClient() {
 
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div className="col-span-2 sm:col-span-1">
-              <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-white/40">
+              <label className="mb-1 block text-[10px] font-semibold tracking-wider text-white/40 uppercase">
                 Start time
               </label>
               <input
                 type="time"
                 value={schedule.start_time}
                 onChange={(e) => setSchedule((s) => ({ ...s, start_time: e.target.value }))}
-                className="w-full rounded-8 border px-3 py-2 text-sm text-white/70 outline-none"
+                className="rounded-8 w-full border px-3 py-2 text-sm text-white/70 outline-none"
                 style={inputStyle}
               />
             </div>
             <div className="col-span-2 sm:col-span-1">
-              <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-white/40">
+              <label className="mb-1 block text-[10px] font-semibold tracking-wider text-white/40 uppercase">
                 End time
               </label>
               <input
                 type="time"
                 value={schedule.end_time}
                 onChange={(e) => setSchedule((s) => ({ ...s, end_time: e.target.value }))}
-                className="w-full rounded-8 border px-3 py-2 text-sm text-white/70 outline-none"
+                className="rounded-8 w-full border px-3 py-2 text-sm text-white/70 outline-none"
                 style={inputStyle}
               />
             </div>
             <div className="col-span-2">
-              <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wider text-white/40">
+              <label className="mb-1 block text-[10px] font-semibold tracking-wider text-white/40 uppercase">
                 Appointment duration
               </label>
               <select
@@ -288,7 +295,7 @@ export function AdminAvailabilityClient() {
                 onChange={(e) =>
                   setSchedule((s) => ({ ...s, slot_duration: parseInt(e.target.value, 10) }))
                 }
-                className="w-full rounded-8 border px-3 py-2 text-sm text-white/70 outline-none"
+                className="rounded-8 w-full border px-3 py-2 text-sm text-white/70 outline-none"
                 style={inputStyle}
               >
                 <option value={15}>15 minutes</option>
@@ -324,27 +331,25 @@ export function AdminAvailabilityClient() {
           <p className="mt-3 text-xs text-white/30">No OFF dates marked — you work every day.</p>
         ) : (
           <div className="mt-3 flex flex-wrap gap-2">
-            {[...offDays]
-              .sort()
-              .map((date) => (
-                <span
-                  key={date}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#EF4444]/40 px-3 py-1.5 text-xs text-white/80"
-                  style={{ backgroundColor: 'rgba(239,68,68,0.1)' }}
+            {[...offDays].sort().map((date) => (
+              <span
+                key={date}
+                className="inline-flex items-center gap-2 rounded-full border border-[#EF4444]/40 px-3 py-1.5 text-xs text-white/80"
+                style={{ backgroundColor: 'rgba(239,68,68,0.1)' }}
+              >
+                {new Date(`${date}T00:00:00`).toLocaleDateString(undefined, {
+                  weekday: 'short',
+                  month: 'short',
+                  day: 'numeric',
+                })}
+                <button
+                  onClick={() => toggleOff(date)}
+                  className="cursor-pointer text-white/40 transition-colors hover:text-white"
                 >
-                  {new Date(`${date}T00:00:00`).toLocaleDateString(undefined, {
-                    weekday: 'short',
-                    month: 'short',
-                    day: 'numeric',
-                  })}
-                  <button
-                    onClick={() => toggleOff(date)}
-                    className="cursor-pointer text-white/40 transition-colors hover:text-white"
-                  >
-                    ✕
-                  </button>
-                </span>
-              ))}
+                  ✕
+                </button>
+              </span>
+            ))}
           </div>
         )}
       </div>

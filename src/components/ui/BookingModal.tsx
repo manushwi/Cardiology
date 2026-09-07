@@ -169,9 +169,9 @@ const generateAvailableDates = () => {
 };
 
 function useAvailableDates(isOpen: boolean) {
-  const [dates, setDates] = useState<{ dateStr: string; display: string; raw: Date; day: number }[]>(
-    []
-  );
+  const [dates, setDates] = useState<
+    { dateStr: string; display: string; raw: Date; day: number }[]
+  >([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -185,8 +185,11 @@ function useAvailableDates(isOpen: boolean) {
         const json = await res.json();
         if (cancelled) return;
 
-        const entries = (json.data?.upcoming ||
-          []) as { date: string; display: string; slotCount: number }[];
+        const entries = (json.data?.upcoming || []) as {
+          date: string;
+          display: string;
+          slotCount: number;
+        }[];
 
         const listed: { dateStr: string; display: string; raw: Date; day: number }[] = [];
         for (const e of entries.slice(0, 8)) {
@@ -196,7 +199,8 @@ function useAvailableDates(isOpen: boolean) {
 
         setDates(listed);
       } catch {
-        if (!cancelled) setDates(generateAvailableDates().map((d) => ({ ...d, day: d.raw.getDay() })));
+        if (!cancelled)
+          setDates(generateAvailableDates().map((d) => ({ ...d, day: d.raw.getDay() })));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -351,14 +355,14 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[150] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[150] flex justify-center overflow-y-auto p-4 py-4 sm:items-center">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="pointer-events-auto absolute inset-0 bg-[#000000eb] backdrop-blur-sm"
+            className="pointer-events-auto fixed inset-0 bg-[#000000eb] backdrop-blur-sm"
           />
 
           {/* Modal Container */}
@@ -368,7 +372,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 15 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="bg-dark-panel border-dark-border font-body pointer-events-auto relative z-10 w-full max-w-xl overflow-hidden rounded-xl border text-xs text-white shadow-2xl"
+            className="bg-dark-panel border-dark-border font-body pointer-events-auto relative z-10 my-auto w-full max-w-xl overflow-hidden rounded-xl border text-xs text-white shadow-2xl sm:max-h-[calc(100dvh-2rem)]"
             role="dialog"
             aria-modal="true"
             aria-labelledby="modal-title"
@@ -401,7 +405,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
             )}
 
             {/* Content Body */}
-            <div className="p-6 md:p-8">
+            <div className="max-h-[calc(100dvh-8rem)] overflow-y-auto p-6 md:max-h-[calc(100dvh-10rem)] md:p-8">
               {validationError && (
                 <div className="bg-accent/10 border-accent/20 mb-5 flex items-start gap-3 rounded border p-3.5 text-[11px] text-white">
                   <ShieldAlert className="text-accent mt-0.5 h-4 w-4 flex-shrink-0" />
@@ -471,10 +475,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                     </h3>
                     <p className="text-dark-text-secondary text-[11px] font-light">
                       All slot hours are configured in clinic local time:{' '}
-                      <span className="text-accent font-mono font-bold">
-                        ASIA/KOLKATA (IST)
-                      </span>
-                      .
+                      <span className="text-accent font-mono font-bold">ASIA/KOLKATA (IST)</span>.
                     </p>
                   </div>
 
@@ -489,7 +490,8 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                       </p>
                     ) : availableDates.length === 0 ? (
                       <p className="text-dark-text-secondary/60 bg-dark-bg border-dark-border rounded-lg border px-3 py-2.5 text-[10px]">
-                        No dates are available right now — the doctor may be booked or off. Please check back soon.
+                        No dates are available right now — the doctor may be booked or off. Please
+                        check back soon.
                       </p>
                     ) : (
                       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -519,9 +521,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                       <label className="text-dark-text-secondary block flex items-center justify-between font-mono text-[9px] font-bold tracking-wider uppercase">
                         <span>AVAILABLE SLOTS (IST)</span>
                         {slotsLoading && (
-                          <span className="text-accent animate-pulse text-[8px]">
-                            CHECKING...
-                          </span>
+                          <span className="text-accent animate-pulse text-[8px]">CHECKING...</span>
                         )}
                       </label>
                       {slotsError ? (

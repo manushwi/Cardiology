@@ -15,14 +15,25 @@ export interface TestimonialItem {
 }
 
 const AUTO_ADVANCE_MS = 5000;
-const PER_VIEW = 3;
+const BASE_PER_VIEW = 3;
 
 export function TestimonialSlider({ testimonials }: { testimonials: TestimonialItem[] }) {
   const [groupIdx, setGroupIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [perView, setPerView] = useState(BASE_PER_VIEW);
   const touchX = useRef<number | null>(null);
 
-  const totalGroups = Math.max(1, Math.ceil(testimonials.length / PER_VIEW));
+  // Show one testimonial per "slide" on small screens, three on md+ so the
+  // swipe/dots/auto-advance stay usable on phones and tablets.
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const update = () => setPerView(mq.matches ? BASE_PER_VIEW : 1);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  const totalGroups = Math.max(1, Math.ceil(testimonials.length / perView));
   const safeIdx = groupIdx >= totalGroups ? 0 : groupIdx;
 
   const goTo = useCallback(
@@ -39,9 +50,9 @@ export function TestimonialSlider({ testimonials }: { testimonials: TestimonialI
   if (testimonials.length === 0) return null;
 
   const visible = testimonials
-    .slice(safeIdx * PER_VIEW, safeIdx * PER_VIEW + PER_VIEW)
+    .slice(safeIdx * perView, safeIdx * perView + perView)
     .filter((t): t is TestimonialItem => Boolean(t));
-  const hasNav = testimonials.length > PER_VIEW;
+  const hasNav = testimonials.length > perView;
   const groupDots = totalGroups > 1;
 
   const onTouchStart = (e: React.TouchEvent) => {
@@ -64,7 +75,7 @@ export function TestimonialSlider({ testimonials }: { testimonials: TestimonialI
       onMouseLeave={() => setPaused(false)}
     >
       <div className="relative" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {visible.map((t, i) => (
             <div
               key={t.reviewId || `${t.patientName}-${t.condition}`}
@@ -99,7 +110,7 @@ export function TestimonialSlider({ testimonials }: { testimonials: TestimonialI
 
               {/* decorative index for the current slide group */}
               <span className="text-dark-border/40 absolute top-5 right-6 font-mono text-[10px] tracking-widest">
-                {String(safeIdx * PER_VIEW + i + 1).padStart(2, '0')}
+                {String(safeIdx * perView + i + 1).padStart(2, '0')}
               </span>
             </div>
           ))}
@@ -110,14 +121,14 @@ export function TestimonialSlider({ testimonials }: { testimonials: TestimonialI
             <button
               onClick={() => goTo(safeIdx - 1)}
               aria-label="Previous testimonials"
-              className="bg-dark-panel border-dark-border absolute top-1/2 -left-5 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border text-white/60 shadow-lg transition-colors hover:text-white"
+              className="bg-dark-panel border-dark-border absolute top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border text-white/60 shadow-lg transition-colors hover:text-white max-md:left-2 md:-left-5"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
             <button
               onClick={() => goTo(safeIdx + 1)}
               aria-label="Next testimonials"
-              className="bg-dark-panel border-dark-border absolute top-1/2 -right-5 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border text-white/60 shadow-lg transition-colors hover:text-white"
+              className="bg-dark-panel border-dark-border absolute top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border text-white/60 shadow-lg transition-colors hover:text-white max-md:right-2 md:-right-5"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
@@ -141,7 +152,7 @@ export function TestimonialSlider({ testimonials }: { testimonials: TestimonialI
       </div>
 
       {/* Bottom actions */}
-      <div className="border-dark-border/40 mt-8 flex w-full items-center justify-between border-t pt-6">
+      <div className="border-dark-border/40 mt-8 flex w-full flex-wrap items-center justify-between gap-4 border-t pt-6">
         <p className="text-dark-text-secondary/40 max-w-xs text-left font-mono text-[9px] tracking-widest uppercase">
           * Individual diagnostic outcomes and vascular regression rates vary.
         </p>

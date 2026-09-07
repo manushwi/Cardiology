@@ -38,14 +38,16 @@ export function ScrollAnimation({
     offset: ['start start', 'end end'],
   });
 
+  // Default scroll distance is shorter on small screens so the sequence stays
+  // tightly scrollable on phones/tablets; a custom scrollHeight still wins.
+  const isDefaultHeight = scrollHeight === '300vh';
+
   return (
     <>
       <section
         ref={containerRef}
-        style={{
-          height: scrollHeight,
-          position: 'relative',
-        }}
+        className={isDefaultHeight ? 'relative h-[220vh] md:h-[260vh] lg:h-[300vh]' : 'relative'}
+        style={isDefaultHeight ? undefined : { height: scrollHeight, position: 'relative' }}
         aria-label="Scroll animation experience"
       >
         <div

@@ -79,6 +79,15 @@ export const siteData = {
     { name: 'Contact', href: '/#contact' },
   ],
 
+  treatments: [
+    { name: 'Complex Coronary Angioplasty', href: '/procedures/complex-coronary-angioplasty' },
+    { name: 'Pacemaker Implantation (PPI)', href: '/procedures/pacemaker-implantation' },
+    { name: 'ICD & CRTD Implantation', href: '/procedures/icd-crtd-implantation' },
+    { name: 'TAVI / TAVR Surgery', href: '/procedures/tavi-tavr' },
+    { name: 'ASD, VSD & PDA Closure', href: '/procedures/asd-vsd-pda-closure' },
+    { name: 'Radial Coronary Angiography', href: '/procedures/radial-coronary-angiography' },
+  ],
+
   services: [
     {
       id: 'srv-1',

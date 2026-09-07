@@ -15,6 +15,12 @@ interface FrameSequenceCanvasProps {
   holdLastFrame?: number;
 }
 
+// Cap the device pixel ratio so portrait phones don't allocate a huge canvas
+// while decoding 147 full-resolution frames.
+function getDPR(): number {
+  return Math.min(window.devicePixelRatio || 1, 2);
+}
+
 export function FrameSequenceCanvas({
   scrollYProgress,
   totalFrames,
@@ -45,7 +51,7 @@ export function FrameSequenceCanvas({
       const { width: cssWidth, height: cssHeight } = canvasSizeRef.current;
       if (cssWidth === 0 || cssHeight === 0) return;
 
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = getDPR();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       ctx.fillStyle = backgroundColor;
@@ -56,18 +62,29 @@ export function FrameSequenceCanvas({
 
       const imgAspect = img.naturalWidth / img.naturalHeight;
       const canvasAspect = cssWidth / cssHeight;
+      const isPortrait = cssHeight > cssWidth;
 
       let drawWidth: number;
       let drawHeight: number;
       let drawX: number;
       let drawY: number;
 
-      if (imgAspect > canvasAspect) {
+      if (isPortrait) {
+        // On portrait screens (phones/tablets) fit the FULL frame (contain) so
+        // the heart is never cropped. The frame's own background fills the
+        // letterboxed area, matching the section's background color.
+        drawWidth = cssWidth;
+        drawHeight = cssWidth / imgAspect;
+        drawX = 0;
+        drawY = (cssHeight - drawHeight) / 2;
+      } else if (imgAspect > canvasAspect) {
+        // Landscape cover: fill height, crop the sides.
         drawHeight = cssHeight;
         drawWidth = cssHeight * imgAspect;
         drawX = (cssWidth - drawWidth) / 2;
         drawY = 0;
       } else {
+        // Landscape contain: fill width, letterbox top/bottom.
         drawWidth = cssWidth;
         drawHeight = cssWidth / imgAspect;
         drawX = 0;
@@ -85,6 +102,7 @@ export function FrameSequenceCanvas({
 
     for (let i = 1; i <= totalFrames; i++) {
       const img = new Image();
+      img.decoding = 'async';
       img.src = `${imageFolderPath}/${i}.jpg`;
       imgs.push(img);
 
@@ -132,7 +150,7 @@ export function FrameSequenceCanvas({
 
       const canvas = canvasRef.current;
       if (canvas) {
-        const dpr = window.devicePixelRatio || 1;
+        const dpr = getDPR();
         canvas.width = w * dpr;
         canvas.height = h * dpr;
         canvas.style.width = `${w}px`;

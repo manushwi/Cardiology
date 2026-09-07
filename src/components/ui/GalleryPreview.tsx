@@ -15,7 +15,7 @@ const TILE_CONFIG = [
   { col: 'col-span-1', row: 'row-span-1', aspect: '' },
   { col: 'col-span-1', row: 'row-span-1', aspect: '' },
   { col: 'col-span-1', row: 'row-span-1', aspect: '' },
-  { col: 'col-span-4', row: 'row-span-1', aspect: 'aspect-[21/6] md:aspect-auto' },
+  { col: 'col-span-2 md:col-span-4', row: 'row-span-1', aspect: 'aspect-[21/6] md:aspect-auto' },
 ];
 
 export function GalleryPreview() {
@@ -99,17 +99,17 @@ export function GalleryPreview() {
                   className={`absolute inset-0 h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110 ${config.aspect}`}
                 />
                 {/* Hover wash + persistent bottom gradient on larger tiles */}
-                <div className="from-black/80 via-black/20 absolute inset-0 bg-gradient-to-t to-transparent opacity-0 transition-opacity duration-400 group-hover:opacity-100" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-100 transition-opacity duration-400 md:opacity-0 md:group-hover:opacity-100" />
                 <div className="absolute inset-0 transition-shadow duration-300 group-hover:shadow-[inset_0_-64px_48px_-24px_rgba(0,0,0,0.55)]" />
                 {(image.title || image.description) && (
-                  <div className="absolute inset-x-0 bottom-0 translate-y-2 p-4 opacity-0 transition-all duration-400 group-hover:translate-y-0 group-hover:opacity-100">
+                  <div className="absolute inset-x-0 bottom-0 translate-y-0 p-4 opacity-100 transition-all duration-400 md:translate-y-2 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100">
                     {image.title && (
                       <h3 className="font-display text-sm font-semibold text-white drop-shadow">
                         {image.title}
                       </h3>
                     )}
                     {image.description && (
-                      <p className="text-white/70 mt-0.5 line-clamp-2 text-xs font-light">
+                      <p className="mt-0.5 line-clamp-2 text-xs font-light text-white/70">
                         {image.description}
                       </p>
                     )}

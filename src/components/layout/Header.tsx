@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Heart } from 'lucide-react';
+import { Menu, X, Heart, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { siteData } from '@/data/siteData';
 
@@ -13,6 +13,7 @@ interface HeaderProps {
 
 export function Header({ onOpenBooking }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [treatmentsOpen, setTreatmentsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -26,41 +27,81 @@ export function Header({ onOpenBooking }: HeaderProps) {
   return (
     <header
       className={cn(
-        'fixed top-0 left-0 right-0 z-40 transition-all duration-300 font-body bg-dark-bg/85 backdrop-blur-md border-b border-dark-border shadow-lg py-4'
+        'font-body bg-dark-bg/85 border-dark-border fixed top-0 right-0 left-0 z-40 border-b py-4 shadow-lg backdrop-blur-md transition-all duration-300'
       )}
     >
-      <nav className="max-w-[1400px] mx-auto flex items-center justify-between px-6 md:px-12" aria-label="Main Navigation">
-        
+      <nav
+        className="mx-auto flex max-w-[1400px] items-center justify-between px-6 md:px-12"
+        aria-label="Main Navigation"
+      >
         {/* Brand Logo (Left) */}
-        <Link href="/#" className="flex flex-col z-[101]" aria-label="Dr. Saurabh Biswas Cardiology Home">
-          <span className="font-display text-sm md:text-base font-extrabold text-white tracking-wider leading-none flex items-center gap-2 hover:text-accent transition-colors">
-            <Heart className="w-4.5 h-4.5 text-accent fill-current" />
+        <Link
+          href="/#"
+          className="z-[101] flex flex-col"
+          aria-label="Dr. Saurabh Biswas Cardiology Home"
+        >
+          <span className="font-display hover:text-accent flex items-center gap-2 text-sm leading-none font-extrabold tracking-wider text-white transition-colors md:text-base">
+            <Heart className="text-accent h-4.5 w-4.5 fill-current" />
             {siteData.doctor.name.toUpperCase()}
           </span>
-          <span className="font-body text-[8px] text-dark-text-secondary tracking-[0.25em] font-semibold mt-1">
+          <span className="font-body text-dark-text-secondary mt-1 text-[8px] font-semibold tracking-[0.25em]">
             CONSULTANT CARDIOLOGIST
           </span>
         </Link>
 
         {/* Center navigation links */}
-        <div className="hidden lg:flex items-center gap-6">
+        <div className="hidden items-center gap-6 lg:flex">
           {siteData.navigation.map((item) => (
             <Link
               key={item.name}
               href={item.href}
-              className="text-[10px] font-mono tracking-widest text-dark-text-secondary hover:text-white transition-colors duration-200 uppercase relative py-1 group"
+              className="text-dark-text-secondary group relative py-1 font-mono text-[10px] tracking-widest uppercase transition-colors duration-200 hover:text-white"
             >
               {item.name}
-              <span className="absolute bottom-0 left-0 w-0 h-[1px] bg-accent group-hover:w-full transition-all duration-300" />
+              <span className="bg-accent absolute bottom-0 left-0 h-[1px] w-0 transition-all duration-300 group-hover:w-full" />
             </Link>
           ))}
+
+          {/* Treatments dropdown */}
+          <div
+            className="group relative"
+            onMouseEnter={() => setTreatmentsOpen(true)}
+            onMouseLeave={() => setTreatmentsOpen(false)}
+          >
+            <span className="text-dark-text-secondary relative flex cursor-pointer items-center gap-1 py-1 font-mono text-[10px] tracking-widest uppercase transition-colors duration-200 hover:text-white">
+              Treatments
+              <ChevronDown
+                className={`h-3 w-3 transition-transform duration-200 ${treatmentsOpen ? 'rotate-180' : ''}`}
+              />
+              <span className="bg-accent absolute bottom-0 left-0 h-[1px] w-0 transition-all duration-300 group-hover:w-full" />
+            </span>
+            <div
+              className={`absolute top-full left-1/2 -translate-x-1/2 pt-3 transition-all duration-200 ${
+                treatmentsOpen
+                  ? 'visible translate-y-0 opacity-100'
+                  : 'invisible -translate-y-1 opacity-0'
+              }`}
+            >
+              <div className="border-dark-border bg-dark-panel w-[300px] rounded-xl border p-2 shadow-2xl">
+                {siteData.treatments.map((treatment) => (
+                  <Link
+                    key={treatment.href}
+                    href={treatment.href}
+                    className="text-dark-text-secondary hover:bg-dark-bg hover:text-accent block rounded-lg px-4 py-2.5 font-mono text-[10px] tracking-wider transition-colors"
+                  >
+                    {treatment.name}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Right CTA Button */}
-        <div className="hidden lg:flex items-center">
+        <div className="hidden items-center lg:flex">
           <button
             onClick={onOpenBooking}
-            className="btn btn-primary px-5 py-2 text-[9px] font-mono tracking-widest font-bold focus:outline-none cursor-pointer bg-accent text-white hover:bg-accent-hover rounded-full transition-all shadow-[0_0_15px_rgba(46,111,158,0.25)]"
+            className="btn btn-primary bg-accent hover:bg-accent-hover cursor-pointer rounded-full px-5 py-2 font-mono text-[9px] font-bold tracking-widest text-white shadow-[0_0_15px_rgba(46,111,158,0.25)] transition-all focus:outline-none"
           >
             BOOK APPOINTMENT
           </button>
@@ -68,13 +109,16 @@ export function Header({ onOpenBooking }: HeaderProps) {
 
         {/* Mobile menu trigger button */}
         <button
-          className="lg:hidden p-2 text-white hover:text-accent transition-colors cursor-pointer"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="hover:text-accent cursor-pointer p-2 text-white transition-colors lg:hidden"
+          onClick={() => {
+            if (mobileMenuOpen) setTreatmentsOpen(false);
+            setMobileMenuOpen(!mobileMenuOpen);
+          }}
           aria-expanded={mobileMenuOpen}
           aria-controls="mobile-menu"
           aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
         >
-          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </nav>
 
@@ -86,25 +130,59 @@ export function Header({ onOpenBooking }: HeaderProps) {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden overflow-hidden bg-dark-panel border-t border-dark-border shadow-xl"
+            className="bg-dark-panel border-dark-border overflow-hidden border-t shadow-xl lg:hidden"
           >
-            <div className="px-6 py-8 space-y-4">
+            <div className="space-y-4 px-6 py-8">
               {siteData.navigation.map((item) => (
                 <Link
                   key={item.name}
                   href={item.href}
-                  className="block py-2.5 text-[10px] font-mono font-bold tracking-widest text-dark-text-secondary hover:text-white uppercase border-b border-dark-border/40"
+                  className="text-dark-text-secondary border-dark-border/40 block border-b py-2.5 font-mono text-[10px] font-bold tracking-widest uppercase hover:text-white"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   {item.name}
                 </Link>
               ))}
+
+              <div className="border-dark-border/40 border-b py-1">
+                <button
+                  onClick={() => setTreatmentsOpen(!treatmentsOpen)}
+                  aria-expanded={treatmentsOpen}
+                  aria-controls="mobile-treatments"
+                  className="text-dark-text-secondary flex w-full items-center justify-between py-2.5 font-mono text-[10px] font-bold tracking-widest uppercase hover:text-white"
+                >
+                  Treatments
+                  <ChevronDown
+                    className={`h-3 w-3 transition-transform duration-200 ${treatmentsOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                <div
+                  id="mobile-treatments"
+                  className={`overflow-hidden transition-all duration-300 ${
+                    treatmentsOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+                  }`}
+                >
+                  <div className="space-y-1 pt-1 pb-2">
+                    {siteData.treatments.map((treatment) => (
+                      <Link
+                        key={treatment.href}
+                        href={treatment.href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="text-dark-text-secondary hover:text-accent block py-2 pl-3 font-mono text-[10px] tracking-wider"
+                      >
+                        {treatment.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
               <button
                 onClick={() => {
                   setMobileMenuOpen(false);
                   onOpenBooking();
                 }}
-                className="w-full btn btn-primary mt-6 py-3 tracking-widest bg-accent text-white hover:bg-accent-hover rounded-full"
+                className="btn btn-primary bg-accent hover:bg-accent-hover mt-6 w-full rounded-full py-3 tracking-widest text-white"
               >
                 BOOK APPOINTMENT
               </button>

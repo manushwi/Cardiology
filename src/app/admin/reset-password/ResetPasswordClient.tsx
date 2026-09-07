@@ -64,15 +64,18 @@ export function ResetPasswordClient() {
   if (!code) {
     return (
       <div className="bg-nanobot-black relative flex min-h-screen items-center justify-center overflow-hidden px-4">
-        <div className="card p-8 text-center">
+        <div className="card w-full max-w-md p-8 text-center">
           <AlertTriangle className="text-nanobot-warning mx-auto mb-4 h-12 w-12" />
-          <h1 className="font-display text-h1 mb-2 font-bold text-nanobot-text-primary">
+          <h1 className="font-display text-h1 text-nanobot-text-primary mb-2 font-bold">
             Invalid Reset Link
           </h1>
           <p className="text-body text-nanobot-text-secondary mb-6">
             This password reset link is invalid or has expired.
           </p>
-          <Link href="/admin/forgot-password" className="text-body-sm text-nanobot-electric-blue hover:underline">
+          <Link
+            href="/admin/forgot-password"
+            className="text-body-sm text-nanobot-electric-blue hover:underline"
+          >
             Request a new reset link
           </Link>
         </div>
@@ -83,7 +86,7 @@ export function ResetPasswordClient() {
   return (
     <div className="bg-nanobot-black relative flex min-h-screen items-center justify-center overflow-hidden px-4">
       <div
-        className="bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,#00D4FF1A,transparent),radial-gradient(ellipse_60%_40%_at_80%_100%,#00D4FF0D,transparent)] absolute inset-0"
+        className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,#00D4FF1A,transparent),radial-gradient(ellipse_60%_40%_at_80%_100%,#00D4FF0D,transparent)]"
         aria-hidden="true"
       />
 
@@ -100,11 +103,11 @@ export function ResetPasswordClient() {
             aria-label="Nanobot Medical Home"
           >
             <Stethoscope className="text-nanobot-electric-blue h-10 w-10" aria-hidden="true" />
-            <span className="font-display text-2xl font-bold text-nanobot-text-primary">
+            <span className="font-display text-nanobot-text-primary text-2xl font-bold">
               Nanobot Medical
             </span>
           </Link>
-          <h1 className="font-display text-h1 mb-2 font-bold text-nanobot-text-primary">
+          <h1 className="font-display text-h1 text-nanobot-text-primary mb-2 font-bold">
             Reset Password
           </h1>
           <p className="text-body text-nanobot-text-secondary">Enter your new password below</p>
@@ -115,7 +118,7 @@ export function ResetPasswordClient() {
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-nanobot-error mb-6 flex items-start gap-3 rounded-lg border border-nanobot-error/30 bg-nanobot-error/10 p-4"
+              className="text-nanobot-error border-nanobot-error/30 bg-nanobot-error/10 mb-6 flex items-start gap-3 rounded-lg border p-4"
               role="alert"
             >
               <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0" aria-hidden="true" />
@@ -150,7 +153,7 @@ export function ResetPasswordClient() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="text-nanobot-text-muted hover:text-nanobot-text-primary absolute right-3 top-[38px] transition-colors"
+                  className="text-nanobot-text-muted hover:text-nanobot-text-primary absolute top-[38px] right-3 transition-colors"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}

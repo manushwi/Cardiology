@@ -48,11 +48,7 @@ export function Footer() {
   }, []);
 
   const mapQuery =
-    lat != null && lng != null
-      ? `${lat},${lng}`
-      : address
-        ? encodeURIComponent(address)
-        : null;
+    lat != null && lng != null ? `${lat},${lng}` : address ? encodeURIComponent(address) : null;
   const mapSrc = mapQuery
     ? `https://maps.google.com/maps?q=${mapQuery}&z=16&output=embed`
     : undefined;
@@ -133,11 +129,10 @@ export function Footer() {
                 ))}
               </ul>
             </div>
-
           </div>
 
           {/* Contact info column */}
-          <div className="space-y-6 lg:col-span-5" id="contact">
+          <div className="space-y-6 md:col-span-2 lg:col-span-5" id="contact">
             <h3 className="font-mono text-[10px] font-bold tracking-widest text-white uppercase">
               CONTACT & ADDRESS
             </h3>
@@ -149,10 +144,7 @@ export function Footer() {
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="text-accent h-4.5 w-4.5 flex-shrink-0" />
-                <a
-                  href={`tel:${phone}`}
-                  className="hover:text-accent font-mono transition-colors"
-                >
+                <a href={`tel:${phone}`} className="hover:text-accent font-mono transition-colors">
                   {phone}
                 </a>
               </div>
@@ -188,7 +180,7 @@ export function Footer() {
 
             {/* Location Map */}
             {mapSrc && (
-              <div className="overflow-hidden rounded-2xl border border-dark-border pt-2">
+              <div className="border-dark-border overflow-hidden rounded-2xl border pt-2">
                 <div className="flex items-center gap-2 px-4 py-3">
                   <MapPin className="text-accent h-4 w-4" />
                   <h4 className="font-mono text-[10px] font-bold tracking-widest text-white uppercase">

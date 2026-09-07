@@ -183,8 +183,8 @@ export function AdminSEOClient() {
         ) : (
           seoRows.map((row, idx) => (
             <div key={row.id} className="card space-y-4 p-5">
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-nanobot-text-primary font-semibold">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="font-display text-nanobot-text-primary min-w-0 font-semibold">
                   {PAGE_LABELS[row.page_path] || row.page_path}
                   <span className="text-body-sm text-nanobot-text-muted ml-2 font-mono font-normal">
                     {row.page_path}
@@ -294,8 +294,8 @@ export function AdminSEOClient() {
         ) : (
           settings.map((setting) => (
             <div key={setting.setting_key} className="card space-y-3 p-5">
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-nanobot-text-primary text-body font-mono font-semibold">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="font-display text-nanobot-text-primary text-body min-w-0 font-mono font-semibold break-all">
                   {setting.setting_key}
                 </h3>
                 <button
