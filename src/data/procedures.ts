@@ -13,6 +13,10 @@ export interface Procedure {
   featured?: boolean;
 }
 
+import { IMAGES, PROCEDURE_IMAGES } from '@/lib/imagekit';
+
+const procedureImage = (slug: string) => PROCEDURE_IMAGES[slug] ?? IMAGES.landing;
+
 export const procedures: Procedure[] = [
   {
     slug: 'complex-coronary-angioplasty',
@@ -41,7 +45,7 @@ export const procedures: Procedure[] = [
       'Left-main or bifurcation coronary disease.',
       'Multi-vessel disease where surgery carries high risk.',
     ],
-    image: '/assets/procedures/complex-coronary-angioplasty.gif',
+    image: procedureImage('complex-coronary-angioplasty'),
     alt: 'Complex coronary angioplasty with a stent being deployed in a narrowed artery',
   },
   {
@@ -71,7 +75,7 @@ export const procedures: Procedure[] = [
       'Bradycardia associated with certain medications.',
       'Pacemaker-dependent conduction disease.',
     ],
-    image: '/assets/procedures/pacemaker-implantation.gif',
+    image: procedureImage('pacemaker-implantation'),
     alt: 'Permanent pacemaker leads placed within the heart chambers',
   },
   {
@@ -101,7 +105,7 @@ export const procedures: Procedure[] = [
       'Patients with prior heart attack and high arrhythmic risk.',
       'Dyssynchronous heart failure requiring resynchronization.',
     ],
-    image: '/assets/procedures/icd-crtd-implantation.gif',
+    image: procedureImage('icd-crtd-implantation'),
     alt: 'Implantable cardioverter-defibrillator leads positioned within the heart',
   },
   {
@@ -131,7 +135,7 @@ export const procedures: Procedure[] = [
       'Patients with prior cardiac surgery or significant comorbidities.',
       'Degenerative aortic valve disease.',
     ],
-    image: '/assets/procedures/tavi-tavr.gif',
+    image: procedureImage('tavi-tavr'),
     alt: 'Transcatheter aortic valve replacement device positioned across the aortic valve',
   },
   {
@@ -161,7 +165,7 @@ export const procedures: Procedure[] = [
       'Patent ductus arteriosus (PDA) in children and adults.',
       'Significant shunts leading to volume overload or symptoms.',
     ],
-    image: '/assets/procedures/asd-vsd-pda-closure.gif',
+    image: procedureImage('asd-vsd-pda-closure'),
     alt: 'Closure device sealing a septal defect between the heart chambers',
   },
   {
@@ -191,7 +195,7 @@ export const procedures: Procedure[] = [
       'Follow-up after stenting or bypass surgery.',
       'Assessment of heart failure of uncertain cause.',
     ],
-    image: '/assets/procedures/radial-coronary-angiography.gif',
+    image: procedureImage('radial-coronary-angiography'),
     alt: 'Coronary angiography catheter entering the heart via the radial artery at the wrist',
   },
   {
@@ -221,7 +225,7 @@ export const procedures: Procedure[] = [
       'Ostial or tortuous calcified vessels.',
       'In-stent restenosis with heavy calcification.',
     ],
-    image: '/assets/procedures/rota-ablation-atherectomy.gif',
+    image: procedureImage('rota-ablation-atherectomy'),
     alt: 'Diamond-tipped rotational atherectomy burr clearing calcified plaque',
   },
   {
@@ -251,7 +255,7 @@ export const procedures: Procedure[] = [
       'Non-healing diabetic or ischemic ulcers.',
       'Failing vascular bypass grafts.',
     ],
-    image: '/assets/procedures/peripheral-angioplasty.gif',
+    image: procedureImage('peripheral-angioplasty'),
     alt: 'Balloon angioplasty reopening a narrowed artery in the leg',
   },
   {
@@ -281,101 +285,8 @@ export const procedures: Procedure[] = [
       'Patients declined for open surgery due to frailty.',
       'Structural disease confirmed on echocardiography.',
     ],
-    image: '/assets/procedures/structural-heart-treatment.gif',
+    image: procedureImage('structural-heart-treatment'),
     alt: 'Catheter delivering a structural heart device to the heart',
-  },
-  {
-    slug: 'orbital-atherectomy',
-    title: 'Orbital Atherectomy',
-    eyebrow: 'INTERVENTION',
-    tagline: 'Orbiting crown technology sands calcified plaque into microscopic dust.',
-    summary:
-      'Orbital atherectomy for calcified disease using a rotating crown that sands plaque into dust.',
-    overview:
-      'Orbital atherectomy uses a spinning crown that orbits the vessel, differentially abrading calcified plaque while preserving healthy tissue. Multiple progressive passes enlarge the lumen, preparing heavily calcified segments for ballooning and stenting.',
-    details: [
-      'Orbiting crown with differential tissue ablation.',
-      'Progressive lumen expansion over multiple passes.',
-      'Combination with balloon and stent revascularization.',
-      'Used in peripheral and selected coronary lesions.',
-    ],
-    benefits: [
-      'Treats calcified plaque ordinary balloons cannot.',
-      'Preserves healthy vessel wall tissue.',
-      'Facilitates complete, symmetric stent expansion.',
-      'Minimally invasive with a quick recovery.',
-    ],
-    recommendedFor: [
-      'Peripheral arterial calcification.',
-      'Calcified coronary lesions.',
-      'Under-expanded stents due to heavy calcium.',
-      'Patients with extensive vascular calcification.',
-    ],
-    image: '/assets/procedures/orbital-atherectomy.gif',
-    alt: 'Orbital atherectomy crown polishing calcified plaque within an artery',
-    featured: false,
-  },
-  {
-    slug: 'mitraclip-teer',
-    title: 'MitraClip (TEER)',
-    eyebrow: 'STRUCTURAL',
-    tagline: 'Fixing a leaky mitral valve through a catheter with no surgery required.',
-    summary:
-      'Transcatheter edge-to-edge repair (TEER) for significant mitral regurgitation without open-heart surgery.',
-    overview:
-      'The MitraClip device captures the leaky mitral leaflets edge-to-edge, dramatically reducing regurgitation. Delivered through the femoral vein under 3D echo guidance, it provides a proven minimally invasive option for patients too high-risk for valve surgery.',
-    details: [
-      'Transseptal access guided by echocardiography.',
-      'Edge-to-edge leaflet approximation with the clip.',
-      'Sequential clips for optimal leak reduction.',
-      'Minimally invasive via a small groin puncture.',
-    ],
-    benefits: [
-      'Reduces severe mitral regurgitation substantially.',
-      'Improves breathlessness and heart-failure symptoms.',
-      'No chest incision and a short hospital stay.',
-      'An option for patients declined for valve surgery.',
-    ],
-    recommendedFor: [
-      'Functional or degenerative mitral regurgitation.',
-      'Symptomatic patients with high surgical risk.',
-      'Severe MR with heart failure.',
-      'Prior mitral surgery requiring further repair.',
-    ],
-    image: '/assets/procedures/mitraclip-teer.gif',
-    alt: 'MitraClip device attaching the mitral valve leaflets edge-to-edge',
-    featured: false,
-  },
-  {
-    slug: 'dvt-penumbra-treatment',
-    title: 'DVT & Penumbra Treatment',
-    eyebrow: 'VASCULAR',
-    tagline: 'Clot removal and vein restoration for deep vein thrombosis.',
-    summary:
-      'Mechanical thrombectomy and catheter-directed therapy for DVT, preserving vein function.',
-    overview:
-      'Deep vein thrombosis (DVT) treatment combines anticoagulation with catheter-directed clot removal using aspiration or penetration-and-aspiration devices. Prompt mechanical clearance reduces swelling, restores vein patency, and protects long-term valve function.',
-    details: [
-      'Catheter-directed thrombolysis or aspiration thrombectomy.',
-      'Venogram-guided clot mapping.',
-      'Pharmacomechanical devices including Penumbra aspiration.',
-      'Post-procedure compression and follow-up imaging.',
-    ],
-    benefits: [
-      'Rapid relief of leg swelling and pain.',
-      'Preserves deep-vein valve function.',
-      'Reduces the risk of post-thrombotic syndrome.',
-      'Prevents clot propagation and pulmonary embolism.',
-    ],
-    recommendedFor: [
-      'Acute proximal deep vein thrombosis.',
-      'Extensive iliofemoral clot.',
-      'Persistent symptoms despite anticoagulation.',
-      'Phlegmasia or a threatened limb.',
-    ],
-    image: '/assets/procedures/dvt-penumbra-treatment.gif',
-    alt: 'Catheter performing mechanical thrombectomy within a deep leg vein',
-    featured: false,
   },
 ];
 

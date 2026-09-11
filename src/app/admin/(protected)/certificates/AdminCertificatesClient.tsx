@@ -199,7 +199,7 @@ export function AdminCertificatesClient() {
             <Award className="h-5 w-5 shrink-0" style={{ color: 'var(--accent)' }} />
             Certificates &amp; Awards
           </h2>
-          <p className="mt-1 text-xs text-white/30">
+          <p className="mt-1 text-xs text-white/55">
             {awards.length} added — these appear in the Awards section on the home page
           </p>
         </div>
@@ -234,7 +234,7 @@ export function AdminCertificatesClient() {
           </div>
 
           <div className="mb-4">
-            <span className="mb-1.5 block text-xs text-white/40">Certificate image</span>
+            <span className="mb-1.5 block text-xs text-white/65">Certificate image</span>
             {form.image_url ? (
               <div className="flex items-center gap-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -262,7 +262,7 @@ export function AdminCertificatesClient() {
               <button
                 onClick={() => fileRef.current?.click()}
                 disabled={uploading}
-                className="flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-6 text-xs text-white/40 transition-colors hover:border-white/30 disabled:opacity-50"
+                className="flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-6 text-xs text-white/65 transition-colors hover:border-white/30 disabled:opacity-50"
                 style={{ borderColor: 'rgba(255,255,255,0.15)' }}
               >
                 {uploading ? (
@@ -289,7 +289,7 @@ export function AdminCertificatesClient() {
           </div>
 
           <div className="mb-4">
-            <span className="mb-1.5 block text-xs text-white/40">Title (e.g. DrNB Cardiology)</span>
+            <span className="mb-1.5 block text-xs text-white/65">Title (e.g. DrNB Cardiology)</span>
             <input
               value={form.title}
               onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
@@ -303,7 +303,7 @@ export function AdminCertificatesClient() {
           </div>
 
           <div className="mb-4">
-            <span className="mb-1.5 block text-xs text-white/40">Description</span>
+            <span className="mb-1.5 block text-xs text-white/65">Description</span>
             <textarea
               value={form.description}
               onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
@@ -360,7 +360,7 @@ export function AdminCertificatesClient() {
           ))}
         </div>
       ) : awards.length === 0 && !formOpen ? (
-        <div className="py-16 text-center text-sm text-white/20">
+        <div className="py-16 text-center text-sm text-white/45">
           No certificates yet. Click &quot;Add Certificate&quot; to upload one.
         </div>
       ) : (
@@ -431,7 +431,7 @@ export function AdminCertificatesClient() {
                   {a.title || 'Untitled'}
                 </div>
                 {a.description && (
-                  <div className="mt-1 line-clamp-2 text-[11px] text-white/30">{a.description}</div>
+                  <div className="mt-1 line-clamp-2 text-[11px] text-white/55">{a.description}</div>
                 )}
               </div>
             </div>

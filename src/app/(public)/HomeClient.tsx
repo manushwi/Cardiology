@@ -1,10 +1,12 @@
 'use client';
 
 import React from 'react';
+import { IMAGES } from '@/lib/imagekit';
 import { ScrollAnimation } from '@/components/ScrollAnimation';
 
 import { useBooking } from '@/components/layout/PublicLayout';
 import { siteData } from '@/data/siteData';
+import type { SiteWideSettings } from '@/types';
 
 // Section components imports
 import { Hero } from '@/components/layout/Hero';
@@ -14,13 +16,39 @@ import { WhoWeHelp } from '@/components/ui/WhoWeHelp';
 import { Awards } from '@/components/ui/Awards';
 import { FreeConsultation } from '@/components/ui/FreeConsultation';
 import { AdvancedCardiacInterventions } from '@/components/ui/AdvancedCardiacInterventions';
+import { InstagramReels } from '@/components/ui/InstagramReels';
+import { YouTubeVideos } from '@/components/ui/YouTubeVideos';
 
-export default function HomeClient({ children }: { children: React.ReactNode }) {
+interface HomeClientProps {
+  children: React.ReactNode;
+  siteWide?: Partial<SiteWideSettings>;
+}
+
+export default function HomeClient({ children, siteWide = {} }: HomeClientProps) {
   const openBooking = useBooking();
 
   const handleOpenBookingSafe = (reason = '') => {
     openBooking(reason);
   };
+
+  const envUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'https://drbiswascardiology.com';
+  const siteUrl = (siteWide.site_url || envUrl).replace(/\/$/, '');
+  const doctorName = siteWide.doctor_name || siteData.doctor.name;
+  const specialty = siteWide.doctor_specialty || siteData.doctor.title;
+  const phone = siteWide.doctor_phone || siteData.doctor.phone;
+  const email = siteWide.doctor_email || siteData.doctor.email;
+  const clinicName = siteWide.clinic_name || 'Biswas Heart Care Clinic';
+  const streetAddress =
+    siteWide.clinic_address || 'Biswas Heart Care Clinic, 1st Floor, Medical Plaza, Salt Lake';
+  const addressLocality = siteWide.clinic_city || 'Kolkata';
+  const addressRegion = siteWide.clinic_region || 'West Bengal';
+  const postalCode = siteWide.clinic_postal_code || '700091';
+  const addressCountry = siteWide.clinic_country || 'IN';
+  const logo = siteWide.default_og_image
+    ? siteWide.default_og_image.startsWith('http')
+      ? siteWide.default_og_image
+      : `${siteUrl}${siteWide.default_og_image}`
+    : IMAGES.landing;
 
   return (
     <>
@@ -31,25 +59,25 @@ export default function HomeClient({ children }: { children: React.ReactNode }) 
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'Physician',
-            name: siteData.doctor.name,
+            name: doctorName,
             medicalSpecialty: 'CardiovascularDisease',
-            telephone: siteData.doctor.phone,
-            email: siteData.doctor.email,
+            telephone: phone,
+            email,
             address: {
               '@type': 'PostalAddress',
-              streetAddress: 'Medical Plaza, Salt Lake, Sector 3',
-              addressLocality: 'Kolkata',
-              addressRegion: 'West Bengal',
-              postalCode: '700091',
-              addressCountry: 'IN',
+              streetAddress,
+              addressLocality,
+              addressRegion,
+              postalCode,
+              addressCountry,
             },
             geo: {
               '@type': 'GeoCoordinates',
               latitude: '22.5726',
               longitude: '88.4358',
             },
-            url: 'https://drbiswascardiology.com',
-            logo: 'https://drbiswascardiology.com/assets/og-default.webp',
+            url: siteUrl,
+            logo,
             priceRange: '$$',
             openingHoursSpecification: [
               {
@@ -70,15 +98,17 @@ export default function HomeClient({ children }: { children: React.ReactNode }) 
       />
 
       {/* 01 — HERO SECTION (near-black, reference-style) */}
-      <div className="-mt-20 md:-mt-24">
-        <Hero onOpenBooking={() => handleOpenBookingSafe()} />
-      </div>
+      <Hero onOpenBooking={() => handleOpenBookingSafe()} />
 
       {/* 03 — HEART SCROLL ANATOMY EXPERIENCE (kept) */}
       <section className="relative">
         <ScrollAnimation
-          totalFrames={147}
-          imageFolderPath="/assets/scroll-animation2"
+          totalFrames={145}
+          imageFolderPath="/assets/Scroll animation main"
+          mobileTotalFrames={147}
+          mobileImageFolderPath="/assets/Scroll animation mobile"
+          framePrefix="ezgif-frame-"
+          framePad={3}
           accentColor="#2e6f9e"
         ></ScrollAnimation>
       </section>
@@ -97,6 +127,12 @@ export default function HomeClient({ children }: { children: React.ReactNode }) 
 
       {/* 10 — AWARDS */}
       <Awards />
+
+      {/* 10.5 — INSTAGRAM REELS */}
+      <InstagramReels />
+
+      {/* 10.6 — YOUTUBE VIDEOS */}
+      <YouTubeVideos />
 
       {/* 11 — TESTIMONIALS */}
       {children}

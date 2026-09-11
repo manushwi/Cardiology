@@ -23,7 +23,7 @@ export function ProcedureCTA({ title }: ProcedureCTAProps) {
         </p>
         <button
           onClick={() => openBooking(`Requesting details for ${title}`)}
-          className="bg-accent hover:bg-accent-hover mt-10 cursor-pointer rounded-full px-10 py-4 font-mono text-[10px] font-bold tracking-[0.25em] text-white uppercase shadow-[0_0_30px_rgba(46,111,158,0.35)] transition-all duration-200"
+          className="bg-accent hover:bg-accent-hover mt-10 cursor-pointer rounded-full px-10 py-4 font-mono text-[12px] font-bold tracking-[0.25em] text-white uppercase shadow-[0_0_30px_rgba(46,111,158,0.35)] transition-all duration-200"
         >
           Book a Consultation
         </button>

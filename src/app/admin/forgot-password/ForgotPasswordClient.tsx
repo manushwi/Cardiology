@@ -1,11 +1,14 @@
 'use client';
+import { IMAGES } from '@/lib/imagekit';
 
 import { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Stethoscope, Mail, AlertTriangle, CheckCircle, Loader2 } from 'lucide-react';
+import { Mail, AlertTriangle, CheckCircle, Loader2 } from 'lucide-react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { siteData } from '@/data/siteData';
 
 export function ForgotPasswordClient() {
   const [email, setEmail] = useState('');
@@ -39,9 +42,13 @@ export function ForgotPasswordClient() {
   };
 
   return (
-    <div className="bg-nanobot-black relative flex min-h-screen items-center justify-center overflow-hidden px-4">
+    <div className="bg-dark-bg relative flex min-h-screen items-center justify-center overflow-hidden px-4">
       <div
-        className="bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,#00D4FF1A,transparent),radial-gradient(ellipse_60%_40%_at_80%_100%,#00D4FF0D,transparent)] absolute inset-0"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(46,111,158,0.18), transparent), radial-gradient(ellipse 60% 40% at 80% 100%, rgba(46,111,158,0.08), transparent)',
+        }}
         aria-hidden="true"
       />
 
@@ -54,28 +61,32 @@ export function ForgotPasswordClient() {
         <div className="mb-10 text-center">
           <Link
             href="/"
-            className="mb-8 flex items-center justify-center gap-2"
-            aria-label="Nanobot Medical Home"
+            className="hover:text-accent mb-8 flex items-center justify-center gap-2 transition-colors"
+            aria-label="Go to the cardiology website"
           >
-            <Stethoscope className="text-nanobot-electric-blue h-10 w-10" aria-hidden="true" />
-            <span className="font-display text-2xl font-bold text-nanobot-text-primary">
-              Nanobot Medical
+            <Image
+              src={IMAGES.logo}
+              alt="Nanobot Medical"
+              width={366}
+              height={200}
+              className="h-12 w-auto rounded"
+            />
+            <span className="font-display text-xl font-bold tracking-wide text-white">
+              {siteData.doctor.name.toUpperCase()}
             </span>
           </Link>
-          <h1 className="font-display text-h1 mb-2 font-bold text-nanobot-text-primary">
-            Forgot Password
-          </h1>
-          <p className="text-body text-nanobot-text-secondary">
+          <h1 className="text-h1 font-display mb-2 font-bold text-white">Forgot Password</h1>
+          <p className="text-body text-dark-text-secondary">
             Enter your email to receive a password reset link
           </p>
         </div>
 
-        <div className="card p-8">
+        <div className="border-dark-border bg-dark-panel rounded-2xl border p-8">
           {error && (
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-nanobot-error mb-6 flex items-start gap-3 rounded-lg border border-nanobot-error/30 bg-nanobot-error/10 p-4"
+              className="text-nanobot-error border-nanobot-error/30 bg-nanobot-error/10 mb-6 flex items-start gap-3 rounded-lg border p-4"
               role="alert"
             >
               <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0" aria-hidden="true" />
@@ -92,10 +103,7 @@ export function ForgotPasswordClient() {
                   sent. Check your inbox.
                 </p>
               </div>
-              <Link
-                href="/admin/login"
-                className="text-body-sm text-nanobot-electric-blue hover:underline"
-              >
+              <Link href="/admin/login" className="text-accent text-body-sm hover:underline">
                 ← Back to sign in
               </Link>
             </div>
@@ -121,7 +129,7 @@ export function ForgotPasswordClient() {
               <div className="pt-2 text-center">
                 <Link
                   href="/admin/login"
-                  className="text-body-sm text-nanobot-text-secondary hover:text-nanobot-text-primary"
+                  className="text-dark-text-secondary text-body-sm hover:text-white"
                 >
                   ← Back to sign in
                 </Link>

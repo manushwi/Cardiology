@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { IMAGES } from '@/lib/imagekit';
 
 function getResendClient() {
   return new Resend(process.env['RESEND_API_KEY']!);
@@ -47,7 +48,8 @@ function getEmailStyles(): string {
       body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1a1a1a; background: #f5f5f5; }
       .container { max-width: 600px; margin: 0 auto; background: #ffffff; }
       .header { background: #030303; padding: 40px 30px; text-align: center; }
-      .logo { color: #00D4FF; font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+      .logo { display: inline-block; }
+      .logo img { width: 120px; height: auto; border-radius: 8px; }
       .content { padding: 40px 30px; }
       .greeting { font-size: 24px; font-weight: 600; color: #030303; margin-bottom: 16px; }
       .message { font-size: 16px; color: #4a4a4a; margin-bottom: 30px; line-height: 1.7; }
@@ -86,7 +88,7 @@ function patientConfirmationTemplate(data: AppointmentEmailData): string {
     <body>
       <div class="container">
         <div class="header">
-          <div class="logo">Dr. Saurabh Biswas</div>
+          <div class="logo"><img src="${IMAGES.logo}" alt="Dr. Saurabh Biswas" width="220" height="120" /></div>
         </div>
         <div class="content">
           <h1 class="greeting">Appointment Request Received</h1>
@@ -175,7 +177,7 @@ function doctorNotificationTemplate(data: AppointmentEmailData): string {
     <body>
       <div class="container">
         <div class="header">
-          <div class="logo">Dr. Saurabh Biswas</div>
+          <div class="logo"><img src="${IMAGES.logo}" alt="Dr. Saurabh Biswas" width="220" height="120" /></div>
         </div>
         <div class="content">
           <h1 class="greeting">New Appointment Booked</h1>
@@ -323,7 +325,7 @@ function appointmentConfirmedPatientTemplate(data: AppointmentEmailData): string
     <body>
       <div class="container">
         <div class="header">
-          <div class="logo">Dr. Saurabh Biswas</div>
+          <div class="logo"><img src="${IMAGES.logo}" alt="Dr. Saurabh Biswas" width="220" height="120" /></div>
         </div>
         <div class="content">
           <h1 class="greeting">Appointment Confirmed</h1>
@@ -392,7 +394,7 @@ function appointmentCancelledPatientTemplate(data: AppointmentEmailData): string
     <body>
       <div class="container">
         <div class="header">
-          <div class="logo">Dr. Saurabh Biswas</div>
+          <div class="logo"><img src="${IMAGES.logo}" alt="Dr. Saurabh Biswas" width="220" height="120" /></div>
         </div>
         <div class="content">
           <h1 class="greeting">Appointment Cancelled</h1>
@@ -452,7 +454,7 @@ function appointmentCompletedPatientTemplate(data: AppointmentEmailData): string
     <body>
       <div class="container">
         <div class="header">
-          <div class="logo">Dr. Saurabh Biswas</div>
+          <div class="logo"><img src="${IMAGES.logo}" alt="Dr. Saurabh Biswas" width="220" height="120" /></div>
         </div>
         <div class="content">
           <h1 class="greeting">Appointment Complete</h1>
@@ -517,7 +519,7 @@ function appointmentRejectedPatientTemplate(data: AppointmentEmailData): string 
     <body>
       <div class="container">
         <div class="header">
-          <div class="logo">Dr. Saurabh Biswas</div>
+          <div class="logo"><img src="${IMAGES.logo}" alt="Dr. Saurabh Biswas" width="220" height="120" /></div>
         </div>
         <div class="content">
           <h1 class="greeting">Appointment Not Available</h1>
@@ -569,12 +571,7 @@ function appointmentRejectedPatientTemplate(data: AppointmentEmailData): string 
 }
 
 export type AppointmentStatus =
-  | 'pending'
-  | 'confirmed'
-  | 'rescheduled'
-  | 'completed'
-  | 'cancelled'
-  | 'rejected';
+  'pending' | 'confirmed' | 'rescheduled' | 'completed' | 'cancelled' | 'rejected';
 
 function getStatusTemplate(status: AppointmentStatus, data: AppointmentEmailData): string | null {
   switch (status) {

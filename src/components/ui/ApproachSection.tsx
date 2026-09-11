@@ -5,54 +5,62 @@ import { HeartHandshake } from 'lucide-react';
 
 export function ApproachSection() {
   return (
-    <section 
-      id="approach" 
-      className="py-24 md:py-32 px-6 md:px-12 bg-white text-[#111111] relative overflow-hidden" 
+    <section
+      id="approach"
+      className="relative overflow-hidden bg-white px-6 py-24 text-[#111111] md:px-12 md:py-32"
       aria-labelledby="approach-title"
     >
-      <div className="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-        
+      <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
         {/* Left: Heading & Paragraphs */}
-        <div className="lg:col-span-7 space-y-6">
+        <div className="space-y-6 lg:col-span-7">
           <div className="space-y-4">
-            <span className="text-[9px] font-mono tracking-[0.3em] text-accent font-bold uppercase block">
+            <span className="text-accent block font-mono text-[11px] font-bold tracking-[0.3em] uppercase">
               08 / PRACTICE PHILOSOPHY
             </span>
-            <h2 id="approach-title" className="text-4xl md:text-5xl font-display font-extrabold tracking-tight leading-none uppercase">
+            <h2
+              id="approach-title"
+              className="font-display text-4xl leading-none font-extrabold tracking-tight uppercase md:text-5xl"
+            >
               Our Approach To Patient Care
             </h2>
           </div>
 
-          <div className="space-y-6 text-xs text-[#666666] font-body leading-relaxed font-light max-w-xl">
+          <div className="font-body max-w-xl space-y-6 text-xs leading-relaxed font-light text-[#666666]">
             <p>
-              We believe cardiovascular care must be as technologically advanced as it is deeply empathetic. We reject short 10-minute checkups. Every patient meets directly with Dr. Biswas to discuss artery structure, rhythm reports, and diagnostic options in complete detail.
+              We believe cardiovascular care must be as technologically advanced as it is deeply
+              empathetic. We reject short 10-minute checkups. Every patient meets directly with Dr.
+              Biswas to discuss artery structure, rhythm reports, and diagnostic options in complete
+              detail.
             </p>
             <p>
-              By combining high-resolution scrollytelling animations with personalized pharmacology and catheter therapeutics, we help patients actively participate in their regression therapy.
+              By combining high-resolution scrollytelling animations with personalized pharmacology
+              and catheter therapeutics, we help patients actively participate in their regression
+              therapy.
             </p>
             <p>
-              Our diagnostic clinic is fully equipped for immediate electrocardiography, lipid profiling, and valvular motility scans, ensuring rapid turnaround from symptom onset to targeted care.
+              Our diagnostic clinic is fully equipped for immediate electrocardiography, lipid
+              profiling, and valvular motility scans, ensuring rapid turnaround from symptom onset
+              to targeted care.
             </p>
           </div>
         </div>
 
         {/* Right: Soft Blue Ambient Glow Graphic */}
-        <div className="lg:col-span-5 relative flex items-center justify-center min-h-[300px]">
+        <div className="relative flex min-h-[300px] items-center justify-center lg:col-span-5">
           {/* Blue ambient radial glow backdrop */}
-          <div className="absolute inset-0 glow-blue opacity-40 scale-150 z-0 pointer-events-none" />
-          
+          <div className="glow-blue pointer-events-none absolute inset-0 z-0 scale-150 opacity-40" />
+
           {/* Decorative outline wireframe shape resembling a heart/circulatory ring */}
-          <div className="w-56 h-56 rounded-full border border-accent-blue/10 flex items-center justify-center relative z-10">
-            <div className="w-40 h-40 rounded-full border border-accent-blue/20 flex items-center justify-center">
-              <div className="w-24 h-24 rounded-full border border-accent-blue/30 flex items-center justify-center">
-                <HeartHandshake className="w-8 h-8 text-accent-blue opacity-80" />
+          <div className="border-accent-blue/10 relative z-10 flex h-56 w-56 items-center justify-center rounded-full border">
+            <div className="border-accent-blue/20 flex h-40 w-40 items-center justify-center rounded-full border">
+              <div className="border-accent-blue/30 flex h-24 w-24 items-center justify-center rounded-full border">
+                <HeartHandshake className="text-accent-blue h-8 w-8 opacity-80" />
               </div>
             </div>
             {/* Ambient dotted guidelines */}
-            <div className="absolute inset-0 border border-dashed border-[#2E6F9E]/20 rounded-full scale-105" />
+            <div className="absolute inset-0 scale-105 rounded-full border border-dashed border-[#2E6F9E]/20" />
           </div>
         </div>
-
       </div>
     </section>
   );

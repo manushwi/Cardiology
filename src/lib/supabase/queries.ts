@@ -1,3 +1,5 @@
+import { IMAGES } from '@/lib/imagekit';
+import { toDateStr } from '@/lib/utils';
 import { createServerSupabaseClientWithServiceRole } from './server';
 import type {
   DoctorProfile,
@@ -6,11 +8,14 @@ import type {
   ClinicSchedule,
   CaseStudy,
   SiteSetting,
+  SiteWideSettings,
   SEOMetadata,
   Review,
   ReviewStatus,
   GalleryImage,
   Award,
+  MediaLink,
+  MediaLinkType,
 } from '@/types';
 
 async function getSupabase() {
@@ -128,14 +133,16 @@ export async function getOffDays(): Promise<OffDay[]> {
   const { data, error } = await supabase
     .from('off_days')
     .select('*')
-    .gte('date', new Date().toISOString().split('T')[0])
+    .gte('date', toDateStr(new Date()))
     .order('date');
 
   if (error || !data) return [];
   return data as OffDay[];
 }
 
-export async function updateOffDays(dates: string[]): Promise<{ success: boolean; error?: string }> {
+export async function updateOffDays(
+  dates: string[]
+): Promise<{ success: boolean; error?: string }> {
   const supabase = await getSupabase();
 
   const { error: deleteError } = await supabase
@@ -258,6 +265,58 @@ export async function setSiteSetting(
   return { success: true };
 }
 
+const SITE_WIDE_DEFAULTS: SiteWideSettings = {
+  site_name: 'Dr. Saurabh Biswas | Cardiology',
+  site_tagline:
+    'Consultant Interventional Cardiologist — Specializing in Coronary Interventions & Structural Heart Care',
+  site_url: '',
+  default_og_image: IMAGES.landing,
+  default_og_title: 'Dr. Saurabh Biswas | Specialist Cardiologist & Consultant Physician',
+  default_og_description:
+    'Private medical practice of Dr. Saurabh Biswas, specializing in clinical and interventional cardiology, heart failure care, pacing, and advanced diagnostics.',
+  default_keywords: [
+    'cardiologist kolkata',
+    'Dr Saurabh Biswas',
+    'angioplasty',
+    'pacemaker implant',
+    'heart doctor',
+    'cardiac clinic salt lake',
+    'cardiologist online booking',
+  ],
+  doctor_name: 'Dr. Saurabh Biswas',
+  doctor_specialty: 'Consultant Interventional Cardiologist',
+  doctor_phone: '+91 7015731540',
+  doctor_email: 'doctors.beyond.medicine.india@gmail.com',
+  clinic_name: 'Biswas Heart Care Clinic',
+  clinic_address: 'Biswas Heart Care Clinic, 1st Floor, Medical Plaza, Salt Lake',
+  clinic_city: 'Kolkata',
+  clinic_region: 'West Bengal',
+  clinic_postal_code: '700091',
+  clinic_country: 'IN',
+  opening_hours: 'Mo-Fr 09:00-17:00',
+  social_links: {},
+};
+
+export async function getSiteWideSettings(): Promise<SiteWideSettings> {
+  const all = await getAllSiteSettings();
+  const collected: Record<string, unknown> = {};
+  for (const setting of all) {
+    if (setting.setting_key in SITE_WIDE_DEFAULTS) {
+      const raw = setting.setting_value;
+      let value: unknown = raw;
+      if (typeof raw === 'string') {
+        try {
+          value = JSON.parse(raw);
+        } catch {
+          value = raw;
+        }
+      }
+      collected[setting.setting_key] = value;
+    }
+  }
+  return { ...SITE_WIDE_DEFAULTS, ...collected } as SiteWideSettings;
+}
+
 export async function getSEOMetadata(pagePath: string): Promise<SEOMetadata | null> {
   const supabase = await getSupabase();
   const { data, error } = await supabase
@@ -307,7 +366,7 @@ export async function getDashboardStats(): Promise<{
   recentPatients: Appointment[];
 }> {
   const supabase = await getSupabase();
-  const today = new Date().toISOString().split('T')[0];
+  const today = toDateStr(new Date());
 
   const [
     { count: todayCount },
@@ -344,10 +403,7 @@ export async function getDashboardStats(): Promise<{
       .select('*', { count: 'exact', head: true })
       .eq('status', 'cancelled'),
     supabase.from('reviews').select('*', { count: 'exact', head: true }),
-    supabase
-      .from('reviews')
-      .select('*', { count: 'exact', head: true })
-      .eq('status', 'pending'),
+    supabase.from('reviews').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
     supabase.from('gallery_images').select('*', { count: 'exact', head: true }),
     supabase.from('appointments').select('*').order('created_at', { ascending: false }).limit(5),
   ]);
@@ -483,11 +539,7 @@ export async function getFeaturedGalleryImages(): Promise<GalleryImage[]> {
 
 export async function getGalleryImageById(id: string): Promise<GalleryImage | null> {
   const supabase = await getSupabase();
-  const { data, error } = await supabase
-    .from('gallery_images')
-    .select('*')
-    .eq('id', id)
-    .single();
+  const { data, error } = await supabase.from('gallery_images').select('*').eq('id', id).single();
   if (error || !data) return null;
   return data as GalleryImage;
 }
@@ -496,11 +548,7 @@ export async function createGalleryImage(
   image: Omit<GalleryImage, 'id' | 'created_at' | 'updated_at'>
 ): Promise<{ success: boolean; data?: GalleryImage; error?: string }> {
   const supabase = await getSupabase();
-  const { data, error } = await supabase
-    .from('gallery_images')
-    .insert(image)
-    .select()
-    .single();
+  const { data, error } = await supabase.from('gallery_images').insert(image).select().single();
   if (error) return { success: false, error: error.message };
   return { success: true, data: data as GalleryImage };
 }
@@ -518,7 +566,9 @@ export async function updateGalleryImage(
   return { success: true };
 }
 
-export async function deleteGalleryImage(id: string): Promise<{ success: boolean; error?: string }> {
+export async function deleteGalleryImage(
+  id: string
+): Promise<{ success: boolean; error?: string }> {
   const supabase = await getSupabase();
   const { error } = await supabase.from('gallery_images').delete().eq('id', id);
   if (error) return { success: false, error: error.message };
@@ -593,6 +643,74 @@ export async function updateAward(
 export async function deleteAward(id: string): Promise<{ success: boolean; error?: string }> {
   const supabase = await getSupabase();
   const { error } = await supabase.from('awards').delete().eq('id', id);
+  if (error) return { success: false, error: error.message };
+  return { success: true };
+}
+
+// ---------- Media Links ----------
+
+export async function getMediaLinks(type?: MediaLinkType): Promise<MediaLink[]> {
+  const supabase = await getSupabase();
+  if (!supabase) return [];
+  let query = supabase
+    .from('media_links')
+    .select('*')
+    .eq('published', true)
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: false });
+
+  if (type) {
+    query = query.eq('type', type);
+  }
+
+  const { data, error } = await query;
+  if (error) return [];
+  return data as MediaLink[];
+}
+
+export async function getAllMediaLinks(type?: MediaLinkType): Promise<MediaLink[]> {
+  const supabase = await getSupabase();
+  if (!supabase) return [];
+  let query = supabase
+    .from('media_links')
+    .select('*')
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: false });
+
+  if (type) {
+    query = query.eq('type', type);
+  }
+
+  const { data, error } = await query;
+  if (error) return [];
+  return data as MediaLink[];
+}
+
+export async function createMediaLink(
+  link: Omit<MediaLink, 'id' | 'created_at' | 'updated_at'>
+): Promise<{ success: boolean; data?: MediaLink; error?: string }> {
+  const supabase = await getSupabase();
+  const { data, error } = await supabase.from('media_links').insert(link).select().single();
+  if (error) return { success: false, error: error.message };
+  return { success: true, data: data as MediaLink };
+}
+
+export async function updateMediaLink(
+  id: string,
+  updates: Partial<MediaLink>
+): Promise<{ success: boolean; error?: string }> {
+  const supabase = await getSupabase();
+  const { error } = await supabase
+    .from('media_links')
+    .update({ ...updates, updated_at: new Date().toISOString() })
+    .eq('id', id);
+  if (error) return { success: false, error: error.message };
+  return { success: true };
+}
+
+export async function deleteMediaLink(id: string): Promise<{ success: boolean; error?: string }> {
+  const supabase = await getSupabase();
+  const { error } = await supabase.from('media_links').delete().eq('id', id);
   if (error) return { success: false, error: error.message };
   return { success: true };
 }

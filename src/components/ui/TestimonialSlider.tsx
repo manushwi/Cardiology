@@ -89,27 +89,27 @@ export function TestimonialSlider({ testimonials }: { testimonials: TestimonialI
 
               <div className="relative mx-auto mt-8 w-full max-w-sm">
                 <Quote className="text-dark-border pointer-events-none absolute -top-8 -left-4 z-0 h-10 w-10" />
-                <blockquote className="font-display relative z-10 text-sm leading-relaxed font-light text-white italic">
+                <blockquote className="font-display relative z-10 text-base leading-relaxed font-light text-white italic">
                   &quot;{t.quote}&quot;
                 </blockquote>
               </div>
 
               <div className="border-dark-border/40 mx-auto mt-8 w-full max-w-xs space-y-1.5 border-t pt-4">
-                <span className="font-display block text-xs font-extrabold tracking-wider text-white uppercase">
+                <span className="font-display block text-sm font-extrabold tracking-wider text-white uppercase">
                   {t.patientName}
                 </span>
-                <span className="text-accent block font-mono text-[9px] font-bold tracking-widest uppercase">
+                <span className="text-accent block font-mono text-[11px] font-bold tracking-widest uppercase">
                   {t.condition}
                 </span>
                 {t.consentNote && (
-                  <span className="text-dark-text-secondary/40 block pt-1 font-mono text-[8px] tracking-widest uppercase italic">
+                  <span className="text-dark-text-secondary/40 block pt-1 font-mono text-[12px] tracking-widest uppercase italic">
                     {t.consentNote}
                   </span>
                 )}
               </div>
 
               {/* decorative index for the current slide group */}
-              <span className="text-dark-border/40 absolute top-5 right-6 font-mono text-[10px] tracking-widest">
+              <span className="text-dark-border/40 absolute top-5 right-6 font-mono text-[12px] tracking-widest">
                 {String(safeIdx * perView + i + 1).padStart(2, '0')}
               </span>
             </div>
@@ -153,13 +153,13 @@ export function TestimonialSlider({ testimonials }: { testimonials: TestimonialI
 
       {/* Bottom actions */}
       <div className="border-dark-border/40 mt-8 flex w-full flex-wrap items-center justify-between gap-4 border-t pt-6">
-        <p className="text-dark-text-secondary/40 max-w-xs text-left font-mono text-[9px] tracking-widest uppercase">
+        <p className="text-dark-text-secondary/40 max-w-xs text-left font-mono text-[11px] tracking-widest uppercase">
           * Individual diagnostic outcomes and vascular regression rates vary.
         </p>
 
         <Link
           href="/#review"
-          className="text-accent inline-flex items-center gap-2 font-mono text-[10px] font-bold tracking-widest uppercase hover:underline"
+          className="text-accent inline-flex items-center gap-2 font-mono text-[12px] font-bold tracking-widest uppercase hover:underline"
         >
           Share your experience <ArrowRight className="h-3.5 w-3.5" />
         </Link>

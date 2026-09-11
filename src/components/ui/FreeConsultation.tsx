@@ -34,7 +34,7 @@ export function FreeConsultation() {
         <Reveal variant="slide-up" delay={0.2}>
           <button
             onClick={() => openBooking()}
-            className="bg-accent hover:bg-accent-hover mt-14 cursor-pointer rounded-full px-10 py-4 font-mono text-[10px] font-bold tracking-[0.25em] text-white uppercase shadow-[0_0_30px_rgba(46,111,158,0.35)] transition-all duration-200"
+            className="bg-accent hover:bg-accent-hover mt-14 cursor-pointer rounded-full px-10 py-4 font-mono text-[12px] font-bold tracking-[0.25em] text-white uppercase shadow-[0_0_30px_rgba(46,111,158,0.35)] transition-all duration-200"
           >
             Book a call
           </button>

@@ -1,4 +1,5 @@
 'use client';
+import { IMAGES } from '@/lib/imagekit';
 
 import React from 'react';
 import Link from 'next/link';
@@ -25,7 +26,7 @@ export function Hero({ onOpenBooking }: HeroProps) {
       {/* Background image: landing.png */}
       <div className="pointer-events-none absolute inset-0 z-0 select-none">
         <img
-          src="/assets/landing.png"
+          src={IMAGES.landing}
           alt=""
           aria-hidden
           className="h-full w-full object-cover object-[70%_center]"
@@ -76,7 +77,7 @@ export function Hero({ onOpenBooking }: HeroProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.05 }}
             aria-label="Breadcrumb"
-            className="text-dark-text-secondary mb-8 flex items-center gap-2 font-mono text-[10px] tracking-[0.25em] uppercase"
+            className="text-dark-text-secondary mb-8 flex items-center gap-2 font-mono text-[12px] tracking-[0.25em] uppercase"
           >
             <Link href="/" className="hover:text-accent transition-colors">
               Main
@@ -90,7 +91,7 @@ export function Hero({ onOpenBooking }: HeroProps) {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-accent mb-6 flex items-center gap-3 font-mono text-[10px] font-semibold tracking-[0.35em] uppercase"
+            className="text-accent mb-6 flex items-center gap-3 font-mono text-[12px] font-semibold tracking-[0.35em] uppercase"
           >
             <span className="bg-accent/20 h-px w-8" />
             Private Cardiology Practice
@@ -118,9 +119,9 @@ export function Hero({ onOpenBooking }: HeroProps) {
             transition={{ duration: 0.6, delay: 0.5 }}
             className="text-dark-text-secondary mt-7 max-w-lg text-sm leading-relaxed font-light md:text-base"
           >
-            Comprehensive heart care, one patient at a time. Advanced interventional cardiology
-            with a patient-first approach — restoring quality of life through precise diagnostics
-            and compassionate treatment.
+            Comprehensive heart care, one patient at a time. Advanced interventional cardiology with
+            a patient-first approach — restoring quality of life through precise diagnostics and
+            compassionate treatment.
           </motion.p>
 
           {/* CTA row */}
@@ -132,7 +133,7 @@ export function Hero({ onOpenBooking }: HeroProps) {
           >
             <button
               onClick={onOpenBooking}
-              className="bg-accent hover:bg-accent-hover inline-flex cursor-pointer items-center gap-2.5 rounded-full px-8 py-3.5 font-mono text-[10px] font-bold tracking-widest text-white uppercase shadow-[0_0_25px_rgba(46,111,158,0.4)] transition-all duration-200"
+              className="bg-accent hover:bg-accent-hover inline-flex cursor-pointer items-center gap-2.5 rounded-full px-8 py-3.5 font-mono text-[12px] font-bold tracking-widest text-white uppercase shadow-[0_0_25px_rgba(46,111,158,0.4)] transition-all duration-200"
             >
               <Calendar className="h-4 w-4" />
               Book Appointment
@@ -140,7 +141,7 @@ export function Hero({ onOpenBooking }: HeroProps) {
 
             <a
               href="#video-reel"
-              className="group hover:text-accent flex items-center justify-center gap-2.5 py-2 font-mono text-[10px] font-bold tracking-widest text-white transition-colors"
+              className="group hover:text-accent flex items-center justify-center gap-2.5 py-2 font-mono text-[12px] font-bold tracking-widest text-white transition-colors"
             >
               <span className="border-dark-border group-hover:border-accent bg-dark-panel flex h-8 w-8 items-center justify-center rounded-full border transition-colors">
                 <Video className="ml-0.5 h-3 w-3" />
@@ -154,7 +155,7 @@ export function Hero({ onOpenBooking }: HeroProps) {
       {/* Bottom: Premium Appointment bar + scroll cue */}
       <div className="relative z-10 mt-14">
         <div className="mx-auto w-full max-w-[1400px] px-6 pb-8 md:px-12">
-          <div className="border-dark-border border-white/10 bg-dark-bg/55 flex flex-col gap-2 rounded-2xl border p-2.5 backdrop-blur-xl sm:flex-row sm:items-stretch sm:rounded-full">
+          <div className="border-dark-border bg-dark-bg/55 flex flex-col gap-2 rounded-2xl border border-white/10 p-2.5 backdrop-blur-xl sm:flex-row sm:items-stretch sm:rounded-full">
             {appointmentModes.map((mode, i) => (
               <button
                 key={mode.label}
@@ -168,7 +169,7 @@ export function Hero({ onOpenBooking }: HeroProps) {
                   <span className="block text-[11px] font-bold tracking-wider text-white uppercase">
                     {mode.label}
                   </span>
-                  <span className="text-dark-text-secondary block text-[9px] font-light tracking-wide">
+                  <span className="text-dark-text-secondary block text-[11px] font-light tracking-wide">
                     {mode.tagline}
                   </span>
                 </span>
@@ -177,11 +178,11 @@ export function Hero({ onOpenBooking }: HeroProps) {
 
             {/* Divider + primary trigger */}
             <div className="hidden items-center px-2 sm:flex">
-              <div className="border-white/10 h-10 w-px border-l" />
+              <div className="h-10 w-px border-l border-white/10" />
             </div>
             <button
               onClick={onOpenBooking}
-              className="bg-accent hover:bg-accent-hover flex cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 font-mono text-[10px] font-bold tracking-widest text-white uppercase transition-colors"
+              className="bg-accent hover:bg-accent-hover flex cursor-pointer items-center justify-center gap-2 rounded-full px-6 py-3 font-mono text-[12px] font-bold tracking-widest text-white uppercase transition-colors"
             >
               Book Now
             </button>
@@ -192,7 +193,7 @@ export function Hero({ onOpenBooking }: HeroProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: 1 }}
-            className="text-dark-text-secondary mt-6 flex items-center gap-2 font-mono text-[9px] tracking-widest uppercase"
+            className="text-dark-text-secondary mt-6 flex items-center gap-2 font-mono text-[11px] tracking-widest uppercase"
           >
             <ChevronDown className="text-accent h-4 w-4 animate-bounce" />
             <span>Scroll to explore</span>

@@ -1,3 +1,4 @@
+import { IMAGES } from '@/lib/imagekit';
 export const APPOINTMENT_TYPES = [
   {
     value: 'in-person',
@@ -51,7 +52,7 @@ export const SEO_DEFAULTS = {
   defaultTitle: 'Dr. Saurabh Biswas | Specialist Cardiologist & Consultant Physician',
   defaultDescription:
     'Private medical practice of Dr. Saurabh Biswas, specializing in clinical and interventional cardiology, heart failure care, pacing, and advanced diagnostics.',
-  defaultImage: '/assets/cardiac_tissue_bokeh.jpg',
+  defaultImage: IMAGES.landing,
   twitterHandle: '@dr_saurabh_biswas',
 };
 

@@ -133,7 +133,7 @@ export function AdminAvailabilityClient() {
     <div className="space-y-8">
       <div>
         <h2 className="text-lg font-semibold text-white/85">Working Schedule</h2>
-        <p className="mt-1 text-sm text-white/35">
+        <p className="mt-1 text-sm text-white/60">
           You work every day by default. Mark the <span className="text-white/70">OFF</span> dates
           below when you&apos;re not available, then set your daily hours.
         </p>
@@ -195,7 +195,7 @@ export function AdminAvailabilityClient() {
 
           <div className="mt-4 grid grid-cols-7 gap-1 text-center">
             {WEEKDAY_LABELS.map((w, i) => (
-              <div key={i} className="py-1 text-[10px] font-semibold text-white/30 uppercase">
+              <div key={i} className="py-1 text-[10px] font-semibold text-white/55 uppercase">
                 {w}
               </div>
             ))}
@@ -229,7 +229,7 @@ export function AdminAvailabilityClient() {
             })}
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-white/40">
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] text-white/65">
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-sm bg-[#EF4444]" />
               OFF (non-working)
@@ -243,7 +243,7 @@ export function AdminAvailabilityClient() {
             </span>
           </div>
 
-          <p className="mt-3 text-xs text-white/40">
+          <p className="mt-3 text-xs text-white/65">
             {offDays.length} OFF date{offDays.length === 1 ? '' : 's'} marked. Everything else is a
             working day.
           </p>
@@ -257,13 +257,13 @@ export function AdminAvailabilityClient() {
           <h3 className="flex items-center gap-2 text-sm font-semibold text-white/85">
             <span style={{ color: 'var(--accent)' }}>⏰</span> Daily Working Hours
           </h3>
-          <p className="mt-1 text-xs text-white/30">
+          <p className="mt-1 text-xs text-white/55">
             These hours apply to every working day you haven&apos;t marked OFF above.
           </p>
 
           <div className="mt-4 grid grid-cols-2 gap-3">
             <div className="col-span-2 sm:col-span-1">
-              <label className="mb-1 block text-[10px] font-semibold tracking-wider text-white/40 uppercase">
+              <label className="mb-1 block text-[10px] font-semibold tracking-wider text-white/65 uppercase">
                 Start time
               </label>
               <input
@@ -275,7 +275,7 @@ export function AdminAvailabilityClient() {
               />
             </div>
             <div className="col-span-2 sm:col-span-1">
-              <label className="mb-1 block text-[10px] font-semibold tracking-wider text-white/40 uppercase">
+              <label className="mb-1 block text-[10px] font-semibold tracking-wider text-white/65 uppercase">
                 End time
               </label>
               <input
@@ -287,7 +287,7 @@ export function AdminAvailabilityClient() {
               />
             </div>
             <div className="col-span-2">
-              <label className="mb-1 block text-[10px] font-semibold tracking-wider text-white/40 uppercase">
+              <label className="mb-1 block text-[10px] font-semibold tracking-wider text-white/65 uppercase">
                 Appointment duration
               </label>
               <select
@@ -328,7 +328,7 @@ export function AdminAvailabilityClient() {
           <span style={{ color: 'var(--accent)' }}>🔴</span> OFF Dates (Not Working)
         </h3>
         {offDays.length === 0 ? (
-          <p className="mt-3 text-xs text-white/30">No OFF dates marked — you work every day.</p>
+          <p className="mt-3 text-xs text-white/55">No OFF dates marked — you work every day.</p>
         ) : (
           <div className="mt-3 flex flex-wrap gap-2">
             {[...offDays].sort().map((date) => (
@@ -344,7 +344,7 @@ export function AdminAvailabilityClient() {
                 })}
                 <button
                   onClick={() => toggleOff(date)}
-                  className="cursor-pointer text-white/40 transition-colors hover:text-white"
+                  className="cursor-pointer text-white/65 transition-colors hover:text-white"
                 >
                   ✕
                 </button>

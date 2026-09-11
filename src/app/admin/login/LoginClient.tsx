@@ -1,4 +1,5 @@
 'use client';
+import { IMAGES } from '@/lib/imagekit';
 
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -7,10 +8,11 @@ import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Stethoscope, Lock, Mail, AlertTriangle, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Lock, Mail, AlertTriangle, Eye, EyeOff, Loader2 } from 'lucide-react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { cn } from '@/lib/utils';
+import { siteData } from '@/data/siteData';
 
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
@@ -65,8 +67,15 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-nanobot-black relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,#00D4FF1A,transparent),radial-gradient(ellipse_60%_40%_at_80%_100%,#00D4FF0D,transparent)]" aria-hidden="true" />
+    <div className="bg-dark-bg relative flex min-h-screen items-center justify-center overflow-hidden px-4">
+      <div
+        className="bg-accent/[0.1] pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(46,111,158,0.18), transparent), radial-gradient(ellipse 60% 40% at 80% 100%, rgba(46,111,158,0.08), transparent)',
+        }}
+        aria-hidden="true"
+      />
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -74,24 +83,36 @@ export default function AdminLoginPage() {
         transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
         className="relative z-10 w-full max-w-md"
       >
-        <div className="text-center mb-10">
-          <Link href="/" className="flex items-center justify-center gap-2 mb-8" aria-label="Nanobot Medical Home">
-            <Stethoscope className="w-10 h-10 text-nanobot-electric-blue" aria-hidden="true" />
-            <span className="font-display text-2xl font-bold text-nanobot-text-primary">Nanobot Medical</span>
+        <div className="mb-10 text-center">
+          <Link
+            href="/"
+            className="hover:text-accent mb-8 flex items-center justify-center gap-2 transition-colors"
+            aria-label="Go to the cardiology website"
+          >
+            <Image
+              src={IMAGES.logo}
+              alt="Nanobot Medical"
+              width={366}
+              height={200}
+              className="h-12 w-auto rounded"
+            />
+            <span className="font-display text-xl font-bold tracking-wide text-white">
+              {siteData.doctor.name.toUpperCase()}
+            </span>
           </Link>
-          <h1 className="text-h1 font-display font-bold text-nanobot-text-primary mb-2">Admin Sign In</h1>
-          <p className="text-body text-nanobot-text-secondary">Secure access to your dashboard</p>
+          <h1 className="text-h1 font-display mb-2 font-bold text-white">Admin Sign In</h1>
+          <p className="text-body text-dark-text-secondary">Secure access to your dashboard</p>
         </div>
 
-        <div className="card p-8">
+        <div className="border-dark-border bg-dark-panel rounded-2xl border p-8">
           {error && (
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mb-6 p-4 bg-nanobot-error/10 border border-nanobot-error/30 rounded-lg flex items-start gap-3 text-nanobot-error"
+              className="text-nanobot-error border-nanobot-error/30 bg-nanobot-error/10 mb-6 flex items-start gap-3 rounded-lg border p-4"
               role="alert"
             >
-              <AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" aria-hidden="true" />
+              <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0" aria-hidden="true" />
               <p className="text-body-sm">{error}</p>
             </motion.div>
           )}
@@ -101,57 +122,62 @@ export default function AdminLoginPage() {
               label="Email Address"
               type="email"
               placeholder="admin@nanobotmedical.com"
-              iconLeft={<Mail className="w-5 h-5" aria-hidden="true" />}
+              iconLeft={<Mail className="h-5 w-5" aria-hidden="true" />}
               error={errors.email?.message}
               {...register('email')}
               autoComplete="email"
               disabled={isLoading}
             />
 
-            <div className="relative">
-              <Input
-                label="Password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="••••••••"
-                iconLeft={<Lock className="w-5 h-5" aria-hidden="true" />}
-                error={errors.password?.message}
-                {...register('password')}
-                autoComplete="current-password"
-                disabled={isLoading}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-[38px] text-nanobot-text-muted hover:text-nanobot-text-primary transition-colors"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-              </button>
-            </div>
+            <Input
+              label="Password"
+              type={showPassword ? 'text' : 'password'}
+              placeholder="••••••••"
+              iconLeft={<Lock className="h-5 w-5" aria-hidden="true" />}
+              iconRight={
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="text-dark-text-secondary pointer-events-auto cursor-pointer transition-colors hover:text-white"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              }
+              error={errors.password?.message}
+              {...register('password')}
+              autoComplete="current-password"
+              disabled={isLoading}
+            />
 
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 cursor-pointer">
+              <label className="flex cursor-pointer items-center gap-2">
                 <input
                   type="checkbox"
-                  className="w-4 h-4 rounded border-nanobot-border bg-nanobot-surface text-nanobot-electric-blue focus:ring-nanobot-electric-blue"
+                  className="border-dark-border bg-dark-bg text-accent focus:ring-accent h-4 w-4 rounded"
                   {...register('remember')}
                 />
-                <span className="text-body-sm text-nanobot-text-secondary">Remember me</span>
+                <span className="text-body-sm text-dark-text-secondary">Remember me</span>
               </label>
-              <Link href="/admin/forgot-password" className="text-body-sm text-nanobot-electric-blue hover:underline">
+              <Link
+                href="/admin/forgot-password"
+                className="text-body-sm hover:text-accent-hover text-accent hover:underline"
+              >
                 Forgot password?
               </Link>
             </div>
 
             <Button type="submit" className="w-full" size="lg" loading={isLoading}>
-              {isLoading && <Loader2 className="w-5 h-5" aria-hidden="true" />}
+              {isLoading && <Loader2 className="h-5 w-5" aria-hidden="true" />}
               Sign In
             </Button>
           </form>
 
-          <div className="mt-8 pt-6 border-t border-nanobot-border text-center">
-            <p className="text-body-sm text-nanobot-text-muted">
-              <Link href="/" className="text-nanobot-electric-blue hover:underline">← Back to website</Link>
+          <div className="border-dark-border mt-8 pt-6 text-center">
+            <p className="text-body-sm text-dark-text-secondary">
+              <Link href="/" className="hover:text-accent text-accent hover:underline">
+                ← Back to website
+              </Link>
             </p>
           </div>
         </div>

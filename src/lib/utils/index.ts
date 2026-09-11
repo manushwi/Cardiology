@@ -19,6 +19,12 @@ export function formatDate(date: string | Date, options?: Intl.DateTimeFormatOpt
   });
 }
 
+export function toDateStr(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
+    d.getDate()
+  ).padStart(2, '0')}`;
+}
+
 export function formatTime(time: string): string {
   const parts = time.split(':');
   const hours = parts[0] || '0';
@@ -27,6 +33,11 @@ export function formatTime(time: string): string {
   const ampm = hour >= 12 ? 'PM' : 'AM';
   const hour12 = hour % 12 || 12;
   return `${hour12}:${minutes} ${ampm}`;
+}
+
+// Normalizes any Supabase TIME value ("09:00:00") to the slot format ("09:00").
+export function normalizeTime(time: string): string {
+  return time.slice(0, 5);
 }
 
 export function formatDateTime(date: string, time: string): string {
@@ -77,11 +88,7 @@ export function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export function retry<T>(
-  fn: () => Promise<T>,
-  retries = 3,
-  delay = 1000
-): Promise<T> {
+export function retry<T>(fn: () => Promise<T>, retries = 3, delay = 1000): Promise<T> {
   return fn().catch((err) => {
     if (retries <= 0) throw err;
     return sleep(delay).then(() => retry(fn, retries - 1, delay * 2));
@@ -134,7 +141,7 @@ export function getAvailableSlots(
   const bookedTimes = new Set(
     existingAppointments
       .filter((a) => a.status !== 'cancelled' && a.status !== 'rejected')
-      .map((a) => a.appointment_time)
+      .map((a) => normalizeTime(a.appointment_time))
   );
 
   return allSlots.filter((slot) => !bookedTimes.has(slot));

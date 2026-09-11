@@ -1,9 +1,11 @@
 'use client';
+import { IMAGES } from '@/lib/imagekit';
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, Heart, ChevronDown } from 'lucide-react';
+import { Menu, X, ChevronDown } from 'lucide-react';
+import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { siteData } from '@/data/siteData';
 
@@ -41,11 +43,18 @@ export function Header({ onOpenBooking }: HeaderProps) {
           aria-label="Dr. Saurabh Biswas Cardiology Home"
         >
           <span className="font-display hover:text-accent flex items-center gap-2 text-sm leading-none font-extrabold tracking-wider text-white transition-colors md:text-base">
-            <Heart className="text-accent h-4.5 w-4.5 fill-current" />
+            <Image
+              src={IMAGES.logo}
+              alt="Nanobot Medical"
+              width={366}
+              height={200}
+              className="h-8 w-auto rounded"
+              priority
+            />
             {siteData.doctor.name.toUpperCase()}
           </span>
-          <span className="font-body text-dark-text-secondary mt-1 text-[8px] font-semibold tracking-[0.25em]">
-            CONSULTANT CARDIOLOGIST
+          <span className="font-body text-dark-text-secondary mt-1 text-[10px] font-semibold tracking-[0.25em]">
+            CONSULTANT INTERVENTION CARDIOLOGIST
           </span>
         </Link>
 
@@ -55,7 +64,7 @@ export function Header({ onOpenBooking }: HeaderProps) {
             <Link
               key={item.name}
               href={item.href}
-              className="text-dark-text-secondary group relative py-1 font-mono text-[10px] tracking-widest uppercase transition-colors duration-200 hover:text-white"
+              className="text-dark-text-secondary group relative py-1 font-mono text-[12px] tracking-widest uppercase transition-all duration-200 hover:text-[16px] hover:font-bold hover:text-white"
             >
               {item.name}
               <span className="bg-accent absolute bottom-0 left-0 h-[1px] w-0 transition-all duration-300 group-hover:w-full" />
@@ -68,7 +77,7 @@ export function Header({ onOpenBooking }: HeaderProps) {
             onMouseEnter={() => setTreatmentsOpen(true)}
             onMouseLeave={() => setTreatmentsOpen(false)}
           >
-            <span className="text-dark-text-secondary relative flex cursor-pointer items-center gap-1 py-1 font-mono text-[10px] tracking-widest uppercase transition-colors duration-200 hover:text-white">
+            <span className="text-dark-text-secondary relative flex cursor-pointer items-center gap-1 py-1 font-mono text-[12px] tracking-widest uppercase transition-all duration-200 hover:text-[16px] hover:font-bold hover:text-white">
               Treatments
               <ChevronDown
                 className={`h-3 w-3 transition-transform duration-200 ${treatmentsOpen ? 'rotate-180' : ''}`}
@@ -86,7 +95,7 @@ export function Header({ onOpenBooking }: HeaderProps) {
                 <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
                   {siteData.treatmentGroups.map((group) => (
                     <div key={group.category}>
-                      <p className="text-accent font-mono text-[8px] font-bold tracking-[0.2em] uppercase">
+                      <p className="text-accent font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
                         {group.category}
                       </p>
                       <ul className="mt-2.5 space-y-1">
@@ -94,9 +103,10 @@ export function Header({ onOpenBooking }: HeaderProps) {
                           <li key={item.href}>
                             <Link
                               href={item.href}
-                              className="text-dark-text-secondary hover:bg-dark-bg hover:text-accent block rounded-md py-1.5 font-mono text-[10px] tracking-wide transition-colors"
+                              className="text-dark-text-secondary group/item hover:text-accent relative block rounded-md py-1.5 font-mono text-[12px] tracking-wide transition-all duration-200 hover:text-[13px] hover:font-bold"
                             >
                               {item.name}
+                              <span className="bg-accent absolute bottom-0 left-0 block h-[1px] w-0 transition-all duration-300 group-hover/item:w-full" />
                             </Link>
                           </li>
                         ))}
@@ -113,7 +123,7 @@ export function Header({ onOpenBooking }: HeaderProps) {
         <div className="hidden items-center lg:flex">
           <button
             onClick={onOpenBooking}
-            className="btn btn-primary bg-accent hover:bg-accent-hover cursor-pointer rounded-full px-5 py-2 font-mono text-[9px] font-bold tracking-widest text-white shadow-[0_0_15px_rgba(46,111,158,0.25)] transition-all focus:outline-none"
+            className="btn btn-primary bg-accent hover:bg-accent-hover cursor-pointer rounded-full px-5 py-2 font-mono text-[11px] font-bold tracking-widest text-white shadow-[0_0_15px_rgba(46,111,158,0.25)] transition-all focus:outline-none"
           >
             BOOK APPOINTMENT
           </button>
@@ -149,7 +159,7 @@ export function Header({ onOpenBooking }: HeaderProps) {
                 <Link
                   key={item.name}
                   href={item.href}
-                  className="text-dark-text-secondary border-dark-border/40 block border-b py-2.5 font-mono text-[10px] font-bold tracking-widest uppercase hover:text-white"
+                  className="text-dark-text-secondary border-dark-border/40 block border-b py-2.5 font-mono text-[12px] font-bold tracking-widest uppercase hover:text-white"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   {item.name}
@@ -161,7 +171,7 @@ export function Header({ onOpenBooking }: HeaderProps) {
                   onClick={() => setTreatmentsOpen(!treatmentsOpen)}
                   aria-expanded={treatmentsOpen}
                   aria-controls="mobile-treatments"
-                  className="text-dark-text-secondary flex w-full items-center justify-between py-2.5 font-mono text-[10px] font-bold tracking-widest uppercase hover:text-white"
+                  className="text-dark-text-secondary flex w-full items-center justify-between py-2.5 font-mono text-[12px] font-bold tracking-widest uppercase hover:text-white"
                 >
                   Treatments
                   <ChevronDown
@@ -177,7 +187,7 @@ export function Header({ onOpenBooking }: HeaderProps) {
                   <div className="space-y-4 pt-1 pb-2">
                     {siteData.treatmentGroups.map((group) => (
                       <div key={group.category}>
-                        <p className="text-accent font-mono text-[8px] font-bold tracking-[0.2em] uppercase">
+                        <p className="text-accent font-mono text-[10px] font-bold tracking-[0.2em] uppercase">
                           {group.category}
                         </p>
                         <ul className="mt-1.5 space-y-1">
@@ -186,9 +196,10 @@ export function Header({ onOpenBooking }: HeaderProps) {
                               <Link
                                 href={item.href}
                                 onClick={() => setMobileMenuOpen(false)}
-                                className="text-dark-text-secondary hover:text-accent block py-1.5 pl-3 font-mono text-[10px] tracking-wider"
+                                className="text-dark-text-secondary hover:text-accent group/item relative block py-1.5 pr-1 pl-3 font-mono text-[12px] tracking-wider transition-all duration-200 hover:text-[13px] hover:font-bold"
                               >
                                 {item.name}
+                                <span className="bg-accent absolute bottom-0 left-3 block h-[1px] w-0 transition-all duration-300 group-hover/item:w-full" />
                               </Link>
                             </li>
                           ))}

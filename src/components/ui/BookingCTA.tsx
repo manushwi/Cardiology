@@ -9,43 +9,41 @@ interface BookingCTAProps {
 
 export function BookingCTA({ onOpenBooking }: BookingCTAProps) {
   return (
-    <section 
-      id="appointment" 
-      className="py-24 md:py-32 px-6 md:px-12 bg-dark-bg text-white border-t border-dark-border relative overflow-hidden" 
+    <section
+      id="appointment"
+      className="bg-dark-bg border-dark-border relative overflow-hidden border-t px-6 py-24 text-white md:px-12 md:py-32"
       aria-labelledby="cta-heading"
     >
-      
       {/* Red ambient radial glow backdrop (Screenshot match) */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-accent/[0.1] blur-[140px] pointer-events-none" />
+      <div className="bg-accent/[0.1] pointer-events-none absolute top-1/2 left-1/2 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[140px]" />
 
       {/* Styled Grid lines */}
-      <div className="absolute inset-0 opacity-[0.02] bg-[linear-gradient(to_right,#2e6f9e_1px,transparent_1px),linear-gradient(to_bottom,#2e6f9e_1px,transparent_1px)] [background-size:40px_40px] pointer-events-none" />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,#2e6f9e_1px,transparent_1px),linear-gradient(to_bottom,#2e6f9e_1px,transparent_1px)] [background-size:40px_40px] opacity-[0.02]" />
 
-      <div className="max-w-[1000px] mx-auto relative z-10 flex flex-col items-center text-center space-y-8">
-        
+      <div className="relative z-10 mx-auto flex max-w-[1000px] flex-col items-center space-y-8 text-center">
         {/* Large Underlined Display Heading */}
-        <h2 
-          id="cta-heading" 
-          className="font-display text-4xl md:text-5xl lg:text-6xl font-black tracking-widest text-white uppercase relative inline-block border-b border-white pb-3 leading-none"
+        <h2
+          id="cta-heading"
+          className="font-display relative inline-block border-b border-white pb-3 text-4xl leading-none font-black tracking-widest text-white uppercase md:text-5xl lg:text-6xl"
         >
           Book Your Appointment
         </h2>
 
         {/* Supporting copy */}
-        <p className="text-xs text-dark-text-secondary font-body leading-relaxed font-light max-w-lg mx-auto">
-          Secure your slot with Dr. Saurabh Biswas. Booking takes less than 2 minutes. Receive a confirmation by email after the clinic approves your slot.
+        <p className="text-dark-text-secondary font-body mx-auto max-w-lg text-xs leading-relaxed font-light">
+          Secure your slot with Dr. Saurabh Biswas. Booking takes less than 2 minutes. Receive a
+          confirmation by email after the clinic approves your slot.
         </p>
 
         {/* Primary Pill Button */}
         <div className="pt-4">
           <button
             onClick={onOpenBooking}
-            className="px-10 py-4 text-[10px] font-mono tracking-[0.25em] font-bold uppercase rounded-full bg-accent text-white hover:bg-accent-hover transition-all duration-200 shadow-[0_0_25px_rgba(46,111,158,0.35)] cursor-pointer"
+            className="bg-accent hover:bg-accent-hover cursor-pointer rounded-full px-10 py-4 font-mono text-[12px] font-bold tracking-[0.25em] text-white uppercase shadow-[0_0_25px_rgba(46,111,158,0.35)] transition-all duration-200"
           >
             BOOK APPOINTMENT
           </button>
         </div>
-
       </div>
     </section>
   );

@@ -1,5 +1,25 @@
-export function JsonLd() {
-  const siteUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'http://localhost:3000';
+import { IMAGES } from '@/lib/imagekit';
+import { getSiteWideSettings } from '@/lib/supabase/queries';
+
+export async function JsonLd() {
+  const envUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'http://localhost:3000';
+  const settings = await getSiteWideSettings().catch(() => null);
+
+  const siteUrl = (settings?.site_url || envUrl).replace(/\/$/, '');
+  const doctorName = settings?.doctor_name || 'Dr. Saurabh Biswas';
+  const specialty = settings?.doctor_specialty || 'Consultant Interventional Cardiologist';
+  const clinicName = settings?.clinic_name || 'Biswas Heart Care Clinic';
+  const phone = settings?.doctor_phone || '+91 7015731540';
+  const email = settings?.doctor_email || 'doctors.beyond.medicine.india@gmail.com';
+  const openingHours = settings?.opening_hours || 'Mo-Fr 09:00-17:00';
+  const ogImage = settings?.default_og_image || IMAGES.landing;
+
+  const streetAddress =
+    settings?.clinic_address || 'Biswas Heart Care Clinic, 1st Floor, Medical Plaza, Salt Lake';
+  const addressLocality = settings?.clinic_city || 'Kolkata';
+  const addressRegion = settings?.clinic_region || 'West Bengal';
+  const postalCode = settings?.clinic_postal_code || '700091';
+  const addressCountry = settings?.clinic_country || 'IN';
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -7,38 +27,37 @@ export function JsonLd() {
       {
         '@type': 'Physician',
         '@id': `${siteUrl}/#physician`,
-        name: 'Dr. Saurabh Biswas',
-        description:
-          'Consultant Interventional Cardiologist specializing in coronary angioplasties, cardiac pacing, valvular care, heart failure and preventative diagnostics.',
+        name: doctorName,
+        description: specialty,
         medicalSpecialty: 'Cardiovascular',
         url: siteUrl,
-        image: `${siteUrl}/assets/cardiac_tissue_bokeh.jpg`,
-        telephone: '+91 98300 12345',
-        email: 'appointments@drbiswascardiology.com',
+        image: `${siteUrl}${ogImage}`,
+        telephone: phone,
+        email,
         address: {
           '@type': 'PostalAddress',
-          streetAddress: 'Biswas Heart Care Clinic, 1st Floor, Medical Plaza, Salt Lake',
-          addressLocality: 'Kolkata',
-          addressRegion: 'West Bengal',
-          postalCode: '700091',
-          addressCountry: 'IN',
+          streetAddress,
+          addressLocality,
+          addressRegion,
+          postalCode,
+          addressCountry,
         },
         areaServed: 'IN',
-        openingHours: 'Mo-Fr 09:00-17:00',
+        openingHours,
       },
       {
         '@type': 'MedicalClinic',
         '@id': `${siteUrl}/#clinic`,
-        name: 'Biswas Heart Care Clinic',
+        name: clinicName,
         url: siteUrl,
-        telephone: '+91 98300 12345',
+        telephone: phone,
         address: {
           '@type': 'PostalAddress',
-          streetAddress: 'Biswas Heart Care Clinic, 1st Floor, Medical Plaza, Salt Lake',
-          addressLocality: 'Kolkata',
-          addressRegion: 'West Bengal',
-          postalCode: '700091',
-          addressCountry: 'IN',
+          streetAddress,
+          addressLocality,
+          addressRegion,
+          postalCode,
+          addressCountry,
         },
         physician: {
           '@id': `${siteUrl}/#physician`,
@@ -48,7 +67,7 @@ export function JsonLd() {
         '@type': 'WebSite',
         '@id': `${siteUrl}/#website`,
         url: siteUrl,
-        name: 'Dr. Saurabh Biswas Cardiology',
+        name: doctorName,
         inLanguage: 'en',
       },
     ],

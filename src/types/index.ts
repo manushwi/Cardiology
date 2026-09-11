@@ -147,12 +147,52 @@ export interface SiteSetting {
   updated_at: string;
 }
 
+export interface SiteSocialLinks {
+  linkedin?: string;
+  twitter?: string;
+  instagram?: string;
+  facebook?: string;
+  youtube?: string;
+}
+
+/**
+ * Site-wide / global SEO settings surfaced in the admin SEO panel.
+ * All values are stored as JSONB in site_settings and read by layouts,
+ * JSON-LD components and metadata generators.
+ */
+export interface SiteWideSettings {
+  site_name: string;
+  site_tagline: string;
+  site_url: string;
+  default_og_image: string;
+  default_og_title: string;
+  default_og_description: string;
+  default_keywords: string[];
+  doctor_name: string;
+  doctor_specialty: string;
+  doctor_phone: string;
+  doctor_email: string;
+  clinic_name: string;
+  clinic_address: string;
+  clinic_city: string;
+  clinic_region: string;
+  clinic_postal_code: string;
+  clinic_country: string;
+  opening_hours: string;
+  social_links: SiteSocialLinks;
+}
+
+export type SiteWideSettingKey = keyof SiteWideSettings;
+
 export interface SEOMetadata {
   id: string;
   page_path: string;
   meta_title: string | null;
   meta_description: string | null;
+  keywords: string[];
   og_image: string | null;
+  og_title: string | null;
+  og_description: string | null;
   canonical_url: string | null;
   is_indexable: boolean;
   structured_data: unknown;
@@ -246,6 +286,19 @@ export interface Award {
   description: string;
   image_url: string;
   file_id?: string | null;
+  sort_order: number;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export type MediaLinkType = 'instagram' | 'youtube';
+
+export interface MediaLink {
+  id: string;
+  type: MediaLinkType;
+  url: string;
+  caption: string;
   sort_order: number;
   published: boolean;
   created_at: string;

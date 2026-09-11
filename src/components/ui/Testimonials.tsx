@@ -28,7 +28,7 @@ export default async function Testimonials() {
       <div className="relative z-10 mx-auto max-w-[1400px]">
         <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
-            <span className="text-accent block font-mono text-[9px] font-bold tracking-[0.3em] uppercase">
+            <span className="text-accent block font-mono text-[11px] font-bold tracking-[0.3em] uppercase">
               PATIENT STORIES
             </span>
             <h2 id="testimonials-title" className="ref-title-2 mt-3">

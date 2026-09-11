@@ -51,7 +51,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
 
         <Header onOpenBooking={() => handleOpenBooking()} />
 
-        <main id="main-content" className="min-h-screen pt-20 md:pt-24">
+        <main id="main-content" className="min-h-screen">
           {children}
         </main>
 

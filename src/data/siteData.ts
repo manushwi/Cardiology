@@ -102,7 +102,6 @@ export const siteData = {
         { name: 'Structural Heart Care', href: '/procedures/structural-heart-treatment' },
         { name: 'TAVI / TAVR Surgery', href: '/procedures/tavi-tavr' },
         { name: 'Device Closure', href: '/procedures/asd-vsd-pda-closure' },
-        { name: 'MitraClip (TEER)', href: '/procedures/mitraclip-teer' },
       ],
     },
     {
@@ -111,15 +110,11 @@ export const siteData = {
         { name: 'Complex Coronary Angioplasty', href: '/procedures/complex-coronary-angioplasty' },
         { name: 'Coronary & Radial Angiography', href: '/procedures/radial-coronary-angiography' },
         { name: 'Rota-ablation (Atherectomy)', href: '/procedures/rota-ablation-atherectomy' },
-        { name: 'Orbital Atherectomy', href: '/procedures/orbital-atherectomy' },
       ],
     },
     {
       category: 'Vascular Intervention',
-      items: [
-        { name: 'Peripheral Angioplasty', href: '/procedures/peripheral-angioplasty' },
-        { name: 'DVT & Penumbra Treatment', href: '/procedures/dvt-penumbra-treatment' },
-      ],
+      items: [{ name: 'Peripheral Angioplasty', href: '/procedures/peripheral-angioplasty' }],
     },
   ],
 

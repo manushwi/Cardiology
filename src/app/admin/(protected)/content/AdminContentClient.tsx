@@ -2,18 +2,14 @@
 
 import React, { useEffect, useState } from 'react';
 import { ImageKitUpload } from '@/components/admin/ImageKitUpload';
-import type {
-  EducationEntry,
-  ExperienceEntry,
-  SpecializationEntry,
-  LanguageEntry,
-} from '@/types';
+import type { EducationEntry, ExperienceEntry, SpecializationEntry, LanguageEntry } from '@/types';
 import { buildDefaultProfile } from '@/lib/profile-defaults';
 import type { DoctorProfileData } from '@/lib/profile-defaults';
 
-const inputCls = 'w-full rounded-8 border px-3 py-2.5 text-sm text-white/70 outline-none focus:border-[var(--accent2)]/40';
+const inputCls =
+  'w-full rounded-8 border px-3 py-2.5 text-sm text-white/70 outline-none focus:border-[var(--accent2)]/40';
 const inputStyle = { backgroundColor: 'rgba(0,0,0,0.2)', borderColor: 'rgba(255,255,255,0.06)' };
-const labelCls = 'mb-1 block text-[10px] uppercase tracking-widest text-white/25';
+const labelCls = 'mb-1 block text-[10px] uppercase tracking-widest text-white/50';
 const listCardStyle = { backgroundColor: 'rgba(0,0,0,0.2)', borderColor: 'rgba(255,255,255,0.06)' };
 
 function SectionShell({
@@ -34,7 +30,7 @@ function SectionShell({
           <h3 className="font-mono text-xs font-bold tracking-widest text-white/70 uppercase">
             {title}
           </h3>
-          {subtitle && <p className="mt-1 text-xs text-white/30">{subtitle}</p>}
+          {subtitle && <p className="mt-1 text-xs text-white/55">{subtitle}</p>}
         </div>
         {action}
       </div>
@@ -68,9 +64,7 @@ function TextField({
         className={inputCls}
         style={{
           ...inputStyle,
-          borderColor: invalid
-            ? 'rgba(239,68,68,0.65)'
-            : inputStyle.borderColor,
+          borderColor: invalid ? 'rgba(239,68,68,0.65)' : inputStyle.borderColor,
           boxShadow: invalid ? '0 0 0 1px rgba(239,68,68,0.35) inset' : undefined,
         }}
         placeholder={placeholder}
@@ -80,9 +74,7 @@ function TextField({
           if (onClearInvalid) onClearInvalid();
         }}
       />
-      {invalid && (
-        <p className="mt-1 text-[11px] text-[#EF4444]">This field is required</p>
-      )}
+      {invalid && <p className="mt-1 text-[11px] text-[#EF4444]">This field is required</p>}
     </div>
   );
 }
@@ -110,9 +102,7 @@ function TextAreaField({
         className={`${inputCls} resize-y`}
         style={{
           ...inputStyle,
-          borderColor: invalid
-            ? 'rgba(239,68,68,0.65)'
-            : inputStyle.borderColor,
+          borderColor: invalid ? 'rgba(239,68,68,0.65)' : inputStyle.borderColor,
           boxShadow: invalid ? '0 0 0 1px rgba(239,68,68,0.35) inset' : undefined,
         }}
         value={value}
@@ -121,9 +111,7 @@ function TextAreaField({
           if (onClearInvalid) onClearInvalid();
         }}
       />
-      {invalid && (
-        <p className="mt-1 text-[11px] text-[#EF4444]">This field is required</p>
-      )}
+      {invalid && <p className="mt-1 text-[11px] text-[#EF4444]">This field is required</p>}
     </div>
   );
 }
@@ -158,7 +146,7 @@ function TagListEditor({
             {item}
             <button
               type="button"
-              className="cursor-pointer text-white/35 hover:text-[#EF4444]"
+              className="cursor-pointer text-white/60 hover:text-[#EF4444]"
               onClick={() => onChange(items.filter((_, idx) => idx !== i))}
               aria-label={`Remove ${item}`}
             >
@@ -224,16 +212,12 @@ function ListEditor<T>({
       {items.map((item, idx) => {
         const rec = item as Record<string, unknown>;
         return (
-          <div
-            key={idx}
-            className="space-y-2.5 rounded-12 border p-4"
-            style={listCardStyle}
-          >
+          <div key={idx} className="rounded-12 space-y-2.5 border p-4" style={listCardStyle}>
             <div className="flex items-center justify-between">
-              <span className="text-xs text-white/35">#{idx + 1}</span>
+              <span className="text-xs text-white/60">#{idx + 1}</span>
               <button
                 type="button"
-                className="cursor-pointer text-xs text-white/30 hover:text-[#EF4444]"
+                className="cursor-pointer text-xs text-white/55 hover:text-[#EF4444]"
                 onClick={() => onChange(items.filter((_, i) => i !== idx))}
               >
                 Remove
@@ -243,7 +227,7 @@ function ListEditor<T>({
               {fields.map((f) =>
                 f.textarea ? (
                   <div key={f.key} className="md:col-span-2">
-                    <label className="mb-1 block text-[10px] uppercase tracking-widest text-white/25">
+                    <label className="mb-1 block text-[10px] tracking-widest text-white/50 uppercase">
                       {f.label}
                     </label>
                     <textarea
@@ -256,7 +240,7 @@ function ListEditor<T>({
                   </div>
                 ) : (
                   <div key={f.key}>
-                    <label className="mb-1 block text-[10px] uppercase tracking-widest text-white/25">
+                    <label className="mb-1 block text-[10px] tracking-widest text-white/50 uppercase">
                       {f.label}
                     </label>
                     <input
@@ -284,7 +268,6 @@ function ListEditor<T>({
     </div>
   );
 }
-
 
 function DoctorProfileEditor() {
   const [profile, setProfile] = useState<DoctorProfileData>(buildDefaultProfile());
@@ -314,9 +297,7 @@ function DoctorProfileEditor() {
             tagline: d.tagline || defaults.tagline,
             biography: d.biography || defaults.biography,
             clinic_address: savedAddress,
-            qualifications: d.qualifications?.length
-              ? d.qualifications
-              : defaults.qualifications,
+            qualifications: d.qualifications?.length ? d.qualifications : defaults.qualifications,
             skills: d.skills?.length ? d.skills : defaults.skills,
             education: d.education?.length ? d.education : defaults.education,
             experience: d.experience?.length ? d.experience : defaults.experience,
@@ -345,7 +326,10 @@ function DoctorProfileEditor() {
     setSuccess('');
   };
 
-  const setArray = <K extends 'qualifications' | 'skills' | 'education' | 'experience' | 'specializations' | 'languages'>(
+  const setArray = <
+    K extends
+      'qualifications' | 'skills' | 'education' | 'experience' | 'specializations' | 'languages',
+  >(
     key: K,
     value: DoctorProfileData[K]
   ) => set({ [key]: value } as Partial<DoctorProfileData>);
@@ -375,9 +359,7 @@ function DoctorProfileEditor() {
   ];
 
   const save = async () => {
-    const emptyKeys = requiredFields
-      .filter((f) => !f.get().trim())
-      .map((f) => f.key);
+    const emptyKeys = requiredFields.filter((f) => !f.get().trim()).map((f) => f.key);
     if (emptyKeys.length > 0) {
       setMissing(new Set(emptyKeys));
       setError('Please fill all the fields highlighted in red.');
@@ -414,11 +396,14 @@ function DoctorProfileEditor() {
 
   if (loading) {
     return (
-      <div className="animate-pulse space-y-4 rounded-12 p-6" style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }}>
+      <div
+        className="rounded-12 animate-pulse space-y-4 p-6"
+        style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }}
+      >
         {[1, 2, 3, 4, 5].map((i) => (
           <div key={i}>
-            <div className="mb-1 h-3 w-20 rounded-8" style={{ backgroundColor: 'white/5' }} />
-            <div className="h-10 w-full rounded-8" style={{ backgroundColor: 'white/5' }} />
+            <div className="rounded-8 mb-1 h-3 w-20" style={{ backgroundColor: 'white/5' }} />
+            <div className="rounded-8 h-10 w-full" style={{ backgroundColor: 'white/5' }} />
           </div>
         ))}
       </div>
@@ -432,22 +417,40 @@ function DoctorProfileEditor() {
   );
 
   return (
-    <div className="space-y-6 rounded-12 p-6" style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }}>
+    <div
+      className="rounded-12 space-y-6 p-6"
+      style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }}
+    >
       {error && (
-        <div className="rounded-8 border p-3 text-sm" style={{ backgroundColor: 'rgba(239,68,68,0.08)', borderColor: 'rgba(239,68,68,0.2)', color: '#EF4444' }}>
+        <div
+          className="rounded-8 border p-3 text-sm"
+          style={{
+            backgroundColor: 'rgba(239,68,68,0.08)',
+            borderColor: 'rgba(239,68,68,0.2)',
+            color: '#EF4444',
+          }}
+        >
           {error}
         </div>
       )}
       {success && (
-        <div className="rounded-8 border p-3 text-sm" style={{ backgroundColor: 'rgba(34,197,94,0.08)', borderColor: 'rgba(34,197,94,0.2)', color: '#22C55E' }}>
+        <div
+          className="rounded-8 border p-3 text-sm"
+          style={{
+            backgroundColor: 'rgba(34,197,94,0.08)',
+            borderColor: 'rgba(34,197,94,0.2)',
+            color: '#22C55E',
+          }}
+        >
           {success}
         </div>
       )}
 
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-white/40">
-            Edit the doctor's profile here. It is pre-filled from the CV and powers the public About page.
+          <p className="text-sm text-white/65">
+            Edit the doctor's profile here. It is pre-filled from the CV and powers the public About
+            page.
           </p>
           <button
             onClick={save}
@@ -459,19 +462,36 @@ function DoctorProfileEditor() {
           </button>
         </div>
         {error && (
-          <div className="rounded-8 border p-3 text-sm" style={{ backgroundColor: 'rgba(239,68,68,0.08)', borderColor: 'rgba(239,68,68,0.2)', color: '#EF4444' }}>
+          <div
+            className="rounded-8 border p-3 text-sm"
+            style={{
+              backgroundColor: 'rgba(239,68,68,0.08)',
+              borderColor: 'rgba(239,68,68,0.2)',
+              color: '#EF4444',
+            }}
+          >
             {error}
           </div>
         )}
         {success && (
-          <div className="rounded-8 border p-3 text-sm" style={{ backgroundColor: 'rgba(34,197,94,0.08)', borderColor: 'rgba(34,197,94,0.2)', color: '#22C55E' }}>
+          <div
+            className="rounded-8 border p-3 text-sm"
+            style={{
+              backgroundColor: 'rgba(34,197,94,0.08)',
+              borderColor: 'rgba(34,197,94,0.2)',
+              color: '#22C55E',
+            }}
+          >
             {success}
           </div>
         )}
       </div>
 
       {/* BASIC INFO */}
-      <SectionShell title="Basic Info" subtitle="Name, role and location shown in the About header.">
+      <SectionShell
+        title="Basic Info"
+        subtitle="Name, role and location shown in the About header."
+      >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <TextField
             label="Full Name"
@@ -592,10 +612,7 @@ function DoctorProfileEditor() {
       </SectionShell>
 
       {/* EDUCATION */}
-      <SectionShell
-        title="Education & Training"
-        subtitle="Degrees and research work."
-      >
+      <SectionShell title="Education & Training" subtitle="Degrees and research work.">
         <ListEditor
           label="Education"
           fields={[
@@ -676,16 +693,27 @@ function DoctorProfileEditor() {
               onClearInvalid={() => clearMissing('address')}
             />
           </div>
-          <TextField label="Map Latitude (optional)" value={profile.clinic_lat ?? ''} onChange={(v) => set({ clinic_lat: v === '' ? null : parseFloat(v) })} />
-          <TextField label="Map Longitude (optional)" value={profile.clinic_lng ?? ''} onChange={(v) => set({ clinic_lng: v === '' ? null : parseFloat(v) })} />
-          <p className="text-xs text-white/30 md:col-span-2">
-            Set Latitude/Longitude for an exact pin. Otherwise the map pin is found from the clinic address. Right-click on Google Maps to copy coordinates.
+          <TextField
+            label="Map Latitude (optional)"
+            value={profile.clinic_lat ?? ''}
+            onChange={(v) => set({ clinic_lat: v === '' ? null : parseFloat(v) })}
+          />
+          <TextField
+            label="Map Longitude (optional)"
+            value={profile.clinic_lng ?? ''}
+            onChange={(v) => set({ clinic_lng: v === '' ? null : parseFloat(v) })}
+          />
+          <p className="text-xs text-white/55 md:col-span-2">
+            Set Latitude/Longitude for an exact pin. Otherwise the map pin is found from the clinic
+            address. Right-click on Google Maps to copy coordinates.
           </p>
         </div>
-        {(profile.clinic_address ||
-          (profile.clinic_lat != null && profile.clinic_lng != null)) && (
-          <div className="overflow-hidden rounded-12 border" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
-            <p className="px-4 py-2.5 text-[10px] uppercase tracking-widest text-white/25">
+        {(profile.clinic_address || (profile.clinic_lat != null && profile.clinic_lng != null)) && (
+          <div
+            className="rounded-12 overflow-hidden border"
+            style={{ borderColor: 'rgba(255,255,255,0.06)' }}
+          >
+            <p className="px-4 py-2.5 text-[10px] tracking-widest text-white/50 uppercase">
               Map Preview (updates with the Clinic Address / coordinates above)
             </p>
             <iframe
@@ -705,7 +733,10 @@ function DoctorProfileEditor() {
         )}
       </SectionShell>
 
-      <div className="flex justify-end border-t pt-5" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
+      <div
+        className="flex justify-end border-t pt-5"
+        style={{ borderColor: 'rgba(255,255,255,0.06)' }}
+      >
         <button
           onClick={save}
           disabled={saving}
@@ -757,7 +788,8 @@ function CaseStudyForm({
   const [error, setError] = useState('');
 
   const set = (patch: Partial<CaseStudyRow>) => setForm((prev) => ({ ...prev, ...patch }));
-  const inputCls = 'w-full rounded-8 border px-3 py-2.5 text-sm text-white/70 outline-none focus:border-[var(--accent2)]/40';
+  const inputCls =
+    'w-full rounded-8 border px-3 py-2.5 text-sm text-white/70 outline-none focus:border-[var(--accent2)]/40';
   const inputStyle = { backgroundColor: 'rgba(0,0,0,0.2)', borderColor: 'rgba(255,255,255,0.06)' };
 
   const submit = async () => {
@@ -769,41 +801,90 @@ function CaseStudyForm({
   };
 
   return (
-    <div className="space-y-4 rounded-12 border p-5" style={{ backgroundColor: 'rgba(0,0,0,0.2)', borderColor: 'rgba(255,255,255,0.06)' }}>
+    <div
+      className="rounded-12 space-y-4 border p-5"
+      style={{ backgroundColor: 'rgba(0,0,0,0.2)', borderColor: 'rgba(255,255,255,0.06)' }}
+    >
       {error && (
-        <div className="rounded-8 border p-3 text-sm" style={{ backgroundColor: 'rgba(239,68,68,0.08)', borderColor: 'rgba(239,68,68,0.2)', color: '#EF4444' }}>
+        <div
+          className="rounded-8 border p-3 text-sm"
+          style={{
+            backgroundColor: 'rgba(239,68,68,0.08)',
+            borderColor: 'rgba(239,68,68,0.2)',
+            color: '#EF4444',
+          }}
+        >
           {error}
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
-          <label className="mb-1 block text-[10px] uppercase tracking-widest text-white/25">Title</label>
-          <input className={inputCls} style={inputStyle} value={form.title} onChange={(e) => set({ title: e.target.value })} />
+          <label className="mb-1 block text-[10px] tracking-widest text-white/50 uppercase">
+            Title
+          </label>
+          <input
+            className={inputCls}
+            style={inputStyle}
+            value={form.title}
+            onChange={(e) => set({ title: e.target.value })}
+          />
         </div>
         <div>
-          <label className="mb-1 block text-[10px] uppercase tracking-widest text-white/25">Slug</label>
-          <input className={`${inputCls} font-mono`} style={inputStyle} value={form.slug} onChange={(e) => set({ slug: e.target.value })} />
+          <label className="mb-1 block text-[10px] tracking-widest text-white/50 uppercase">
+            Slug
+          </label>
+          <input
+            className={`${inputCls} font-mono`}
+            style={inputStyle}
+            value={form.slug}
+            onChange={(e) => set({ slug: e.target.value })}
+          />
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
-          <label className="mb-1 block text-[10px] uppercase tracking-widest text-white/25">Category</label>
-          <select className={inputCls} style={inputStyle} value={form.category} onChange={(e) => set({ category: e.target.value })}>
-            {['Cardiology', 'Medical Devices', 'Surgical Visualization', 'Pharmaceutical', 'Anatomy', 'Patient Education'].map((c) => (
-              <option key={c} value={c}>{c}</option>
+          <label className="mb-1 block text-[10px] tracking-widest text-white/50 uppercase">
+            Category
+          </label>
+          <select
+            className={inputCls}
+            style={inputStyle}
+            value={form.category}
+            onChange={(e) => set({ category: e.target.value })}
+          >
+            {[
+              'Cardiology',
+              'Medical Devices',
+              'Surgical Visualization',
+              'Pharmaceutical',
+              'Anatomy',
+              'Patient Education',
+            ].map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
             ))}
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-[10px] uppercase tracking-widest text-white/25">Short description</label>
-          <input className={inputCls} style={inputStyle} value={form.short_description || ''} onChange={(e) => set({ short_description: e.target.value })} />
+          <label className="mb-1 block text-[10px] tracking-widest text-white/50 uppercase">
+            Short description
+          </label>
+          <input
+            className={inputCls}
+            style={inputStyle}
+            value={form.short_description || ''}
+            onChange={(e) => set({ short_description: e.target.value })}
+          />
         </div>
       </div>
 
       <div>
-        <label className="mb-1 block text-[10px] uppercase tracking-widest text-white/25">Description</label>
+        <label className="mb-1 block text-[10px] tracking-widest text-white/50 uppercase">
+          Description
+        </label>
         <textarea
           rows={3}
           className={`${inputCls} min-h-[90px] resize-y`}
@@ -821,7 +902,12 @@ function CaseStudyForm({
       />
 
       <label className="flex cursor-pointer items-center gap-2">
-        <input type="checkbox" checked={form.published} onChange={(e) => set({ published: e.target.checked })} className="h-4 w-4" />
+        <input
+          type="checkbox"
+          checked={form.published}
+          onChange={(e) => set({ published: e.target.checked })}
+          className="h-4 w-4"
+        />
         <span className="text-sm text-white/70">Published</span>
       </label>
 
@@ -836,7 +922,7 @@ function CaseStudyForm({
         </button>
         <button
           onClick={onCancel}
-          className="cursor-pointer px-4 py-2 text-xs text-white/40 transition-colors hover:text-white/70"
+          className="cursor-pointer px-4 py-2 text-xs text-white/65 transition-colors hover:text-white/70"
         >
           Cancel
         </button>
@@ -913,7 +999,11 @@ function CaseStudiesManager() {
     return (
       <div className="animate-pulse space-y-3">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="h-20 rounded-12 p-5" style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }} />
+          <div
+            key={i}
+            className="rounded-12 h-20 p-5"
+            style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }}
+          />
         ))}
       </div>
     );
@@ -922,14 +1012,24 @@ function CaseStudiesManager() {
   return (
     <div className="space-y-5">
       {error && (
-        <div className="rounded-8 border p-3 text-sm" style={{ backgroundColor: 'rgba(239,68,68,0.08)', borderColor: 'rgba(239,68,68,0.2)', color: '#EF4444' }}>
+        <div
+          className="rounded-8 border p-3 text-sm"
+          style={{
+            backgroundColor: 'rgba(239,68,68,0.08)',
+            borderColor: 'rgba(239,68,68,0.2)',
+            color: '#EF4444',
+          }}
+        >
           {error}
         </div>
       )}
 
       <div className="text-right">
         <button
-          onClick={() => { setCreating(true); setEditingId(null); }}
+          onClick={() => {
+            setCreating(true);
+            setEditingId(null);
+          }}
           className="inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-medium text-white transition-all"
           style={{ backgroundColor: 'var(--accent)' }}
         >
@@ -938,11 +1038,15 @@ function CaseStudiesManager() {
       </div>
 
       {creating && (
-        <CaseStudyForm initial={{ ...EMPTY_CASE }} onSave={create} onCancel={() => setCreating(false)} />
+        <CaseStudyForm
+          initial={{ ...EMPTY_CASE }}
+          onSave={create}
+          onCancel={() => setCreating(false)}
+        />
       )}
 
       {caseStudies.length === 0 ? (
-        <p className="py-8 text-center text-sm text-white/20">No case studies yet.</p>
+        <p className="py-8 text-center text-sm text-white/45">No case studies yet.</p>
       ) : (
         caseStudies.map((cs) => (
           <div
@@ -953,7 +1057,11 @@ function CaseStudiesManager() {
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div className="flex min-w-0 items-center gap-4">
                 {cs.image && (
-                  <img src={cs.image} alt="" className="hidden h-16 w-16 rounded-8 object-cover sm:block" />
+                  <img
+                    src={cs.image}
+                    alt=""
+                    className="rounded-8 hidden h-16 w-16 object-cover sm:block"
+                  />
                 )}
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -962,25 +1070,30 @@ function CaseStudiesManager() {
                       className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium ${
                         cs.published
                           ? 'bg-[rgba(34,197,94,0.08)] text-[#22C55E]'
-                          : 'bg-white/5 text-white/30'
+                          : 'bg-white/5 text-white/55'
                       }`}
                     >
                       {cs.published ? 'Published' : 'Draft'}
                     </span>
                   </div>
-                  <p className="text-xs text-white/35">/{cs.slug} · {cs.category}</p>
+                  <p className="text-xs text-white/60">
+                    /{cs.slug} · {cs.category}
+                  </p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => togglePublish(cs)}
-                  className="cursor-pointer rounded-lg px-3 py-1.5 text-xs text-white/40 transition-colors hover:text-white/70"
+                  className="cursor-pointer rounded-lg px-3 py-1.5 text-xs text-white/65 transition-colors hover:text-white/70"
                 >
                   {cs.published ? 'Unpublish' : 'Publish'}
                 </button>
                 <button
-                  onClick={() => { setEditingId(editingId === cs.id ? null : cs.id); setCreating(false); }}
-                  className="cursor-pointer rounded-lg px-3 py-1.5 text-xs text-white/40 transition-colors hover:text-white/70"
+                  onClick={() => {
+                    setEditingId(editingId === cs.id ? null : cs.id);
+                    setCreating(false);
+                  }}
+                  className="cursor-pointer rounded-lg px-3 py-1.5 text-xs text-white/65 transition-colors hover:text-white/70"
                 >
                   ✎ Edit
                 </button>
@@ -988,7 +1101,7 @@ function CaseStudiesManager() {
                   onClick={() => {
                     if (confirm('Delete this case study?')) remove(cs.id);
                   }}
-                  className="cursor-pointer rounded-lg px-3 py-1.5 text-xs text-white/25 transition-colors hover:text-[#EF4444]"
+                  className="cursor-pointer rounded-lg px-3 py-1.5 text-xs text-white/50 transition-colors hover:text-[#EF4444]"
                 >
                   ✕ Delete
                 </button>
@@ -1013,14 +1126,14 @@ export function AdminContentClient() {
     <div className="space-y-6">
       <div>
         <h2 className="text-lg font-semibold text-white/85">Profile</h2>
-        <p className="mt-1 text-sm text-white/35">Edit the doctor's profile and case studies.</p>
+        <p className="mt-1 text-sm text-white/60">Edit the doctor's profile and case studies.</p>
       </div>
 
       <div className="flex gap-1 border-b pb-px" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
         <button
           onClick={() => setTab('profile')}
-          className={`cursor-pointer px-4 py-2.5 text-xs uppercase tracking-widest transition-all ${
-            tab === 'profile' ? 'text-white/85' : 'text-white/30 hover:text-white/50'
+          className={`cursor-pointer px-4 py-2.5 text-xs tracking-widest uppercase transition-all ${
+            tab === 'profile' ? 'text-white/85' : 'text-white/55 hover:text-white/70'
           }`}
           style={
             tab === 'profile'
@@ -1032,8 +1145,8 @@ export function AdminContentClient() {
         </button>
         <button
           onClick={() => setTab('cases')}
-          className={`cursor-pointer px-4 py-2.5 text-xs uppercase tracking-widest transition-all ${
-            tab === 'cases' ? 'text-white/85' : 'text-white/30 hover:text-white/50'
+          className={`cursor-pointer px-4 py-2.5 text-xs tracking-widest uppercase transition-all ${
+            tab === 'cases' ? 'text-white/85' : 'text-white/55 hover:text-white/70'
           }`}
           style={
             tab === 'cases'

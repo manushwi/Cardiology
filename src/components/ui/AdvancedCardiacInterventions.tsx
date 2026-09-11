@@ -18,7 +18,7 @@ export function AdvancedCardiacInterventions() {
         {/* Header */}
         <Reveal variant="slide-up">
           <div className="mx-auto mb-14 flex max-w-3xl flex-col items-center text-center md:mb-20">
-            <span className="text-accent font-mono text-[9px] font-bold tracking-[0.3em] uppercase">
+            <span className="text-accent font-mono text-[11px] font-bold tracking-[0.3em] uppercase">
               Comprehensive Interventions
             </span>
             <span className="bg-accent/60 mt-6 h-px w-16" aria-hidden="true" />
@@ -57,7 +57,7 @@ export function AdvancedCardiacInterventions() {
                     />
 
                     <div className="pt-5">
-                      <span className="text-accent font-mono text-[8px] font-bold tracking-[0.25em] uppercase">
+                      <span className="text-accent font-mono text-[12px] font-bold tracking-[0.25em] uppercase">
                         {procedure.eyebrow}
                       </span>
                       <h3 className="font-display group-hover:text-accent mt-2 text-base font-bold tracking-tight text-white uppercase transition-colors duration-200 md:text-lg">
@@ -67,7 +67,7 @@ export function AdvancedCardiacInterventions() {
                         {procedure.summary}
                       </p>
 
-                      <span className="text-accent mt-5 inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-wider uppercase">
+                      <span className="text-accent mt-5 inline-flex items-center gap-1.5 font-mono text-[12px] font-bold tracking-wider uppercase">
                         Read More
                         <ArrowRight className="h-3 w-3 transition-transform duration-300 group-hover:translate-x-1" />
                       </span>

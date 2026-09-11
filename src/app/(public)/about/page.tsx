@@ -1,3 +1,4 @@
+import { IMAGES } from '@/lib/imagekit';
 import type { Metadata } from 'next';
 import {
   GraduationCap,
@@ -13,13 +14,36 @@ import {
   Languages,
 } from 'lucide-react';
 import { CV_DEFAULTS } from '@/lib/profile-defaults';
-import { getDoctorProfile } from '@/lib/supabase/queries';
+import { getDoctorProfile, getSEOMetadata, getSiteWideSettings } from '@/lib/supabase/queries';
 
-export const metadata: Metadata = {
-  title: 'About Dr. Saurabh Biswas',
-  description:
-    'Portfolio and credentials of Dr. Saurabh Biswas, Consultant Interventional Cardiologist — education, experience, skills, and clinical specializations.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const siteUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'http://localhost:3000';
+  const settings = await getSiteWideSettings().catch(() => null);
+  const seo = await getSEOMetadata('/about').catch(() => null);
+
+  const title = seo?.meta_title || 'About Dr. Saurabh Biswas';
+  const description =
+    seo?.meta_description ||
+    'Portfolio and credentials of Dr. Saurabh Biswas, Consultant Interventional Cardiologist — education, experience, skills, and clinical specializations.';
+  const canonical = seo?.canonical_url || '/about';
+  const ogTitle = seo?.og_title || title;
+  const ogDescription = seo?.og_description || description;
+  const defaultOgImage = settings?.default_og_image || IMAGES.landing;
+
+  return {
+    title,
+    description,
+    keywords: (seo?.keywords || []).filter(Boolean),
+    alternates: { canonical: `${siteUrl}${canonical}` },
+    robots: seo ? { index: seo.is_indexable, follow: seo.is_indexable } : undefined,
+    openGraph: {
+      url: `${siteUrl}${canonical}`,
+      title: ogTitle,
+      description: ogDescription,
+      images: seo?.og_image ? [seo.og_image] : [defaultOgImage],
+    },
+  };
+}
 
 const stats = [
   { value: '5+', label: 'Years of Experience' },
@@ -68,7 +92,7 @@ export default async function AboutPage() {
   return (
     <div className="bg-dark-bg text-white">
       {/* HERO / PROFILE HEADER */}
-      <section className="bg-dark-bg px-6 pt-8 pb-16 md:px-12 md:pt-12">
+      <section className="bg-dark-bg px-6 pt-24 pb-16 md:px-12 md:pt-28">
         <div className="mx-auto max-w-[1200px]">
           <p className="text-accent mb-4 font-mono text-[10px] tracking-[0.25em] uppercase">
             Doctor's Portfolio · About the Doctor

@@ -22,16 +22,11 @@ function formatDate(dateStr: string) {
 
 function getStatusStyle(status: string) {
   const map: Record<string, string> = {
-    pending:
-      'bg-[rgba(245,158,11,0.08)] border-[rgba(245,158,11,0.2)] text-[#F59E0B]',
-    confirmed:
-      'bg-[rgba(34,197,94,0.08)] border-[rgba(34,197,94,0.2)] text-[#22C55E]',
-    completed:
-      'bg-[rgba(148,163,184,0.08)] border-[rgba(148,163,184,0.2)] text-[#94A3B8]',
-    cancelled:
-      'bg-[rgba(239,68,68,0.08)] border-[rgba(239,68,68,0.2)] text-[#EF4444]',
-    rescheduled:
-      'bg-[rgba(96,165,250,0.08)] border-[rgba(96,165,250,0.2)] text-[#60A5FA]',
+    pending: 'bg-[rgba(245,158,11,0.08)] border-[rgba(245,158,11,0.2)] text-[#F59E0B]',
+    confirmed: 'bg-[rgba(34,197,94,0.08)] border-[rgba(34,197,94,0.2)] text-[#22C55E]',
+    completed: 'bg-[rgba(148,163,184,0.08)] border-[rgba(148,163,184,0.2)] text-[#94A3B8]',
+    cancelled: 'bg-[rgba(239,68,68,0.08)] border-[rgba(239,68,68,0.2)] text-[#EF4444]',
+    rescheduled: 'bg-[rgba(96,165,250,0.08)] border-[rgba(96,165,250,0.2)] text-[#60A5FA]',
   };
   return map[status] || '';
 }
@@ -124,13 +119,13 @@ export default function AdminDashboardPage() {
           {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="h-[120px] rounded-12 p-[22px]"
+              className="rounded-12 h-[120px] p-[22px]"
               style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }}
             />
           ))}
         </div>
         <div
-          className="h-64 rounded-12 p-5"
+          className="rounded-12 h-64 p-5"
           style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }}
         />
       </div>
@@ -143,13 +138,13 @@ export default function AdminDashboardPage() {
         {stats.map((stat) => (
           <div
             key={stat.label}
-            className="relative rounded-12 p-[22px]"
+            className="rounded-12 relative p-[22px]"
             style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }}
           >
-            <div className="mb-1 truncate font-mono text-[32px] font-medium leading-none text-white max-md:text-xl">
+            <div className="mb-1 truncate font-mono text-[32px] leading-none font-medium text-white max-md:text-xl">
               {stat.val}
             </div>
-            <div className="mb-2 text-xs uppercase tracking-wide text-white/35">{stat.label}</div>
+            <div className="mb-2 text-xs tracking-wide text-white/60 uppercase">{stat.label}</div>
             <div className="flex items-center gap-1 text-[11px]" style={{ color: stat.color }}>
               {stat.chg}
             </div>
@@ -158,7 +153,7 @@ export default function AdminDashboardPage() {
       </div>
 
       <div
-        className="mb-3.5 overflow-hidden rounded-12"
+        className="rounded-12 mb-3.5 overflow-hidden"
         style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }}
       >
         <div
@@ -166,21 +161,30 @@ export default function AdminDashboardPage() {
           style={{ borderColor: 'rgba(255,255,255,0.04)' }}
         >
           <span className="text-sm font-semibold text-white/85">Recent Bookings</span>
-          <Link href="/admin/appointments" className="cursor-pointer text-xs" style={{ color: 'var(--accent)' }}>
+          <Link
+            href="/admin/appointments"
+            className="cursor-pointer text-xs"
+            style={{ color: 'var(--accent)' }}
+          >
             View all →
           </Link>
         </div>
         <div className="overflow-x-auto">
           {recent.length === 0 ? (
-            <div className="py-12 text-center text-sm text-white/20">No bookings yet.</div>
+            <div className="py-12 text-center text-sm text-white/45">No bookings yet.</div>
           ) : (
             <table className="w-full border-collapse">
               <thead>
-                <tr style={{ backgroundColor: 'rgba(0,0,0,0.2)', borderColor: 'rgba(255,255,255,0.04)' }}>
+                <tr
+                  style={{
+                    backgroundColor: 'rgba(0,0,0,0.2)',
+                    borderColor: 'rgba(255,255,255,0.04)',
+                  }}
+                >
                   {['Customer', 'Date', 'Status'].map((h) => (
                     <th
                       key={h}
-                      className="whitespace-nowrap px-5 py-2.5 text-left text-[10px] uppercase tracking-widest text-white/25"
+                      className="px-5 py-2.5 text-left text-[10px] tracking-widest whitespace-nowrap text-white/50 uppercase"
                     >
                       {h}
                     </th>
@@ -209,13 +213,13 @@ export default function AdminDashboardPage() {
                           <span className="block max-w-[160px] truncate text-sm text-white/75">
                             {row.patient_name}
                           </span>
-                          <span className="block max-w-[160px] truncate text-[11px] text-white/30">
+                          <span className="block max-w-[160px] truncate text-[11px] text-white/55">
                             {row.patient_email}
                           </span>
                         </div>
                       </div>
                     </td>
-                    <td className="whitespace-nowrap font-mono text-[11px] text-white/40">
+                    <td className="font-mono text-[11px] whitespace-nowrap text-white/65">
                       {formatDate(row.appointment_date)} · {row.appointment_time}
                     </td>
                     <td className="px-5">

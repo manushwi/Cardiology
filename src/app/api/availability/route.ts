@@ -7,7 +7,7 @@ import {
   updateOffDays,
   updateClinicSchedule,
 } from '@/lib/supabase/queries';
-import { getAvailableSlots, getTimeSlots, formatTime } from '@/lib/utils';
+import { getTimeSlots, formatTime, normalizeTime, toDateStr } from '@/lib/utils';
 import { getAdminUser } from '@/lib/supabase/admin';
 import { z } from 'zod';
 
@@ -45,12 +45,13 @@ export async function GET(request: NextRequest) {
       const days = Math.min(parseInt(searchParams.get('days') || '30', 10) || 30, 60);
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      const fromDate = today.toISOString().split('T')[0]!;
-      const toDate = new Date(today.getTime() + days * 86400000)
-        .toISOString()
-        .split('T')[0]!;
+      const fromDate = toDateStr(today);
+      const toDate = toDateStr(new Date(today.getTime() + days * 86400000));
 
-      const existing = await getAppointmentsInRange(fromDate, toDate);
+      const existing = await getAppointmentsInRange(fromDate, toDate).catch((err) => {
+        console.error('Failed to load appointments for availability:', err);
+        return [];
+      });
 
       const daysOfWeek = [
         'Sunday',
@@ -79,15 +80,24 @@ export async function GET(request: NextRequest) {
       const entries: { date: string; display: string; slotCount: number }[] = [];
       for (let i = 1; i <= days; i++) {
         const d = new Date(today.getTime() + i * 86400000);
-        const dateStr = d.toISOString().split('T')[0]!;
+        const dateStr = toDateStr(d);
         if (offDayStrings.includes(dateStr)) continue;
 
         const booked = new Set(
           existing
-            .filter((a) => a.appointment_date === dateStr && a.status !== 'cancelled' && a.status !== 'rejected')
-            .map((a) => a.appointment_time)
+            .filter(
+              (a) =>
+                a.appointment_date === dateStr &&
+                a.status !== 'cancelled' &&
+                a.status !== 'rejected'
+            )
+            .map((a) => normalizeTime(a.appointment_time))
         );
-        const allSlots = getTimeSlots(schedule.start_time, schedule.end_time, schedule.slot_duration);
+        const allSlots = getTimeSlots(
+          schedule.start_time,
+          schedule.end_time,
+          schedule.slot_duration
+        );
         const remaining = allSlots.filter((t) => !booked.has(t));
 
         if (remaining.length > 0) {
@@ -99,28 +109,42 @@ export async function GET(request: NextRequest) {
         }
       }
 
-      return NextResponse.json({ success: true, data: { upcoming: entries } });
+      return NextResponse.json({
+        success: true,
+        data: { upcoming: entries, offDays: offDayStrings },
+      });
     }
 
     if (!date) {
       return NextResponse.json({ success: true, data: { offDays: offDayStrings, schedule } });
     }
 
-    const appointmentsResult = await getAppointments({ date });
-    const slots = getAvailableSlots(date, offDayStrings, schedule, appointmentsResult.data);
+    const appointmentsResult = await getAppointments({ date }).catch(() => ({
+      data: [] as { appointment_time: string; status?: string }[],
+      total: 0,
+    }));
+    const appointments = appointmentsResult.data;
 
-    const formattedSlots = slots.map((time) => ({
+    const isOffDay = offDayStrings.includes(date);
+    const booked = new Set(
+      appointments
+        .filter((a) => a.status !== 'cancelled' && a.status !== 'rejected')
+        .map((a) => normalizeTime(a.appointment_time))
+    );
+
+    const allSlots = getTimeSlots(schedule.start_time, schedule.end_time, schedule.slot_duration);
+    const slots = allSlots.map((time) => ({
       time,
       formatted: formatTime(time),
-      available: true,
+      available: !isOffDay && !booked.has(time),
     }));
 
     return NextResponse.json({
       success: true,
       data: {
         date,
-        isWorkingDay: !offDayStrings.includes(date),
-        slots: formattedSlots,
+        isWorkingDay: !isOffDay,
+        slots,
         timezone: 'Asia/Kolkata',
       },
     });

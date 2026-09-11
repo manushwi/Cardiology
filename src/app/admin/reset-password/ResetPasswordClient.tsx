@@ -1,12 +1,15 @@
 'use client';
+import { IMAGES } from '@/lib/imagekit';
 
 import { useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Stethoscope, Lock, AlertTriangle, CheckCircle, Loader2, Eye, EyeOff } from 'lucide-react';
+import { Lock, AlertTriangle, CheckCircle, Loader2, Eye, EyeOff } from 'lucide-react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { siteData } from '@/data/siteData';
 
 export function ResetPasswordClient() {
   const searchParams = useSearchParams();
@@ -63,19 +66,14 @@ export function ResetPasswordClient() {
 
   if (!code) {
     return (
-      <div className="bg-nanobot-black relative flex min-h-screen items-center justify-center overflow-hidden px-4">
-        <div className="card w-full max-w-md p-8 text-center">
+      <div className="bg-dark-bg relative flex min-h-screen items-center justify-center overflow-hidden px-4">
+        <div className="border-dark-border bg-dark-panel w-full max-w-md rounded-2xl border p-8 text-center">
           <AlertTriangle className="text-nanobot-warning mx-auto mb-4 h-12 w-12" />
-          <h1 className="font-display text-h1 text-nanobot-text-primary mb-2 font-bold">
-            Invalid Reset Link
-          </h1>
-          <p className="text-body text-nanobot-text-secondary mb-6">
+          <h1 className="text-h1 font-display mb-2 font-bold text-white">Invalid Reset Link</h1>
+          <p className="text-body text-dark-text-secondary mb-6">
             This password reset link is invalid or has expired.
           </p>
-          <Link
-            href="/admin/forgot-password"
-            className="text-body-sm text-nanobot-electric-blue hover:underline"
-          >
+          <Link href="/admin/forgot-password" className="text-accent text-body-sm hover:underline">
             Request a new reset link
           </Link>
         </div>
@@ -84,9 +82,13 @@ export function ResetPasswordClient() {
   }
 
   return (
-    <div className="bg-nanobot-black relative flex min-h-screen items-center justify-center overflow-hidden px-4">
+    <div className="bg-dark-bg relative flex min-h-screen items-center justify-center overflow-hidden px-4">
       <div
-        className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,#00D4FF1A,transparent),radial-gradient(ellipse_60%_40%_at_80%_100%,#00D4FF0D,transparent)]"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            'radial-gradient(ellipse 80% 50% at 50% -20%, rgba(46,111,158,0.18), transparent), radial-gradient(ellipse 60% 40% at 80% 100%, rgba(46,111,158,0.08), transparent)',
+        }}
         aria-hidden="true"
       />
 
@@ -99,21 +101,25 @@ export function ResetPasswordClient() {
         <div className="mb-10 text-center">
           <Link
             href="/"
-            className="mb-8 flex items-center justify-center gap-2"
-            aria-label="Nanobot Medical Home"
+            className="hover:text-accent mb-8 flex items-center justify-center gap-2 transition-colors"
+            aria-label="Go to the cardiology website"
           >
-            <Stethoscope className="text-nanobot-electric-blue h-10 w-10" aria-hidden="true" />
-            <span className="font-display text-nanobot-text-primary text-2xl font-bold">
-              Nanobot Medical
+            <Image
+              src={IMAGES.logo}
+              alt="Nanobot Medical"
+              width={366}
+              height={200}
+              className="h-12 w-auto rounded"
+            />
+            <span className="font-display text-xl font-bold tracking-wide text-white">
+              {siteData.doctor.name.toUpperCase()}
             </span>
           </Link>
-          <h1 className="font-display text-h1 text-nanobot-text-primary mb-2 font-bold">
-            Reset Password
-          </h1>
-          <p className="text-body text-nanobot-text-secondary">Enter your new password below</p>
+          <h1 className="text-h1 font-display mb-2 font-bold text-white">Reset Password</h1>
+          <p className="text-body text-dark-text-secondary">Enter your new password below</p>
         </div>
 
-        <div className="card p-8">
+        <div className="border-dark-border bg-dark-panel rounded-2xl border p-8">
           {error && (
             <motion.div
               initial={{ opacity: 0, y: -10 }}
@@ -137,28 +143,28 @@ export function ResetPasswordClient() {
             </div>
           ) : (
             <form onSubmit={onSubmit} className="space-y-5" noValidate>
-              <div className="relative">
-                <Input
-                  label="New Password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="••••••••"
-                  iconLeft={<Lock className="h-5 w-5" aria-hidden="true" />}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  minLength={8}
-                  autoComplete="new-password"
-                  disabled={isLoading}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="text-nanobot-text-muted hover:text-nanobot-text-primary absolute top-[38px] right-3 transition-colors"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                </button>
-              </div>
+              <Input
+                label="New Password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="••••••••"
+                iconLeft={<Lock className="h-5 w-5" aria-hidden="true" />}
+                iconRight={
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="text-dark-text-secondary pointer-events-auto cursor-pointer transition-colors hover:text-white"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                }
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={8}
+                autoComplete="new-password"
+                disabled={isLoading}
+              />
 
               <Input
                 label="Confirm Password"
@@ -181,7 +187,7 @@ export function ResetPasswordClient() {
               <div className="pt-2 text-center">
                 <Link
                   href="/admin/login"
-                  className="text-body-sm text-nanobot-text-secondary hover:text-nanobot-text-primary"
+                  className="text-dark-text-secondary text-body-sm hover:text-white"
                 >
                   ← Back to sign in
                 </Link>

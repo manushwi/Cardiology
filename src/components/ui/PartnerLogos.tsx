@@ -5,49 +5,51 @@ import Link from 'next/link';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 
 const partners = [
-  { name: "Apollo Hospitals", type: "Clinical Partner" },
-  { name: "Fortis Heart Care", type: "Clinical Partner" },
-  { name: "Star Health Ins.", type: "Insurance Network" },
-  { name: "HDFC Ergo", type: "Insurance Network" },
-  { name: "Niva Bupa Health", type: "Insurance Network" },
-  { name: "ICICI Lombard", type: "Insurance Network" },
-  { name: "Care Insurance", type: "Insurance Network" },
-  { name: "Woodland Clinic", type: "Clinical Partner" },
+  { name: 'Apollo Hospitals', type: 'Clinical Partner' },
+  { name: 'Fortis Heart Care', type: 'Clinical Partner' },
+  { name: 'Star Health Ins.', type: 'Insurance Network' },
+  { name: 'HDFC Ergo', type: 'Insurance Network' },
+  { name: 'Niva Bupa Health', type: 'Insurance Network' },
+  { name: 'ICICI Lombard', type: 'Insurance Network' },
+  { name: 'Care Insurance', type: 'Insurance Network' },
+  { name: 'Woodland Clinic', type: 'Clinical Partner' },
 ];
 
 export function PartnerLogos() {
   return (
-    <section 
-      id="affiliations" 
-      className="py-24 px-6 md:px-12 bg-dark-bg text-white border-t border-dark-border relative" 
+    <section
+      id="affiliations"
+      className="bg-dark-bg border-dark-border relative border-t px-6 py-24 text-white md:px-12"
       aria-labelledby="affiliations-title"
     >
-      <div className="max-w-[1400px] mx-auto space-y-12">
-        
+      <div className="mx-auto max-w-[1400px] space-y-12">
         {/* Header eyebrow */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="space-y-3">
-            <span className="text-[9px] font-mono tracking-[0.3em] text-accent font-bold uppercase block">
+            <span className="text-accent block font-mono text-[11px] font-bold tracking-[0.3em] uppercase">
               11 / AFFILIATIONS & COVERAGE
             </span>
-            <h2 id="affiliations-title" className="text-3xl md:text-4xl font-display font-extrabold tracking-tight leading-none uppercase">
+            <h2
+              id="affiliations-title"
+              className="font-display text-3xl leading-none font-extrabold tracking-tight uppercase md:text-4xl"
+            >
               Insurance & Hospital Affiliations
             </h2>
           </div>
         </div>
 
         {/* Bordered grid of logo tiles (Screenshot match: thin grid borders) */}
-        <div className="grid grid-cols-2 md:grid-cols-4 border border-dark-border rounded-lg overflow-hidden bg-dark-panel">
+        <div className="border-dark-border bg-dark-panel grid grid-cols-2 overflow-hidden rounded-lg border md:grid-cols-4">
           {partners.map((partner, idx) => (
             <div
               key={idx}
-              className="p-8 flex flex-col items-center justify-center text-center border border-dark-border min-h-[130px] group hover:bg-dark-bg/60 transition-colors"
+              className="border-dark-border group hover:bg-dark-bg/60 flex min-h-[130px] flex-col items-center justify-center border p-8 text-center transition-colors"
             >
-              <ShieldCheck className="w-5 h-5 text-accent/20 group-hover:text-accent transition-colors mb-3" />
-              <span className="text-xs font-mono font-bold tracking-widest text-dark-text-secondary group-hover:text-white uppercase transition-colors">
+              <ShieldCheck className="text-accent/20 group-hover:text-accent mb-3 h-5 w-5 transition-colors" />
+              <span className="text-dark-text-secondary font-mono text-xs font-bold tracking-widest uppercase transition-colors group-hover:text-white">
                 {partner.name}
               </span>
-              <span className="text-[8px] font-mono text-dark-text-secondary/40 uppercase tracking-widest mt-1">
+              <span className="text-dark-text-secondary/40 mt-1 font-mono text-[12px] tracking-widest uppercase">
                 {partner.type}
               </span>
             </div>
@@ -58,12 +60,11 @@ export function PartnerLogos() {
         <div className="flex justify-end pt-2">
           <Link
             href="/#contact"
-            className="inline-flex items-center gap-2 text-[10px] font-mono tracking-widest font-bold text-accent hover:underline uppercase"
+            className="text-accent inline-flex items-center gap-2 font-mono text-[12px] font-bold tracking-widest uppercase hover:underline"
           >
-            All affiliations <ArrowRight className="w-3.5 h-3.5" />
+            All affiliations <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
-
       </div>
     </section>
   );

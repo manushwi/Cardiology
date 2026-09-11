@@ -39,7 +39,6 @@ export function AdminReviewsClient() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const toggleFeatured = async (id: string, featured: boolean) => {
@@ -82,7 +81,7 @@ export function AdminReviewsClient() {
   if (loading) {
     return (
       <div className="animate-pulse">
-        <div className="mb-5 h-6 w-32 rounded-8" style={{ backgroundColor: 'white/5' }} />
+        <div className="rounded-8 mb-5 h-6 w-32" style={{ backgroundColor: 'white/5' }} />
         <div className="mb-6 flex flex-wrap gap-2">
           {[1, 2, 3].map((i) => (
             <div key={i} className="h-8 w-24 rounded-full" style={{ backgroundColor: 'white/5' }} />
@@ -92,7 +91,7 @@ export function AdminReviewsClient() {
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-32 rounded-12 p-5"
+              className="rounded-12 h-32 p-5"
               style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }}
             />
           ))}
@@ -107,14 +106,17 @@ export function AdminReviewsClient() {
         <h2 className="text-lg font-semibold text-white/85">Patient Reviews</h2>
         <button
           onClick={load}
-          className="cursor-pointer rounded-full px-4 py-2 text-xs text-white/40 transition-colors hover:text-white/70"
-          style={{ backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.06)' }}
+          className="cursor-pointer rounded-full px-4 py-2 text-xs text-white/65 transition-colors hover:text-white/70"
+          style={{
+            backgroundColor: 'rgba(255,255,255,0.05)',
+            border: '1px solid rgba(255,255,255,0.06)',
+          }}
         >
           ↻ Refresh
         </button>
       </div>
 
-      <p className="mb-4 text-xs leading-relaxed text-white/35">
+      <p className="mb-4 text-xs leading-relaxed text-white/60">
         Reviews appear on the website only when they are{' '}
         <span className="text-[#A78BFA]">featured</span>. Use the Feature toggle below to show or
         hide a review on the main site.
@@ -122,7 +124,7 @@ export function AdminReviewsClient() {
 
       {error && (
         <div
-          className="mb-4 rounded-8 border p-3 text-sm"
+          className="rounded-8 mb-4 border p-3 text-sm"
           style={{
             backgroundColor: 'rgba(239,68,68,0.08)',
             borderColor: 'rgba(239,68,68,0.2)',
@@ -140,7 +142,11 @@ export function AdminReviewsClient() {
           style={
             !showFeaturedOnly
               ? { backgroundColor: 'var(--accent)', color: 'white' }
-              : { backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.4)' }
+              : {
+                  backgroundColor: 'rgba(255,255,255,0.05)',
+                  border: '1px solid rgba(255,255,255,0.06)',
+                  color: 'rgba(255,255,255,0.4)',
+                }
           }
         >
           All ({reviews.length})
@@ -151,7 +157,11 @@ export function AdminReviewsClient() {
           style={
             showFeaturedOnly
               ? { backgroundColor: 'var(--accent)', color: 'white' }
-              : { backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.06)', color: 'rgba(255,255,255,0.4)' }
+              : {
+                  backgroundColor: 'rgba(255,255,255,0.05)',
+                  border: '1px solid rgba(255,255,255,0.06)',
+                  color: 'rgba(255,255,255,0.4)',
+                }
           }
         >
           ★ Featured ({reviews.filter((r) => r.featured).length})
@@ -159,7 +169,7 @@ export function AdminReviewsClient() {
       </div>
 
       {visible.length === 0 ? (
-        <div className="py-16 text-center text-sm text-white/20">
+        <div className="py-16 text-center text-sm text-white/45">
           No {showFeaturedOnly ? 'featured' : ''} reviews yet.
         </div>
       ) : (
@@ -176,7 +186,9 @@ export function AdminReviewsClient() {
               <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="mb-2 flex flex-wrap items-center gap-3">
-                    <span className="text-sm font-semibold text-white/85">{review.patient_name}</span>
+                    <span className="text-sm font-semibold text-white/85">
+                      {review.patient_name}
+                    </span>
                     {review.featured ? (
                       <span
                         className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px]"
@@ -189,15 +201,19 @@ export function AdminReviewsClient() {
                         ★ Featured
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-white/10 px-2.5 py-0.5 text-[11px] text-white/35">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-white/10 px-2.5 py-0.5 text-[11px] text-white/60">
                         Hidden
                       </span>
                     )}
                     {renderStars(review.rating)}
                   </div>
-                  {review.condition && <p className="mb-2 text-xs text-white/35">{review.condition}</p>}
-                  <p className="text-sm leading-relaxed text-white/75">&ldquo;{review.quote}&rdquo;</p>
-                  <div className="mt-3 flex flex-wrap gap-4 text-[11px] text-white/30">
+                  {review.condition && (
+                    <p className="mb-2 text-xs text-white/60">{review.condition}</p>
+                  )}
+                  <p className="text-sm leading-relaxed text-white/75">
+                    &ldquo;{review.quote}&rdquo;
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-4 text-[11px] text-white/55">
                     <span>Consent: {review.consent_granted ? 'Granted' : 'Not granted'}</span>
                     {review.contact_email && <span>{review.contact_email}</span>}
                     <span>{new Date(review.created_at).toLocaleDateString()}</span>
@@ -221,7 +237,7 @@ export function AdminReviewsClient() {
                   <button
                     onClick={() => remove(review.id)}
                     disabled={busyId === review.id}
-                    className="cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium text-white/30 transition-colors hover:text-[#EF4444] disabled:opacity-50"
+                    className="cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium text-white/55 transition-colors hover:text-[#EF4444] disabled:opacity-50"
                   >
                     {busyId === review.id ? '...' : 'Delete'}
                   </button>

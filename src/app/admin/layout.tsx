@@ -3,8 +3,16 @@ import { Manrope, Playfair_Display, JetBrains_Mono } from 'next/font/google';
 import '@/styles/globals.css';
 
 const manrope = Manrope({ subsets: ['latin'], variable: '--font-body-theme', display: 'swap' });
-const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-display-theme', display: 'swap' });
-const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  variable: '--font-display-theme',
+  display: 'swap',
+});
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-mono',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: { default: 'Admin | Nanobot Medical', template: '%s | Nanobot Medical' },
@@ -20,14 +28,12 @@ export const viewport: Viewport = {
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   const fontClass = `${manrope.variable} ${playfair.variable} ${jetbrainsMono.variable}`;
   return (
-    <html lang="en" className={fontClass}>
+    <html lang="en" className={fontClass} style={{ colorScheme: 'dark' }}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body className="min-h-screen antialiased">
-        {children}
-      </body>
+      <body className="min-h-screen antialiased">{children}</body>
     </html>
   );
 }

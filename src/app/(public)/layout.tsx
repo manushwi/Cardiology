@@ -1,6 +1,8 @@
+import { IMAGES } from '@/lib/imagekit';
 import type { Metadata, Viewport } from 'next';
 import { Manrope, Playfair_Display, JetBrains_Mono } from 'next/font/google';
 import { PublicLayout } from '@/components/layout/PublicLayout';
+import { getSiteWideSettings } from '@/lib/supabase/queries';
 import '@/styles/globals.css';
 
 const manrope = Manrope({
@@ -24,63 +26,80 @@ const jetbrainsMono = JetBrains_Mono({
   preload: true,
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env['NEXT_PUBLIC_SITE_URL'] || 'http://localhost:3000'),
-  applicationName: 'Dr. Saurabh Biswas Cardiology',
-  title: {
-    default: 'Dr. Saurabh Biswas | Specialist Cardiologist & Consultant Physician',
-    template: '%s | Dr. Saurabh Biswas',
-  },
-  description:
-    'Private medical practice of Dr. Saurabh Biswas, Consultant Interventional Cardiologist. Specializing in coronary angioplasties, pacing, valvular care, and preventative diagnostics.',
-  keywords: [
-    'cardiologist kolkata',
-    'Dr Saurabh Biswas',
-    'angioplasty',
-    'pacemaker implant',
-    'heart doctor',
-    'cardiac clinic salt lake',
-    'cardiologist online booking',
-  ],
-  authors: [{ name: 'Dr. Saurabh Biswas' }],
-  creator: 'Dr. Saurabh Biswas',
-  publisher: 'Dr. Saurabh Biswas',
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+const DEFAULT_DESCRIPTION =
+  'Private medical practice of Dr. Saurabh Biswas, Consultant Interventional Cardiologist. Specializing in coronary angioplasties, pacing, valvular care, and preventative diagnostics.';
+
+const DEFAULT_KEYWORDS = [
+  'cardiologist kolkata',
+  'Dr Saurabh Biswas',
+  'angioplasty',
+  'pacemaker implant',
+  'heart doctor',
+  'cardiac clinic salt lake',
+  'cardiologist online booking',
+];
+
+export async function generateMetadata(): Promise<Metadata> {
+  const envUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'http://localhost:3000';
+  const settings = await getSiteWideSettings().catch(() => null);
+  const baseUrl = settings?.site_url || envUrl;
+  const siteName = settings?.site_name || 'Dr. Saurabh Biswas | Cardiology';
+  const title =
+    settings?.default_og_title ||
+    'Dr. Saurabh Biswas | Specialist Cardiologist & Consultant Physician';
+  const description = settings?.default_og_description || DEFAULT_DESCRIPTION;
+  const keywords = settings?.default_keywords?.length
+    ? settings.default_keywords
+    : DEFAULT_KEYWORDS;
+  const ogImage = settings?.default_og_image || IMAGES.landing;
+
+  return {
+    metadataBase: new URL(baseUrl),
+    applicationName: siteName,
+    title: {
+      default: title,
+      template: `%s | ${siteName}`,
+    },
+    description,
+    keywords,
+    authors: [{ name: settings?.doctor_name || 'Dr. Saurabh Biswas' }],
+    creator: settings?.doctor_name || 'Dr. Saurabh Biswas',
+    publisher: settings?.doctor_name || 'Dr. Saurabh Biswas',
+    robots: {
       index: true,
       follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
-  openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    url: '/',
-    siteName: 'Dr. Saurabh Biswas Cardiology Clinic',
-    title: 'Dr. Saurabh Biswas | Specialist Cardiologist & Consultant Physician',
-    description:
-      'Private medical practice of Dr. Saurabh Biswas, specializing in clinical and interventional cardiology, heart failure care, and advanced diagnostics.',
-    images: [
-      {
-        url: '/assets/cardiac_tissue_bokeh.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Dr. Saurabh Biswas Cardiology Clinic',
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-video-preview': -1,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
       },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Dr. Saurabh Biswas | Specialist Cardiologist & Consultant Physician',
-    description:
-      'Private medical practice of Dr. Saurabh Biswas, specializing in clinical and interventional cardiology.',
-    images: ['/assets/cardiac_tissue_bokeh.jpg'],
-  },
-};
+    },
+    openGraph: {
+      type: 'website',
+      locale: 'en_US',
+      url: '/',
+      siteName,
+      title,
+      description,
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: siteName,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [ogImage],
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: '#050505',

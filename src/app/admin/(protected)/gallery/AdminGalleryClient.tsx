@@ -116,7 +116,7 @@ export function AdminGalleryClient() {
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-white/85">Gallery</h2>
-          <p className="mt-1 text-xs text-white/30">{images.length} images — manage your gallery</p>
+          <p className="mt-1 text-xs text-white/55">{images.length} images — manage your gallery</p>
         </div>
         <button
           onClick={() => fileRef.current?.click()}
@@ -168,7 +168,7 @@ export function AdminGalleryClient() {
           </div>
         </div>
       ) : images.length === 0 ? (
-        <div className="py-16 text-center text-sm text-white/20">
+        <div className="py-16 text-center text-sm text-white/45">
           No images yet. Upload your first image.
         </div>
       ) : (

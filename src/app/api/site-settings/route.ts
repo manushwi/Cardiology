@@ -13,6 +13,47 @@ export async function GET() {
   return NextResponse.json({ success: true, data });
 }
 
+const ARRAY_KEYS = new Set(['default_keywords', 'social_links']);
+const STRING_KEYS = new Set([
+  'site_name',
+  'site_tagline',
+  'site_url',
+  'default_og_image',
+  'default_og_title',
+  'default_og_description',
+  'doctor_name',
+  'doctor_specialty',
+  'doctor_phone',
+  'doctor_email',
+  'clinic_name',
+  'clinic_address',
+  'clinic_city',
+  'clinic_region',
+  'clinic_postal_code',
+  'clinic_country',
+  'opening_hours',
+]);
+
+function normalizeValue(settingKey: string, raw: unknown): unknown {
+  if (raw == null) return raw;
+  if (ARRAY_KEYS.has(settingKey)) {
+    if (typeof raw === 'string') {
+      return raw
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+    if (Array.isArray(raw)) return raw.filter((s) => typeof s === 'string');
+    return raw;
+  }
+  if (STRING_KEYS.has(settingKey)) {
+    if (typeof raw === 'string') return raw;
+    if (Array.isArray(raw)) return raw.join(', ');
+    return String(raw);
+  }
+  return raw;
+}
+
 export async function PUT(request: NextRequest) {
   const session = await getAdminUser();
   if (!session) {
@@ -32,7 +73,10 @@ export async function PUT(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'Invalid setting' }, { status: 400 });
     }
 
-    const result = await setSiteSetting(validation.data.setting_key, validation.data.setting_value);
+    const { setting_key, setting_value } = validation.data;
+    const normalized = normalizeValue(setting_key, setting_value);
+
+    const result = await setSiteSetting(setting_key, normalized);
     if (!result.success) {
       return NextResponse.json(
         { success: false, error: result.error || 'Failed to save setting' },

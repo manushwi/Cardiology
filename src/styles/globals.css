@@ -34,13 +34,13 @@
   --color-nanobot-electric-blue: #2e6f9e;
   --color-nanobot-text-primary: #ffffff;
   --color-nanobot-text-secondary: #9e9e9e;
-  --color-nanobot-text-muted: #666666;
+  --color-nanobot-text-muted: #8a8a8a;
   --color-nanobot-error: #ef4444;
   --color-nanobot-success: #22c55e;
   --color-nanobot-warning: #f59e0b;
 
   /* Admin panel design tokens */
-  --color-admin-bg: #0C0D0B;
+  --color-admin-bg: #0c0d0b;
   --color-admin-card: #161714;
   --color-admin-border: rgba(255, 255, 255, 0.06);
   --radius-8: 8px;
@@ -87,8 +87,8 @@
 
 @layer base {
   :root {
-    --accent: #3D5948;
-    --accent2: #4a6b55;
+    --accent: #2e6f9e;
+    --accent2: #4da6e8;
   }
 
   * {
@@ -181,6 +181,11 @@
     line-height: 1.5;
   }
 
+  /* Admin component classes live in the `components` layer so Tailwind
+     utilities (pl-*, pr-*, p-*, w-*, etc.) can always override them. */
+}
+
+@layer components {
   /* Admin card */
   .card {
     background-color: var(--color-nanobot-charcoal);
@@ -191,7 +196,7 @@
   /* Admin label */
   .label {
     display: block;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 600;
     color: var(--color-nanobot-text-secondary);
     text-transform: uppercase;
@@ -203,13 +208,15 @@
   .input {
     width: 100%;
     padding: 0.625rem 0.75rem;
-    font-size: 0.875rem;
+    font-size: 1rem;
     color: var(--color-nanobot-text-primary);
     background-color: var(--color-nanobot-surface);
     border: 1px solid var(--color-nanobot-border);
     border-radius: 0.5rem;
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
   }
   .input:focus {
     border-color: var(--color-nanobot-electric-blue);
@@ -233,6 +240,9 @@
   }
 
   /* Reference (Nanobot) display typography */
+}
+
+@layer utilities {
   .ref-title-2 {
     font-weight: 700;
     font-size: clamp(2.4rem, 6vw, 4.8rem);

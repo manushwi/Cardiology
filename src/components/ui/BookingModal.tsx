@@ -14,11 +14,13 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { siteData } from '@/data/siteData';
+import { toDateStr } from '@/lib/utils';
 
 // 1. Availability Hook — fetches real open slots for a date from the API
 export interface AvailableSlot {
   time: string;
   formatted: string;
+  available: boolean;
 }
 
 export function useAvailability(date: string) {
@@ -46,10 +48,13 @@ export function useAvailability(date: string) {
         if (cancelled) return;
         if (json.success) {
           setSlots(
-            (json.data?.slots || []).map((s: { time: string; formatted: string }) => ({
-              time: s.time,
-              formatted: s.formatted,
-            }))
+            (json.data?.slots || []).map(
+              (s: { time: string; formatted: string; available?: boolean }) => ({
+                time: s.time,
+                formatted: s.formatted,
+                available: s.available !== false,
+              })
+            )
           );
         } else {
           setError(json.error || 'Failed to load available slots');
@@ -156,7 +161,7 @@ const generateAvailableDates = () => {
 
     if (d.getDay() !== 0) {
       // Exclude Sunday
-      const dateStr = d.toISOString().split('T')[0] || '';
+      const dateStr = toDateStr(d);
       const dayName = daysOfWeek[d.getDay()] || '';
       const monthName = months[d.getMonth()] || '';
       const display = `${dayName}, ${monthName} ${d.getDate()}`;
@@ -180,27 +185,60 @@ function useAvailableDates(isOpen: boolean) {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     (async () => {
+      const build = (
+        entries: { date: string; display: string; slotCount: number }[]
+      ): { dateStr: string; display: string; raw: Date; day: number }[] =>
+        entries.slice(0, 8).map((e) => {
+          const d = new Date(`${e.date}T00:00:00`);
+          return { dateStr: e.date, display: e.display, raw: d, day: d.getDay() };
+        });
+
+      // Fallback generator used only when the API is unreachable. Excludes
+      // Sundays AND the admin-off days when they can be fetched.
+      const fallback = async (): Promise<
+        { dateStr: string; display: string; raw: Date; day: number }[]
+      > => {
+        let offDays: string[] = [];
+        try {
+          const res = await fetch('/api/availability', { cache: 'no-store' });
+          const json = await res.json();
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          offDays = Array.isArray((json as any)?.data?.offDays)
+            ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              (json as any).data.offDays.map((o: string) => String(o))
+            : [];
+        } catch {
+          offDays = [];
+        }
+        return generateAvailableDates()
+          .filter((d) => !offDays.includes(d.dateStr))
+          .map((d) => ({ ...d, day: d.raw.getDay() }));
+      };
+
       try {
         const res = await fetch('/api/availability?upcoming=1&days=30', { cache: 'no-store' });
         const json = await res.json();
         if (cancelled) return;
+        if (json.success) {
+          const entries = (json.data?.upcoming || []) as {
+            date: string;
+            display: string;
+            slotCount: number;
+          }[];
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const offDays = (
+            Array.isArray((json as any).data?.offDays)
+              ? // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                (json as any).data.offDays.map((o: string) => String(o))
+              : []
+          ) as string[];
 
-        const entries = (json.data?.upcoming || []) as {
-          date: string;
-          display: string;
-          slotCount: number;
-        }[];
-
-        const listed: { dateStr: string; display: string; raw: Date; day: number }[] = [];
-        for (const e of entries.slice(0, 8)) {
-          const d = new Date(`${e.date}T00:00:00`);
-          listed.push({ dateStr: e.date, display: e.display, raw: d, day: d.getDay() });
+          setDates(build(entries).filter((d) => !offDays.includes(d.dateStr)));
+        } else {
+          setDates(await fallback());
         }
-
-        setDates(listed);
       } catch {
-        if (!cancelled)
-          setDates(generateAvailableDates().map((d) => ({ ...d, day: d.raw.getDay() })));
+        if (!cancelled) setDates(await fallback());
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -317,6 +355,12 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
         return;
       }
 
+      const stillOpen = slots.some((s) => s.time === selectedTime && s.available);
+      if (!stillOpen) {
+        setValidationError('That time slot is no longer available. Please pick an open slot.');
+        return;
+      }
+
       setValidationError('');
       setStep(3);
     }
@@ -381,7 +425,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
             <div className="border-dark-border flex items-center justify-between border-b px-6 py-4">
               <h2
                 id="modal-title"
-                className="font-display text-dark-text-secondary font-mono text-[10px] tracking-widest uppercase"
+                className="font-display text-dark-text-secondary font-mono text-[12px] tracking-widest uppercase"
               >
                 CLINICAL APPOINTMENT SCHEDULER
               </h2>
@@ -457,7 +501,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                   <div className="flex justify-end pt-4">
                     <button
                       onClick={handleNextStep}
-                      className="bg-accent hover:bg-accent-hover flex items-center gap-1.5 rounded-full px-6 py-3 font-mono text-[9px] font-bold tracking-widest text-white transition-all"
+                      className="bg-accent hover:bg-accent-hover flex items-center gap-1.5 rounded-full px-6 py-3 font-mono text-[11px] font-bold tracking-widest text-white transition-all"
                     >
                       CHOOSE TIME SLOT <ArrowRight className="h-3.5 w-3.5" />
                     </button>
@@ -481,15 +525,15 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
 
                   {/* Date Grid */}
                   <div className="space-y-2">
-                    <label className="text-dark-text-secondary block font-mono text-[9px] font-bold tracking-wider uppercase">
+                    <label className="text-dark-text-secondary block font-mono text-[11px] font-bold tracking-wider uppercase">
                       AVAILABLE DAYS (DOCTOR&apos;S SCHEDULE)
                     </label>
                     {datesLoading ? (
-                      <p className="text-dark-text-secondary/60 bg-dark-bg border-dark-border rounded-lg border px-3 py-2.5 text-[10px]">
+                      <p className="text-dark-text-secondary/60 bg-dark-bg border-dark-border rounded-lg border px-3 py-2.5 text-[12px]">
                         Loading available days...
                       </p>
                     ) : availableDates.length === 0 ? (
-                      <p className="text-dark-text-secondary/60 bg-dark-bg border-dark-border rounded-lg border px-3 py-2.5 text-[10px]">
+                      <p className="text-dark-text-secondary/60 bg-dark-bg border-dark-border rounded-lg border px-3 py-2.5 text-[12px]">
                         No dates are available right now — the doctor may be booked or off. Please
                         check back soon.
                       </p>
@@ -500,6 +544,8 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                             key={item.dateStr}
                             onClick={() => {
                               setSelectedDate(item.dateStr);
+                              setSelectedTime('');
+                              setSelectedDisplayTime('');
                               setValidationError('');
                             }}
                             className={`cursor-pointer rounded-lg border px-3 py-3 text-center font-mono text-[11px] font-bold tracking-wider transition-all ${
@@ -518,46 +564,65 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                   {/* Time Slot Grid */}
                   {selectedDate && (
                     <div className="animate-in fade-in space-y-2 pt-2 duration-300">
-                      <label className="text-dark-text-secondary block flex items-center justify-between font-mono text-[9px] font-bold tracking-wider uppercase">
-                        <span>AVAILABLE SLOTS (IST)</span>
+                      <label className="text-dark-text-secondary block flex items-center justify-between font-mono text-[11px] font-bold tracking-wider uppercase">
+                        <span>TIME SLOTS (IST)</span>
                         {slotsLoading && (
-                          <span className="text-accent animate-pulse text-[8px]">CHECKING...</span>
+                          <span className="text-accent animate-pulse text-[12px]">CHECKING...</span>
                         )}
                       </label>
                       {slotsError ? (
-                        <p className="text-accent bg-accent/5 border-accent/20 rounded-lg border px-3 py-2.5 text-[10px]">
+                        <p className="text-accent bg-accent/5 border-accent/20 rounded-lg border px-3 py-2.5 text-[12px]">
                           {slotsError}
                         </p>
                       ) : slots.length === 0 ? (
                         !slotsLoading && (
-                          <p className="text-dark-text-secondary/60 bg-dark-bg border-dark-border rounded-lg border px-3 py-2.5 text-[10px]">
+                          <p className="text-dark-text-secondary/60 bg-dark-bg border-dark-border rounded-lg border px-3 py-2.5 text-[12px]">
                             No open slots on this day. Please pick another date.
                           </p>
                         )
                       ) : (
-                        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                          {slots.map((slot) => {
-                            const isSelected = selectedTime === slot.time;
+                        <>
+                          {slots.filter((s) => s.available).length === 0 && (
+                            <p className="text-accent bg-accent/5 border-accent/20 rounded-lg border px-3 py-2.5 text-[12px]">
+                              All slots on this day are already booked. Please pick another date.
+                            </p>
+                          )}
+                          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                            {slots.map((slot) => {
+                              const isSelected = selectedTime === slot.time;
+                              const isTaken = !slot.available;
 
-                            return (
-                              <button
-                                key={slot.time}
-                                onClick={() => {
-                                  setSelectedTime(slot.time);
-                                  setSelectedDisplayTime(slot.formatted);
-                                  setValidationError('');
-                                }}
-                                className={`cursor-pointer rounded-lg border px-1 py-2.5 text-center font-mono text-[10px] font-bold transition-all ${
-                                  isSelected
-                                    ? 'bg-accent/5 border-accent text-white'
-                                    : 'bg-dark-bg border-dark-border hover:border-dark-text-secondary/30 text-dark-text-secondary hover:text-white'
-                                }`}
-                              >
-                                {slot.formatted}
-                              </button>
-                            );
-                          })}
-                        </div>
+                              return (
+                                <button
+                                  key={slot.time}
+                                  disabled={isTaken}
+                                  aria-disabled={isTaken}
+                                  title={
+                                    isTaken ? `${slot.formatted} — already booked` : slot.formatted
+                                  }
+                                  onClick={() => {
+                                    setSelectedTime(slot.time);
+                                    setSelectedDisplayTime(slot.formatted);
+                                    setValidationError('');
+                                  }}
+                                  className={`rounded-lg border px-1 py-2.5 text-center font-mono text-[12px] font-bold transition-all ${
+                                    isSelected
+                                      ? 'bg-accent/5 border-accent text-white'
+                                      : isTaken
+                                        ? 'border-dark-border bg-dark-bg text-dark-text-secondary/35 cursor-not-allowed line-through opacity-60'
+                                        : 'bg-dark-bg border-dark-border text-dark-text-secondary hover:border-dark-text-secondary/30 cursor-pointer hover:text-white'
+                                  }`}
+                                >
+                                  {slot.formatted}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <p className="text-dark-text-secondary/70 pt-1 text-[10px] font-light">
+                            Slots shown with a strikethrough are already booked by another patient
+                            and cannot be selected.
+                          </p>
+                        </>
                       )}
                     </div>
                   )}
@@ -565,13 +630,13 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                   <div className="flex justify-between pt-4">
                     <button
                       onClick={() => setStep(1)}
-                      className="border-dark-border text-dark-text-secondary rounded-full border px-5 py-2.5 font-mono text-[9px] font-bold hover:text-white"
+                      className="border-dark-border text-dark-text-secondary rounded-full border px-5 py-2.5 font-mono text-[11px] font-bold hover:text-white"
                     >
                       BACK
                     </button>
                     <button
                       onClick={handleNextStep}
-                      className="bg-accent hover:bg-accent-hover flex items-center gap-1.5 rounded-full px-6 py-3 font-mono text-[9px] font-bold tracking-widest text-white transition-all"
+                      className="bg-accent hover:bg-accent-hover flex items-center gap-1.5 rounded-full px-6 py-3 font-mono text-[11px] font-bold tracking-widest text-white transition-all"
                     >
                       PATIENT DETAILS <ArrowRight className="h-3.5 w-3.5" />
                     </button>
@@ -594,7 +659,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                   </div>
 
                   {/* Summary bar */}
-                  <div className="bg-dark-bg border-dark-border text-dark-text-secondary space-y-1 rounded-lg border p-3 font-mono text-[10px]">
+                  <div className="bg-dark-bg border-dark-border text-dark-text-secondary space-y-1 rounded-lg border p-3 font-mono text-[12px]">
                     <p>
                       <span className="font-bold text-white">SPECIALTY:</span>{' '}
                       {selectedSpecialty.toUpperCase()}
@@ -610,7 +675,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                       <div className="space-y-1">
                         <label
                           htmlFor="name"
-                          className="text-dark-text-secondary block font-mono text-[9px] font-bold tracking-wider uppercase"
+                          className="text-dark-text-secondary block font-mono text-[11px] font-bold tracking-wider uppercase"
                         >
                           FULL NAME <span className="text-accent">*</span>
                         </label>
@@ -629,7 +694,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                       <div className="space-y-1">
                         <label
                           htmlFor="status"
-                          className="text-dark-text-secondary block font-mono text-[9px] font-bold tracking-wider uppercase"
+                          className="text-dark-text-secondary block font-mono text-[11px] font-bold tracking-wider uppercase"
                         >
                           PATIENT STATUS
                         </label>
@@ -654,7 +719,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                       <div className="space-y-1">
                         <label
                           htmlFor="phone"
-                          className="text-dark-text-secondary block font-mono text-[9px] font-bold tracking-wider uppercase"
+                          className="text-dark-text-secondary block font-mono text-[11px] font-bold tracking-wider uppercase"
                         >
                           PHONE NUMBER <span className="text-accent">*</span>
                         </label>
@@ -673,7 +738,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                       <div className="space-y-1">
                         <label
                           htmlFor="email"
-                          className="text-dark-text-secondary block font-mono text-[9px] font-bold tracking-wider uppercase"
+                          className="text-dark-text-secondary block font-mono text-[11px] font-bold tracking-wider uppercase"
                         >
                           EMAIL ADDRESS <span className="text-accent">*</span>
                         </label>
@@ -694,7 +759,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                     <div className="space-y-1">
                       <label
                         htmlFor="notes"
-                        className="text-dark-text-secondary block font-mono text-[9px] font-bold tracking-wider uppercase"
+                        className="text-dark-text-secondary block font-mono text-[11px] font-bold tracking-wider uppercase"
                       >
                         SYMPTOMS / CLINICAL NOTES
                       </label>
@@ -715,14 +780,14 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                     <button
                       type="button"
                       onClick={() => setStep(2)}
-                      className="border-dark-border text-dark-text-secondary rounded-full border px-5 py-2.5 font-mono text-[9px] font-bold hover:text-white"
+                      className="border-dark-border text-dark-text-secondary rounded-full border px-5 py-2.5 font-mono text-[11px] font-bold hover:text-white"
                     >
                       BACK
                     </button>
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="bg-accent hover:bg-accent-hover flex cursor-pointer items-center gap-1.5 rounded-full px-6 py-3 font-mono text-[9px] font-bold tracking-widest text-white transition-all"
+                      className="bg-accent hover:bg-accent-hover flex cursor-pointer items-center gap-1.5 rounded-full px-6 py-3 font-mono text-[11px] font-bold tracking-widest text-white transition-all"
                     >
                       {isSubmitting ? 'REGISTERING...' : 'CONFIRM APPOINTMENT'}
                     </button>
@@ -748,7 +813,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                       </strong>{' '}
                       has been received. The clinic will confirm shortly.
                     </p>
-                    <div className="bg-dark-bg border-dark-border text-dark-text-secondary mx-auto max-w-sm space-y-1.5 rounded-lg border p-3 pt-3 text-left font-mono text-[10px]">
+                    <div className="bg-dark-bg border-dark-border text-dark-text-secondary mx-auto max-w-sm space-y-1.5 rounded-lg border p-3 pt-3 text-left font-mono text-[12px]">
                       <p>
                         <span className="font-bold text-white">STATUS:</span> PENDING CONFIRMATION
                       </p>
@@ -771,7 +836,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                   <div className="border-dark-border flex w-full justify-center border-t pt-6">
                     <button
                       onClick={onClose}
-                      className="border-dark-border text-dark-text-secondary rounded-full border px-6 py-2.5 font-mono text-[9px] font-bold hover:text-white"
+                      className="border-dark-border text-dark-text-secondary rounded-full border px-6 py-2.5 font-mono text-[11px] font-bold hover:text-white"
                     >
                       RETURN TO PRACTICE PAGE
                     </button>

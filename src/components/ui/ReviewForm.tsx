@@ -56,13 +56,13 @@ export function ReviewForm() {
         <h3 className="font-display text-base font-extrabold tracking-wider text-white uppercase">
           Thank you for sharing
         </h3>
-        <p className="text-dark-text-secondary mx-auto max-w-md text-xs leading-relaxed font-light">
+        <p className="text-dark-text-secondary mx-auto max-w-md text-sm leading-relaxed font-light">
           Your review has been submitted successfully. It will appear on the website once verified
           and approved by the clinic.
         </p>
         <button
           onClick={() => setSuccess(false)}
-          className="text-accent mt-2 inline-block cursor-pointer font-mono text-[10px] font-bold tracking-widest uppercase hover:underline"
+          className="text-accent mt-2 inline-block cursor-pointer font-mono text-[12px] font-bold tracking-widest uppercase hover:underline"
         >
           Submit another review
         </button>
@@ -80,21 +80,21 @@ export function ReviewForm() {
         <h3 className="font-display text-base font-extrabold tracking-wider text-white uppercase">
           Share your experience
         </h3>
-        <p className="text-dark-text-secondary max-w-md text-[11px] leading-relaxed font-light">
+        <p className="text-dark-text-secondary max-w-md text-[13px] leading-relaxed font-light">
           Your feedback helps other patients. Reviews are published only after verification and
           consent confirmation by the clinic.
         </p>
       </div>
 
       {error && (
-        <div className="bg-accent/10 border-accent/20 flex items-start gap-3 rounded border p-3.5 text-[11px] text-white">
+        <div className="bg-accent/10 border-accent/20 flex items-start gap-3 rounded border p-3.5 text-[13px] text-white">
           <ShieldAlert className="text-accent mt-0.5 h-4 w-4 flex-shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       <div className="space-y-2">
-        <label className="text-dark-text-secondary block font-mono text-[9px] font-bold tracking-wider uppercase">
+        <label className="text-dark-text-secondary block font-mono text-[11px] font-bold tracking-wider uppercase">
           RATING
         </label>
         <div className="flex items-center gap-1.5">
@@ -122,7 +122,7 @@ export function ReviewForm() {
         <div className="space-y-1">
           <label
             htmlFor="review-name"
-            className="text-dark-text-secondary block font-mono text-[9px] font-bold tracking-wider uppercase"
+            className="text-dark-text-secondary block font-mono text-[11px] font-bold tracking-wider uppercase"
           >
             FULL NAME <span className="text-accent">*</span>
           </label>
@@ -132,13 +132,13 @@ export function ReviewForm() {
             type="text"
             required
             placeholder="Your name"
-            className="bg-dark-bg border-dark-border focus:border-accent w-full rounded-lg border px-4 py-2.5 text-xs text-white focus:outline-none"
+            className="bg-dark-bg border-dark-border focus:border-accent w-full rounded-lg border px-4 py-2.5 text-sm text-white focus:outline-none"
           />
         </div>
         <div className="space-y-1">
           <label
             htmlFor="review-condition"
-            className="text-dark-text-secondary block font-mono text-[9px] font-bold tracking-wider uppercase"
+            className="text-dark-text-secondary block font-mono text-[11px] font-bold tracking-wider uppercase"
           >
             TREATMENT / CONDITION
           </label>
@@ -147,7 +147,7 @@ export function ReviewForm() {
             name="condition"
             type="text"
             placeholder="e.g. Post-Angioplasty Patient"
-            className="bg-dark-bg border-dark-border focus:border-accent w-full rounded-lg border px-4 py-2.5 text-xs text-white focus:outline-none"
+            className="bg-dark-bg border-dark-border focus:border-accent w-full rounded-lg border px-4 py-2.5 text-sm text-white focus:outline-none"
           />
         </div>
       </div>
@@ -155,7 +155,7 @@ export function ReviewForm() {
       <div className="space-y-1">
         <label
           htmlFor="review-quote"
-          className="text-dark-text-secondary block font-mono text-[9px] font-bold tracking-wider uppercase"
+          className="text-dark-text-secondary block font-mono text-[11px] font-bold tracking-wider uppercase"
         >
           YOUR EXPERIENCE <span className="text-accent">*</span>
         </label>
@@ -165,14 +165,14 @@ export function ReviewForm() {
           required
           rows={3}
           placeholder="Describe your experience under the doctor's care..."
-          className="bg-dark-bg border-dark-border focus:border-accent w-full rounded-lg border px-4 py-2.5 text-xs text-white focus:outline-none"
+          className="bg-dark-bg border-dark-border focus:border-accent w-full rounded-lg border px-4 py-2.5 text-sm text-white focus:outline-none"
         />
       </div>
 
       <div className="space-y-1">
         <label
           htmlFor="review-email"
-          className="text-dark-text-secondary block font-mono text-[9px] font-bold tracking-wider uppercase"
+          className="text-dark-text-secondary block font-mono text-[11px] font-bold tracking-wider uppercase"
         >
           CONTACT EMAIL <span className="text-accent/70">(for verification only)</span>
         </label>
@@ -181,7 +181,7 @@ export function ReviewForm() {
           name="email"
           type="email"
           placeholder="email@example.com"
-          className="bg-dark-bg border-dark-border focus:border-accent w-full rounded-lg border px-4 py-2.5 text-xs text-white focus:outline-none"
+          className="bg-dark-bg border-dark-border focus:border-accent w-full rounded-lg border px-4 py-2.5 text-sm text-white focus:outline-none"
         />
       </div>
 
@@ -193,7 +193,7 @@ export function ReviewForm() {
           className="border-dark-border bg-dark-bg mt-0.5 h-4 w-4 rounded accent-[#2e6f9e]"
           required
         />
-        <span className="text-dark-text-secondary text-[10px] leading-relaxed font-light">
+        <span className="text-dark-text-secondary text-[12px] leading-relaxed font-light">
           I consent to this review being published publicly on the clinic website.{' '}
           <span className="text-accent">(Required)</span>
         </span>
@@ -202,7 +202,7 @@ export function ReviewForm() {
       <button
         type="submit"
         disabled={isSubmitting || !consent}
-        className="bg-accent hover:bg-accent-hover inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-8 py-3 font-mono text-[9px] font-bold tracking-widest text-white transition-all disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+        className="bg-accent hover:bg-accent-hover inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-8 py-3 font-mono text-[11px] font-bold tracking-widest text-white transition-all disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
       >
         {isSubmitting ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" />

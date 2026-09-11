@@ -61,7 +61,7 @@ export function DevelopmentSteps() {
           {steps.map((s, i) => (
             <Reveal key={s.num} variant="fade" delay={i * 0.04}>
               <div className="bg-dark-bg h-full p-8">
-                <span className="text-accent font-mono text-[10px] font-semibold tracking-[0.3em]">
+                <span className="text-accent font-mono text-[12px] font-semibold tracking-[0.3em]">
                   {s.num}
                 </span>
                 <h3 className="mt-4 text-2xl font-bold tracking-wide text-white uppercase">

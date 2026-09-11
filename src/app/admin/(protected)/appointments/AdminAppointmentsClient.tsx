@@ -30,18 +30,12 @@ const TABS = [
 ] as const;
 
 const STATUS_STYLES: Record<string, string> = {
-  pending:
-    'bg-[rgba(245,158,11,0.08)] border-[rgba(245,158,11,0.2)] text-[#F59E0B]',
-  confirmed:
-    'bg-[rgba(34,197,94,0.08)] border-[rgba(34,197,94,0.2)] text-[#22C55E]',
-  completed:
-    'bg-[rgba(148,163,184,0.08)] border-[rgba(148,163,184,0.2)] text-[#94A3B8]',
-  cancelled:
-    'bg-[rgba(239,68,68,0.08)] border-[rgba(239,68,68,0.2)] text-[#EF4444]',
-  rejected:
-    'bg-[rgba(239,68,68,0.08)] border-[rgba(239,68,68,0.2)] text-[#EF4444]',
-  rescheduled:
-    'bg-[rgba(96,165,250,0.08)] border-[rgba(96,165,250,0.2)] text-[#60A5FA]',
+  pending: 'bg-[rgba(245,158,11,0.08)] border-[rgba(245,158,11,0.2)] text-[#F59E0B]',
+  confirmed: 'bg-[rgba(34,197,94,0.08)] border-[rgba(34,197,94,0.2)] text-[#22C55E]',
+  completed: 'bg-[rgba(148,163,184,0.08)] border-[rgba(148,163,184,0.2)] text-[#94A3B8]',
+  cancelled: 'bg-[rgba(239,68,68,0.08)] border-[rgba(239,68,68,0.2)] text-[#EF4444]',
+  rejected: 'bg-[rgba(239,68,68,0.08)] border-[rgba(239,68,68,0.2)] text-[#EF4444]',
+  rescheduled: 'bg-[rgba(96,165,250,0.08)] border-[rgba(96,165,250,0.2)] text-[#60A5FA]',
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -144,16 +138,14 @@ export function AdminAppointmentsClient() {
   const counts = Object.fromEntries(
     TABS.map((t) => [
       t.key,
-      t.key === 'all'
-        ? appointments.length
-        : appointments.filter((a) => a.status === t.key).length,
+      t.key === 'all' ? appointments.length : appointments.filter((a) => a.status === t.key).length,
     ])
   );
 
   if (loading) {
     return (
       <div className="animate-pulse">
-        <div className="mb-5 h-6 w-32 rounded-8" style={{ backgroundColor: 'white/5' }} />
+        <div className="rounded-8 mb-5 h-6 w-32" style={{ backgroundColor: 'white/5' }} />
         <div className="mb-6 flex flex-wrap gap-2">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div key={i} className="h-8 w-20 rounded-full" style={{ backgroundColor: 'white/5' }} />
@@ -163,13 +155,16 @@ export function AdminAppointmentsClient() {
           {[1, 2, 3, 4, 5].map((i) => (
             <div
               key={i}
-              className="flex items-center gap-5 rounded-12 p-5 max-md:flex-col max-md:items-start"
+              className="rounded-12 flex items-center gap-5 p-5 max-md:flex-col max-md:items-start"
               style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }}
             >
-              <div className="h-10 w-10 shrink-0 rounded-full" style={{ backgroundColor: 'white/5' }} />
+              <div
+                className="h-10 w-10 shrink-0 rounded-full"
+                style={{ backgroundColor: 'white/5' }}
+              />
               <div className="flex-1 space-y-2">
-                <div className="h-4 w-32 rounded-8" style={{ backgroundColor: 'white/5' }} />
-                <div className="h-3 w-24 rounded-8" style={{ backgroundColor: 'white/5' }} />
+                <div className="rounded-8 h-4 w-32" style={{ backgroundColor: 'white/5' }} />
+                <div className="rounded-8 h-3 w-24" style={{ backgroundColor: 'white/5' }} />
               </div>
               <div className="h-6 w-20 rounded-full" style={{ backgroundColor: 'white/5' }} />
             </div>
@@ -185,7 +180,7 @@ export function AdminAppointmentsClient() {
 
       {error && (
         <div
-          className="mb-4 rounded-8 border p-3 text-sm"
+          className="rounded-8 mb-4 border p-3 text-sm"
           style={{
             backgroundColor: 'rgba(239,68,68,0.08)',
             borderColor: 'rgba(239,68,68,0.2)',
@@ -201,21 +196,22 @@ export function AdminAppointmentsClient() {
           <button
             key={tab.key}
             className={`relative cursor-pointer rounded-full px-4 py-1.5 text-xs transition-all ${
-              activeTab === tab.key
-                ? 'text-white'
-                : 'text-white/40 hover:text-white/70'
+              activeTab === tab.key ? 'text-white' : 'text-white/65 hover:text-white/70'
             }`}
             style={
               activeTab === tab.key
                 ? { backgroundColor: 'var(--accent)' }
-                : { backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.06)' }
+                : {
+                    backgroundColor: 'rgba(255,255,255,0.05)',
+                    border: '1px solid rgba(255,255,255,0.06)',
+                  }
             }
             onClick={() => setActiveTab(tab.key)}
           >
             {tab.label}
             <span
               className={`ml-1.5 text-[10px] ${
-                activeTab === tab.key ? 'text-white/60' : 'text-white/20'
+                activeTab === tab.key ? 'text-white/60' : 'text-white/45'
               }`}
             >
               ({counts[tab.key] || 0})
@@ -225,13 +221,13 @@ export function AdminAppointmentsClient() {
       </div>
 
       {appointments.length === 0 ? (
-        <div className="py-16 text-center text-sm text-white/20">No appointments found.</div>
+        <div className="py-16 text-center text-sm text-white/45">No appointments found.</div>
       ) : (
         <div className="grid gap-3.5">
           {appointments.map((apt) => (
             <div
               key={apt.id}
-              className="flex items-center gap-5 rounded-12 p-5 transition-colors max-md:flex-col max-md:items-start"
+              className="rounded-12 flex items-center gap-5 p-5 transition-colors max-md:flex-col max-md:items-start"
               style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }}
             >
               <div
@@ -243,25 +239,25 @@ export function AdminAppointmentsClient() {
                 {getInitials(apt.patient_name)}
               </div>
 
-              <div className="min-w-0 flex-1 grid grid-cols-[1fr_auto_auto] gap-x-6 gap-y-1 items-center max-md:grid-cols-2 max-md:w-full">
+              <div className="grid min-w-0 flex-1 grid-cols-[1fr_auto_auto] items-center gap-x-6 gap-y-1 max-md:w-full max-md:grid-cols-2">
                 <div className="min-w-0">
                   <div className="truncate text-sm text-white/75">{apt.patient_name}</div>
                   <a
                     href={`tel:${apt.patient_phone}`}
-                    className="truncate text-[11px] text-white/30 hover:text-white/60 transition-colors"
+                    className="truncate text-[11px] text-white/55 transition-colors hover:text-white/60"
                     onClick={(e) => e.stopPropagation()}
                   >
                     {apt.patient_phone}
                   </a>
                 </div>
-                <span className="whitespace-nowrap font-mono text-[11px] text-white/40">
+                <span className="font-mono text-[11px] whitespace-nowrap text-white/65">
                   {formatDate(apt.appointment_date)}
                 </span>
-                <span className="whitespace-nowrap font-mono text-[11px] text-white/40">
+                <span className="font-mono text-[11px] whitespace-nowrap text-white/65">
                   {formatTime(apt.appointment_time)}
                 </span>
                 {apt.reason && (
-                  <span className="col-span-full truncate text-[10px] text-white/25">
+                  <span className="col-span-full truncate text-[10px] text-white/50">
                     {apt.reason}
                   </span>
                 )}
@@ -279,7 +275,7 @@ export function AdminAppointmentsClient() {
                 <button
                   onClick={() => resendNotification(apt)}
                   disabled={resendingId === apt.id || busyId === apt.id}
-                  className="rounded-full px-3 py-1.5 text-[11px] font-medium transition-all cursor-pointer disabled:opacity-50"
+                  className="cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium transition-all disabled:opacity-50"
                   style={{
                     backgroundColor: 'rgba(46,111,158,0.1)',
                     border: '1px solid rgba(46,111,158,0.2)',
@@ -293,7 +289,7 @@ export function AdminAppointmentsClient() {
                     <button
                       onClick={() => setStatus(apt.id, 'confirmed')}
                       disabled={busyId === apt.id}
-                      className="rounded-full px-3 py-1.5 text-[11px] font-medium transition-all cursor-pointer disabled:opacity-50"
+                      className="cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium transition-all disabled:opacity-50"
                       style={{
                         backgroundColor: 'rgba(34,197,94,0.1)',
                         border: '1px solid rgba(34,197,94,0.2)',
@@ -305,7 +301,7 @@ export function AdminAppointmentsClient() {
                     <button
                       onClick={() => setStatus(apt.id, 'rejected')}
                       disabled={busyId === apt.id}
-                      className="rounded-full px-3 py-1.5 text-[11px] font-medium transition-all cursor-pointer disabled:opacity-50"
+                      className="cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium transition-all disabled:opacity-50"
                       style={{
                         backgroundColor: 'rgba(239,68,68,0.08)',
                         border: '1px solid rgba(239,68,68,0.2)',
@@ -320,7 +316,7 @@ export function AdminAppointmentsClient() {
                   <button
                     onClick={() => setStatus(apt.id, 'completed')}
                     disabled={busyId === apt.id}
-                    className="rounded-full px-3 py-1.5 text-[11px] font-medium transition-all cursor-pointer disabled:opacity-50"
+                    className="cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium transition-all disabled:opacity-50"
                     style={{
                       backgroundColor: 'rgba(34,197,94,0.1)',
                       border: '1px solid rgba(34,197,94,0.2)',
@@ -334,7 +330,7 @@ export function AdminAppointmentsClient() {
                   <button
                     onClick={() => setStatus(apt.id, 'pending')}
                     disabled={busyId === apt.id}
-                    className="rounded-full px-3 py-1.5 text-[11px] font-medium transition-all cursor-pointer disabled:opacity-50"
+                    className="cursor-pointer rounded-full px-3 py-1.5 text-[11px] font-medium transition-all disabled:opacity-50"
                     style={{
                       backgroundColor: 'rgba(245,158,11,0.1)',
                       border: '1px solid rgba(245,158,11,0.2)',

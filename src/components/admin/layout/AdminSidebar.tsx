@@ -1,4 +1,5 @@
 'use client';
+import { IMAGES } from '@/lib/imagekit';
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -17,8 +18,9 @@ import {
   Menu,
   ChevronLeft,
   ChevronRight,
-  Stethoscope,
+  Video,
 } from 'lucide-react';
+import Image from 'next/image';
 
 const adminNavigation = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
@@ -28,6 +30,7 @@ const adminNavigation = [
   { name: 'Profile', href: '/admin/content', icon: FileText },
   { name: 'Gallery', href: '/admin/gallery', icon: ImageIcon },
   { name: 'Certificates & Awards', href: '/admin/certificates', icon: Award },
+  { name: 'Media Links', href: '/admin/media-links', icon: Video },
   { name: 'SEO', href: '/admin/seo', icon: Settings },
 ];
 
@@ -74,7 +77,13 @@ export default function AdminSidebar({ children }: { children: React.ReactNode }
           style={{ borderColor: 'rgba(255,255,255,0.06)' }}
         >
           <Link href="/admin" className="flex items-center gap-2">
-            <Stethoscope className="h-6 w-6" style={{ color: 'var(--accent)' }} />
+            <Image
+              src={IMAGES.logo}
+              alt="Nanobot Admin"
+              width={366}
+              height={200}
+              className="h-8 w-auto rounded"
+            />
             <span
               className={
                 collapsed
@@ -87,7 +96,7 @@ export default function AdminSidebar({ children }: { children: React.ReactNode }
           </Link>
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="hidden p-2 text-white/30 hover:text-white/60 md:block"
+            className="hidden p-2 text-white/55 hover:text-white/60 md:block"
           >
             {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
           </button>
@@ -103,11 +112,11 @@ export default function AdminSidebar({ children }: { children: React.ReactNode }
                 href={item.href}
                 onClick={() => setSidebarOpen(false)}
                 className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
-                  isActive ? 'text-white/85' : 'text-white/35 hover:text-white/60'
+                  isActive ? 'text-white/85' : 'text-white/60 hover:text-white/80'
                 }`}
                 style={
                   isActive
-                    ? { backgroundColor: 'rgba(61,89,72,0.12)', color: 'var(--accent)' }
+                    ? { backgroundColor: 'rgba(46,111,158,0.15)', color: 'var(--accent)' }
                     : undefined
                 }
               >
@@ -121,7 +130,7 @@ export default function AdminSidebar({ children }: { children: React.ReactNode }
         <div className="border-t p-3" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
           <button
             onClick={handleSignOut}
-            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/35 transition-colors hover:text-[#EF4444] ${
+            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/60 transition-colors hover:text-[#EF4444] ${
               collapsed ? 'md:justify-center' : ''
             }`}
           >

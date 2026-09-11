@@ -1,9 +1,11 @@
+import { IMAGES } from '@/lib/imagekit';
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Check } from 'lucide-react';
 import type { Metadata } from 'next';
 import { procedures, getProcedureBySlug } from '@/data/procedures';
+import { getSEOMetadata, getSiteWideSettings } from '@/lib/supabase/queries';
 import { ProcedureImage } from '@/components/ui/ProcedureImage';
 import { ProcedureCTA } from '@/components/ui/ProcedureCTA';
 
@@ -19,9 +21,37 @@ export async function generateMetadata({ params }: ProcedurePageProps): Promise<
   const { slug } = await params;
   const procedure = getProcedureBySlug(slug);
   if (!procedure) return {};
+
+  const siteUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'http://localhost:3000';
+  const settings = await getSiteWideSettings().catch(() => null);
+  const pagePath = `/procedures/${slug}`;
+  const seo = await getSEOMetadata(pagePath).catch(() => null);
+
+  const title = seo?.meta_title || `${procedure.title} | Dr. Saurabh Biswas`;
+  const description = seo?.meta_description || procedure.summary;
+  const canonical = seo?.canonical_url || pagePath;
+  const ogTitle = seo?.og_title || title;
+  const ogDescription = seo?.og_description || description;
+  const defaultOgImage = settings?.default_og_image || IMAGES.landing;
+  const ogImage = seo?.og_image
+    ? seo.og_image
+    : String(procedure.image).includes('.gif')
+      ? defaultOgImage
+      : procedure.image;
+
   return {
-    title: `${procedure.title} | Dr. Saurabh Biswas`,
-    description: procedure.summary,
+    title,
+    description,
+    keywords: (seo?.keywords || []).filter(Boolean),
+    alternates: { canonical: `${siteUrl}${canonical}` },
+    robots: seo ? { index: seo.is_indexable, follow: seo.is_indexable } : undefined,
+    openGraph: {
+      type: 'article',
+      url: `${siteUrl}${pagePath}`,
+      title: ogTitle,
+      description: ogDescription,
+      images: [{ url: ogImage, alt: procedure.alt }],
+    },
   };
 }
 
@@ -31,8 +61,17 @@ export default async function ProcedurePage({ params }: ProcedurePageProps) {
 
   if (!procedure) notFound();
 
+  const seo = await getSEOMetadata(`/procedures/${slug}`).catch(() => null);
+  const structuredData =
+    seo?.structured_data && typeof seo.structured_data === 'object'
+      ? JSON.stringify(seo.structured_data)
+      : null;
+
   return (
     <>
+      {structuredData && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
+      )}
       <article className="bg-dark-bg px-6 pt-28 pb-24 text-white md:px-12 md:pt-36">
         <div className="mx-auto max-w-[1100px]">
           <Link

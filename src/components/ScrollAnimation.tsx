@@ -1,12 +1,16 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useScroll } from 'framer-motion';
 import { FrameSequenceCanvas } from './FrameSequenceCanvas';
 
 export interface ScrollAnimationProps {
   totalFrames: number;
   imageFolderPath: string;
+  mobileImageFolderPath?: string;
+  mobileTotalFrames?: number;
+  framePrefix?: string;
+  framePad?: number;
   accentColor?: string;
   backgroundColor?: string;
   scrollHeight?: string;
@@ -18,20 +22,38 @@ export interface ScrollAnimationProps {
   children?: React.ReactNode;
 }
 
+const MOBILE_QUERY = '(max-width: 767px)';
+
 export function ScrollAnimation({
   totalFrames,
   imageFolderPath,
+  mobileImageFolderPath,
+  mobileTotalFrames,
+  framePrefix = '',
+  framePad = 0,
   accentColor = '#2e6f9e',
-  backgroundColor = '#FFFFFF',
+  backgroundColor = '#08090D',
   scrollHeight = '300vh',
   gradientOverlay = true,
-  gradientColors = ['rgba(255,255,255,0.45)', 'transparent', 'rgba(255,255,255,0.75)'],
+  gradientColors = ['rgba(8,9,13,0.55)', 'transparent', 'rgba(8,9,13,0.8)'],
   loadingTitle = 'LOADING',
   loadingSubtitle = 'PLEASE WAIT',
   holdLastFrame = 0.15,
   children,
 }: ScrollAnimationProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia(MOBILE_QUERY);
+    const update = () => setIsMobile(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  const activeFolder = isMobile && mobileImageFolderPath ? mobileImageFolderPath : imageFolderPath;
+  const activeFrames = isMobile && mobileTotalFrames ? mobileTotalFrames : totalFrames;
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -56,13 +78,16 @@ export function ScrollAnimation({
         >
           <FrameSequenceCanvas
             scrollYProgress={scrollYProgress}
-            totalFrames={totalFrames}
-            imageFolderPath={imageFolderPath}
+            totalFrames={activeFrames}
+            imageFolderPath={activeFolder}
+            framePrefix={framePrefix}
+            framePad={framePad}
             backgroundColor={backgroundColor}
             loadingTitle={loadingTitle}
             loadingSubtitle={loadingSubtitle}
             accentColor={accentColor}
             holdLastFrame={holdLastFrame}
+            displayScale={isMobile ? 0.8 : 1}
           />
 
           {gradientOverlay && (

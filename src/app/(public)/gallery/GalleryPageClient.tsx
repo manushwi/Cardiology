@@ -35,7 +35,7 @@ export function GalleryPageClient({ images }: GalleryPageClientProps) {
   }, [lightboxIndex]);
 
   return (
-    <section className="bg-dark-bg min-h-screen px-6 pt-8 pb-24 text-white md:px-12 md:pt-12 md:pb-32">
+    <section className="bg-dark-bg min-h-screen px-6 pt-24 pb-24 text-white md:px-12 md:pt-28 md:pb-32">
       <div className="mx-auto max-w-[1400px]">
         {/* Header */}
         <div className="mb-12 text-center">

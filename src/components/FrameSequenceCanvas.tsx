@@ -8,15 +8,18 @@ interface FrameSequenceCanvasProps {
   scrollYProgress: MotionValue<number>;
   totalFrames: number;
   imageFolderPath: string;
+  framePrefix?: string;
+  framePad?: number;
   backgroundColor?: string;
   loadingTitle?: string;
   loadingSubtitle?: string;
   accentColor?: string;
   holdLastFrame?: number;
+  displayScale?: number;
 }
 
 // Cap the device pixel ratio so portrait phones don't allocate a huge canvas
-// while decoding 147 full-resolution frames.
+// while decoding the full frame set.
 function getDPR(): number {
   return Math.min(window.devicePixelRatio || 1, 2);
 }
@@ -25,11 +28,14 @@ export function FrameSequenceCanvas({
   scrollYProgress,
   totalFrames,
   imageFolderPath,
+  framePrefix = '',
+  framePad = 0,
   backgroundColor = '#FFFFFF',
   loadingTitle = 'LOADING',
   loadingSubtitle = 'PLEASE WAIT',
   accentColor = '#2e6f9e',
   holdLastFrame = 0.15,
+  displayScale = 1,
 }: FrameSequenceCanvasProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -70,12 +76,14 @@ export function FrameSequenceCanvas({
       let drawY: number;
 
       if (isPortrait) {
-        // On portrait screens (phones/tablets) fit the FULL frame (contain) so
-        // the heart is never cropped. The frame's own background fills the
-        // letterboxed area, matching the section's background color.
-        drawWidth = cssWidth;
-        drawHeight = cssWidth / imgAspect;
-        drawX = 0;
+        // Portrait cover: fill the full screen height, crop the sides so the
+        // animation fills the viewport vertically like the desktop background.
+        // displayScale then shrinks the drawn image (centered) so it renders at
+        // e.g. 80% of the full-screen size on mobile.
+        const coverScale = Math.max(cssHeight / img.naturalHeight, cssWidth / img.naturalWidth);
+        drawWidth = img.naturalWidth * coverScale * displayScale;
+        drawHeight = img.naturalHeight * coverScale * displayScale;
+        drawX = (cssWidth - drawWidth) / 2;
         drawY = (cssHeight - drawHeight) / 2;
       } else if (imgAspect > canvasAspect) {
         // Landscape cover: fill height, crop the sides.
@@ -93,7 +101,7 @@ export function FrameSequenceCanvas({
 
       ctx.drawImage(img, drawX, drawY, drawWidth, drawHeight);
     },
-    [backgroundColor]
+    [backgroundColor, displayScale]
   );
 
   const loadImages = useCallback(() => {
@@ -103,7 +111,9 @@ export function FrameSequenceCanvas({
     for (let i = 1; i <= totalFrames; i++) {
       const img = new Image();
       img.decoding = 'async';
-      img.src = `${imageFolderPath}/${i}.jpg`;
+      img.src = encodeURI(
+        `${imageFolderPath}/${framePrefix}${String(i).padStart(framePad, '0')}.jpg`
+      );
       imgs.push(img);
 
       const promise = new Promise<void>((resolve) => {
@@ -125,7 +135,7 @@ export function FrameSequenceCanvas({
     Promise.all(promises).then(() => {
       setIsLoading(false);
     });
-  }, [totalFrames, imageFolderPath]);
+  }, [totalFrames, imageFolderPath, framePrefix, framePad]);
 
   useEffect(() => {
     loadImages();
@@ -206,21 +216,15 @@ export function FrameSequenceCanvas({
           style={{ backgroundColor }}
         >
           <div className="text-center">
-            <p
-              className="mb-2 text-4xl font-bold tracking-tight md:text-6xl"
-              style={{ color: '#111111' }}
-            >
+            <p className="mb-2 text-4xl font-bold tracking-tight text-white md:text-6xl">
               {loadingTitle}
             </p>
-            <p
-              className="mb-8 text-sm tracking-widest uppercase md:text-base"
-              style={{ color: '#666666' }}
-            >
+            <p className="text-dark-text-secondary mb-8 text-sm tracking-widest uppercase md:text-base">
               {loadingSubtitle}
             </p>
             <div
               className="relative h-[1px] w-64 overflow-hidden"
-              style={{ backgroundColor: '#E0E0E0' }}
+              style={{ backgroundColor: '#1a1a1a' }}
             >
               <motion.div
                 className="absolute top-0 left-0 h-full"
@@ -230,7 +234,7 @@ export function FrameSequenceCanvas({
                 transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               />
             </div>
-            <p className="mt-4 text-xs tracking-wider uppercase" style={{ color: '#666666' }}>
+            <p className="text-dark-text-secondary mt-4 text-xs tracking-wider uppercase">
               {Math.round(loadProgress * 100)}%
             </p>
           </div>

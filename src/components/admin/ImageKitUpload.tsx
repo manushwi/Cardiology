@@ -72,7 +72,7 @@ export function ImageKitUpload({ value, onChange, label, folder = 'admin' }: Ima
         <button
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="border-nanobot-border hover:border-nanobot-electric-blue/50 text-nanobot-text-muted hover:text-nanobot-text-primary flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-6 transition-colors disabled:opacity-50"
+          className="border-nanobot-border hover:border-nanobot-electric-blue/50 text-nanobot-text-secondary hover:text-nanobot-text-primary flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-6 transition-colors disabled:opacity-50"
         >
           {uploading ? (
             <>
@@ -83,7 +83,7 @@ export function ImageKitUpload({ value, onChange, label, folder = 'admin' }: Ima
             <>
               <ImageIcon className="h-6 w-6" />
               <span className="text-body-sm">Click to upload an image</span>
-              <span className="text-body-sm text-nanobot-text-muted/60">
+              <span className="text-body-sm text-nanobot-text-secondary">
                 Stored via ImageKit CDN
               </span>
             </>

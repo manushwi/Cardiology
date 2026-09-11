@@ -34,7 +34,7 @@ export function ProcedureImage({ src, alt, label, className, imgClassName }: Pro
           <span className="font-display text-sm font-bold tracking-wide text-white uppercase">
             {label}
           </span>
-          <span className="text-dark-text-secondary font-mono text-[9px] tracking-widest uppercase">
+          <span className="text-dark-text-secondary font-mono text-[11px] tracking-widest uppercase">
             Image coming soon
           </span>
         </div>

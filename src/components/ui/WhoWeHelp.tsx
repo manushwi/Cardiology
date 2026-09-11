@@ -62,7 +62,7 @@ export function WhoWeHelp() {
       <div className="mx-auto max-w-[1400px] px-6 md:px-12">
         <div className="max-w-3xl">
           <Reveal variant="slide-up">
-            <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.25em] text-accent">
+            <p className="text-accent mb-4 font-mono text-[12px] tracking-[0.25em] uppercase">
               Scope of Care
             </p>
             <h2 id="who-help-heading" className="ref-title-2">
@@ -82,7 +82,7 @@ export function WhoWeHelp() {
             const Icon = area.icon;
             return (
               <Reveal key={area.no} variant="slide-up" delay={0.05 * idx}>
-                <div className="group hover:border-accent/50 bg-dark-panel relative h-full overflow-hidden rounded-2xl border border-dark-border p-6 transition-all duration-300 hover:-translate-y-1 md:p-7">
+                <div className="group hover:border-accent/50 bg-dark-panel border-dark-border relative h-full overflow-hidden rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-1 md:p-7">
                   <div className="flex items-start justify-between gap-4">
                     <span className="border-accent/20 bg-dark-bg text-accent flex h-12 w-12 items-center justify-center rounded-xl border">
                       <Icon className="h-5 w-5" />
@@ -95,7 +95,7 @@ export function WhoWeHelp() {
                   <p className="text-dark-text-secondary mt-2 text-sm leading-relaxed font-light">
                     {area.desc}
                   </p>
-                  <span className="text-accent mt-5 inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-widest uppercase opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                  <span className="text-accent mt-5 inline-flex items-center gap-1.5 font-mono text-[12px] font-semibold tracking-widest uppercase opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                     Learn more <ArrowRight className="h-3 w-3" />
                   </span>
                 </div>
