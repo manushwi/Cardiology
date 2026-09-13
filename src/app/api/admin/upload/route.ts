@@ -1,6 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import ImageKit from 'imagekit';
 import { getAdminUser } from '@/lib/supabase/admin';
+import { addWatermark } from '@/lib/watermark';
+import sharp from 'sharp';
+
+async function isRasterImage(buffer: Buffer): Promise<boolean> {
+  try {
+    const metadata = await sharp(buffer).metadata();
+    return Boolean(metadata.width && metadata.height) && metadata.format !== 'gif';
+  } catch {
+    return false;
+  }
+}
 
 function getImageKit() {
   return new ImageKit({
@@ -72,6 +83,16 @@ export async function POST(request: NextRequest) {
 
     if (!/^[A-Za-z0-9+/=]+$/.test(base64)) {
       return NextResponse.json({ success: false, error: 'Invalid file payload' }, { status: 400 });
+    }
+
+    // Apply a watermark automatically before storing. Any decodable raster image
+    // (gallery, certificates/awards, case studies, etc.) gets branded on every
+    // upload; animated GIFs and non-image files pass through untouched. We probe
+    // the bytes with sharp rather than trusting the client MIME header, which is
+    // often empty or wrong.
+    const inputBuffer = Buffer.from(base64, 'base64');
+    if (await isRasterImage(inputBuffer)) {
+      base64 = (await addWatermark(inputBuffer)).toString('base64');
     }
 
     const safeName = String(fileName).replace(/[^a-zA-Z0-9._-]/g, '_');

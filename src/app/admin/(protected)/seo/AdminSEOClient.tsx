@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ShieldAlert } from 'lucide-react';
 import type { SEOMetadata } from '@/types';
 import { SeoDashboard } from '@/components/admin/seo/SeoDashboard';
-import { PagesTab } from '@/components/admin/seo/PagesTab';
+import { PagesTab, ALL_ENTRIES } from '@/components/admin/seo/PagesTab';
 import { SiteTab } from '@/components/admin/seo/SiteTab';
 
 const TABS = [
@@ -81,6 +81,25 @@ export function AdminSEOClient() {
     }
   };
 
+  const deleteSeo = async (page_path: string) => {
+    setSavingKey(`del:${page_path}`);
+    setError('');
+    try {
+      const res = await fetch('/api/seo-metadata', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ page_paths: [page_path] }),
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.error || 'Failed to delete record');
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to delete');
+    } finally {
+      setSavingKey('');
+    }
+  };
+
   const saveSetting = async (key: string, value: unknown) => {
     setSavingKey(key);
     setError('');
@@ -135,13 +154,19 @@ export function AdminSEOClient() {
         ))}
       </div>
 
-      <SeoDashboard rows={seoRows} loading={loading} />
+      <SeoDashboard rows={seoRows} loading={loading} entries={ALL_ENTRIES} />
 
       {activeTab === 'website' && (
         <SiteTab settings={settings} savingKey={savingKey} onSave={saveSetting} />
       )}
       {activeTab === 'pages' && (
-        <PagesTab rows={seoRows} saving={savingKey !== ''} onSave={saveSeo} />
+        <PagesTab
+          rows={seoRows}
+          saving={savingKey !== ''}
+          onSave={saveSeo}
+          deletingPath={savingKey.startsWith('del:') ? savingKey.slice(4) : null}
+          onDelete={deleteSeo}
+        />
       )}
     </div>
   );

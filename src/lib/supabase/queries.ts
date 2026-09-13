@@ -260,7 +260,12 @@ export async function setSiteSetting(
   const supabase = await getSupabase();
   const { error } = await supabase
     .from('site_settings')
-    .upsert({ setting_key: key, setting_value: value, updated_at: new Date().toISOString() });
+    // setting_key is UNIQUE — target it so re-saving a key updates the existing
+    // row instead of inserting a duplicate (which failed on the 2nd save).
+    .upsert(
+      { setting_key: key, setting_value: value, updated_at: new Date().toISOString() },
+      { onConflict: 'setting_key' }
+    );
   if (error) return { success: false, error: error.message };
   return { success: true };
 }
@@ -348,9 +353,53 @@ export async function setSEOMetadata(
   const supabase = await getSupabase();
   const { error } = await supabase
     .from('seo_metadata')
-    .upsert({ ...metadata, updated_at: new Date().toISOString() });
+    // page_path is UNIQUE — target it so re-saving a page updates the same row
+    // instead of inserting a duplicate (which failed on the 2nd save).
+    .upsert({ ...metadata, updated_at: new Date().toISOString() }, { onConflict: 'page_path' });
+  if (error) return { success: false, error: error.message };
+
+  // Any duplicate rows left behind by older broken saves break public lookups
+  // (`.single()` fails) — keep only the newest row per page_path.
+  await dedupeRows(supabase, 'seo_metadata', 'page_path');
+
+  return { success: true };
+}
+
+export async function deleteSEOMetadata(
+  pagePaths: string[]
+): Promise<{ success: boolean; error?: string }> {
+  const supabase = await getSupabase();
+  if (!supabase || pagePaths.length === 0) return { success: true };
+  const { error } = await supabase.from('seo_metadata').delete().in('page_path', pagePaths);
   if (error) return { success: false, error: error.message };
   return { success: true };
+}
+
+async function dedupeRows(
+  supabase: Awaited<ReturnType<typeof getSupabase>>,
+  table: 'seo_metadata' | 'site_settings',
+  key: 'page_path' | 'setting_key'
+): Promise<void> {
+  if (!supabase) return;
+  const { data } = await supabase.from(table).select(`id,${key},updated_at`);
+  const rows = (data ?? []) as Array<{ id: string; [k: string]: unknown; updated_at: unknown }>;
+  if (rows.length <= 1) return;
+
+  const newest = new Map<string, { id: string; time: number }>();
+  for (const row of rows) {
+    const k = String(row[key]);
+    const time = row.updated_at ? new Date(String(row.updated_at)).getTime() : 0;
+    const current = newest.get(k);
+    if (!current || time > current.time) newest.set(k, { id: row.id, time });
+  }
+
+  const dupIds = rows
+    .filter((row) => row.id !== newest.get(String(row[key]))?.id)
+    .map((row) => row.id);
+  if (dupIds.length > 0) {
+    const { error } = await supabase.from(table).delete().in('id', dupIds);
+    if (error) console.error(`dedupe ${table} failed:`, error.message);
+  }
 }
 
 export async function getDashboardStats(): Promise<{

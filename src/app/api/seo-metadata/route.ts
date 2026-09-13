@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAdminUser } from '@/lib/supabase/admin';
-import { getAllSEOMetadata, setSEOMetadata } from '@/lib/supabase/queries';
+import { getAllSEOMetadata, setSEOMetadata, deleteSEOMetadata } from '@/lib/supabase/queries';
 import type { SEOMetadata } from '@/types';
 import { z } from 'zod';
 
@@ -57,6 +57,45 @@ export async function PUT(request: NextRequest) {
     console.error('Error saving SEO metadata:', error);
     return NextResponse.json(
       { success: false, error: 'Failed to save SEO metadata' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  const session = await getAdminUser();
+  if (!session) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  }
+
+  try {
+    const body = await request.json();
+    const validation = z
+      .object({
+        page_paths: z.array(z.string().min(1)).min(1).max(100),
+      })
+      .safeParse(body);
+
+    if (!validation.success) {
+      return NextResponse.json(
+        { success: false, error: 'Invalid delete request', details: validation.error.flatten() },
+        { status: 400 }
+      );
+    }
+
+    const result = await deleteSEOMetadata(validation.data.page_paths);
+    if (!result.success) {
+      return NextResponse.json(
+        { success: false, error: result.error || 'Failed to delete SEO metadata' },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error('Error deleting SEO metadata:', error);
+    return NextResponse.json(
+      { success: false, error: 'Failed to delete SEO metadata' },
       { status: 500 }
     );
   }

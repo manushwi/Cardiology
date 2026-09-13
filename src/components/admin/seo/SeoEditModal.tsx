@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import type { SEOMetadata } from '@/types';
 import { ImageKitUpload } from '@/components/admin/ImageKitUpload';
+import { auditSeoRow, structuredDataIsValid } from '@/lib/seo-audit';
+import { scoreColor } from './SeoDashboard';
 
 interface SeoEditModalProps {
   title: string;
@@ -26,6 +28,25 @@ const inputCls =
   'w-full bg-black/20 border border-white/10 rounded-lg px-3 py-2 text-sm text-white/70 outline-none focus:border-[rgba(78,166,232,0.4)]';
 const labelCls = 'mb-1 block text-[10px] uppercase tracking-widest text-white/50';
 
+function Counter({ value, min, max }: { value: number; min: number; max: number }) {
+  const perfect = value >= min && value <= max;
+  const tooLong = value > max;
+  const color = perfect ? '#22C55E' : tooLong ? '#EF4444' : '#EAB308';
+  const hint = perfect
+    ? `Good range (${min}-${max})`
+    : tooLong
+      ? `Over ${max} — may be truncated`
+      : `Aim for ${min}-${max} characters`;
+  return (
+    <div className="mt-1 flex items-center justify-between text-[10px]">
+      <span style={{ color }}>{hint}</span>
+      <span className="font-mono text-white/45">
+        {value}/{max}
+      </span>
+    </div>
+  );
+}
+
 export function SeoEditModal({
   title,
   path,
@@ -35,8 +56,8 @@ export function SeoEditModal({
   onCancel,
   onSave,
 }: SeoEditModalProps) {
-  const [draft, setDraft] = useState<SEOMetadata>(
-    row ?? {
+  const [draft, setDraft] = useState<SEOMetadata>(() => {
+    const base: SEOMetadata = row ?? {
       id: '',
       page_path: path,
       meta_title: null,
@@ -49,10 +70,41 @@ export function SeoEditModal({
       is_indexable: true,
       structured_data: null,
       updated_at: '',
-    }
-  );
+    };
+    // If the page has no saved social image yet, prefill the actual ImageKit
+    // URL so a plain Save stores it and the audit stops flagging it as missing.
+    return {
+      ...base,
+      og_image: base.og_image && base.og_image.trim() ? base.og_image : defaultOgImage,
+    };
+  });
 
   const set = (patch: Partial<SEOMetadata>) => setDraft((prev) => ({ ...prev, ...patch }));
+
+  const audit = useMemo(() => auditSeoRow(draft), [draft]);
+
+  const insertSchemaTemplate = () => {
+    const isProcedure = path.startsWith('/procedures/');
+    const baseUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'https://www.saurabhbiswas.com';
+    const url = draft.canonical_url?.trim() || `${baseUrl.replace(/\/$/, '')}${path}`;
+    const name = draft.meta_title?.trim() || title;
+    const schema: Record<string, unknown> = {
+      '@context': 'https://schema.org',
+      '@type': isProcedure ? 'MedicalProcedure' : 'Physician',
+      name,
+      url,
+      description: draft.meta_description?.trim() || '',
+    };
+    if (!isProcedure) {
+      schema['medicalSpecialty'] = 'Cardiologist';
+      schema['address'] = {
+        '@type': 'PostalAddress',
+        addressLocality: 'Kolkata',
+        addressCountry: 'IN',
+      };
+    }
+    set({ structured_data: JSON.stringify(schema, null, 2) });
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
@@ -60,30 +112,77 @@ export function SeoEditModal({
         className="mx-4 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border p-6"
         style={{ backgroundColor: '#161714', borderColor: 'rgba(255,255,255,0.06)' }}
       >
-        <h3 className="mb-1 text-base font-semibold text-white/85">
-          {title} <span className="mx-1 text-white/50">—</span> SEO Settings
-        </h3>
-        <p className="mb-5 font-mono text-[10px] text-white/55">{path}</p>
+        <div className="mb-1 flex items-center justify-between gap-3">
+          <h3 className="text-base font-semibold text-white/85">
+            {title} <span className="mx-1 text-white/50">—</span> SEO Settings
+          </h3>
+          <div
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold ${scoreColor(audit.score)}`}
+            style={{
+              backgroundColor: 'rgba(0,0,0,0.2)',
+              border: '1px solid rgba(255,255,255,0.08)',
+            }}
+            title={audit.issues.map((i) => i.message).join('\n')}
+          >
+            Live score {audit.score}%
+          </div>
+        </div>
+        <p className="mb-4 font-mono text-[10px] text-white/55">{path}</p>
+
+        {audit.issues.length > 0 && (
+          <div
+            className="mb-4 space-y-1.5 rounded-lg p-3"
+            style={{
+              backgroundColor: 'rgba(0,0,0,0.2)',
+              border: '1px solid rgba(255,255,255,0.06)',
+            }}
+          >
+            {audit.issues.slice(0, 3).map((issue) => (
+              <div
+                key={issue.field}
+                className="flex items-start gap-1.5 text-[11px] leading-relaxed"
+              >
+                <span
+                  className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: issue.level === 'error' ? '#EF4444' : '#EAB308' }}
+                />
+                <span
+                  style={{
+                    color:
+                      issue.level === 'error' ? 'rgba(248,113,113,0.9)' : 'rgba(234,179,8,0.9)',
+                  }}
+                >
+                  {issue.message}
+                </span>
+              </div>
+            ))}
+            {audit.issues.length > 3 && (
+              <div className="text-[10px] text-white/40">+{audit.issues.length - 3} more</div>
+            )}
+          </div>
+        )}
 
         <div className="space-y-3">
           <div>
             <label className={labelCls}>Meta Title</label>
             <input
-              maxLength={60}
+              maxLength={70}
               className={inputCls}
               value={draft.meta_title || ''}
               onChange={(e) => set({ meta_title: e.target.value })}
             />
+            <Counter value={draft.meta_title?.length ?? 0} min={30} max={60} />
           </div>
           <div>
             <label className={labelCls}>Meta Description</label>
             <textarea
               rows={2}
-              maxLength={160}
+              maxLength={200}
               className={`${inputCls} resize-none`}
               value={draft.meta_description || ''}
               onChange={(e) => set({ meta_description: e.target.value })}
             />
+            <Counter value={draft.meta_description?.length ?? 0} min={70} max={160} />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -139,6 +238,12 @@ export function SeoEditModal({
                 </span>
               </div>
             )}
+            {draft.og_image === defaultOgImage && (
+              <div className="mt-1.5 text-[10px] text-[#EAB308]">
+                No image saved yet — using the suggested image. Upload or paste another URL if you
+                prefer.
+              </div>
+            )}
             <div className="mt-2">
               <ImageKitUpload
                 value={draft.og_image || null}
@@ -188,7 +293,16 @@ export function SeoEditModal({
           </div>
 
           <div>
-            <label className={labelCls}>Structured Data (JSON-LD)</label>
+            <div className="mb-1 flex items-center justify-between">
+              <span className={labelCls}>Structured Data (JSON-LD)</span>
+              <button
+                type="button"
+                onClick={insertSchemaTemplate}
+                className="cursor-pointer rounded-full border border-white/10 px-2.5 py-0.5 text-[10px] text-white/50 transition-all hover:text-[var(--accent2)]"
+              >
+                Insert template
+              </button>
+            </div>
             <textarea
               rows={4}
               className={`${inputCls} resize-y font-mono`}
@@ -206,6 +320,18 @@ export function SeoEditModal({
                 set({ structured_data: parsed });
               }}
             />
+            <div className="mt-1 text-[10px]">
+              {structuredDataIsValid(draft.structured_data) ? (
+                <span className="text-[#22C55E]">Valid JSON-LD with @type</span>
+              ) : inputValue(draft.structured_data).trim() ? (
+                <span className="text-[#EAB308]">
+                  Enter valid JSON-LD that declares an @type (or a @graph of typed entries) to win
+                  rich results.
+                </span>
+              ) : (
+                <span className="text-white/40">Optional — see the Pages list tips.</span>
+              )}
+            </div>
           </div>
         </div>
 

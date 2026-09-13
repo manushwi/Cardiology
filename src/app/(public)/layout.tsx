@@ -29,6 +29,11 @@ const jetbrainsMono = JetBrains_Mono({
 const DEFAULT_DESCRIPTION =
   'Private medical practice of Dr. Saurabh Biswas, Consultant Interventional Cardiologist. Specializing in coronary angioplasties, pacing, valvular care, and preventative diagnostics.';
 
+// SEO metadata is stored in the DB (site_settings / seo_metadata) and edited
+// from the admin panel — always regenerate per request so saved changes appear
+// immediately instead of being baked in at build time.
+export const dynamic = 'force-dynamic';
+
 const DEFAULT_KEYWORDS = [
   'cardiologist kolkata',
   'Dr Saurabh Biswas',
