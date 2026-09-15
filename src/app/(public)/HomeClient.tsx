@@ -31,7 +31,7 @@ export default function HomeClient({ children, siteWide = {} }: HomeClientProps)
     openBooking(reason);
   };
 
-  const envUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'https://drbiswascardiology.com';
+  const envUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'https://dr.saurabhbiswas.com';
   const siteUrl = (siteWide.site_url || envUrl).replace(/\/$/, '');
   const doctorName = siteWide.doctor_name || siteData.doctor.name;
   const specialty = siteWide.doctor_specialty || siteData.doctor.title;
@@ -106,7 +106,9 @@ export default function HomeClient({ children, siteWide = {} }: HomeClientProps)
           totalFrames={145}
           imageFolderPath="/assets/Scroll animation main"
           mobileTotalFrames={147}
-          mobileImageFolderPath="/assets/Scroll animation mobile"
+          mobileImageFolderPath="/assets/scroll-animation-mobile-web"
+          mobileFramePrefix=""
+          mobileFramePad={0}
           framePrefix="ezgif-frame-"
           framePad={3}
           accentColor="#2e6f9e"

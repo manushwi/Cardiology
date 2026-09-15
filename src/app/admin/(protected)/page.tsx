@@ -20,16 +20,41 @@ function formatDate(dateStr: string) {
   });
 }
 
-function getStatusStyle(status: string) {
-  const map: Record<string, string> = {
-    pending: 'bg-[rgba(245,158,11,0.08)] border-[rgba(245,158,11,0.2)] text-[#F59E0B]',
-    confirmed: 'bg-[rgba(34,197,94,0.08)] border-[rgba(34,197,94,0.2)] text-[#22C55E]',
-    completed: 'bg-[rgba(148,163,184,0.08)] border-[rgba(148,163,184,0.2)] text-[#94A3B8]',
-    cancelled: 'bg-[rgba(239,68,68,0.08)] border-[rgba(239,68,68,0.2)] text-[#EF4444]',
-    rescheduled: 'bg-[rgba(96,165,250,0.08)] border-[rgba(96,165,250,0.2)] text-[#60A5FA]',
-  };
-  return map[status] || '';
-}
+const STATUS_STYLES: Record<
+  string,
+  { backgroundColor: string; borderColor: string; color: string }
+> = {
+  pending: {
+    backgroundColor: 'rgba(245,158,11,0.14)',
+    borderColor: 'rgba(245,158,11,0.4)',
+    color: '#FBBF24',
+  },
+  confirmed: {
+    backgroundColor: 'rgba(34,197,94,0.14)',
+    borderColor: 'rgba(34,197,94,0.4)',
+    color: '#4ADE80',
+  },
+  completed: {
+    backgroundColor: 'rgba(148,163,184,0.16)',
+    borderColor: 'rgba(148,163,184,0.4)',
+    color: '#CBD5E1',
+  },
+  cancelled: {
+    backgroundColor: 'rgba(239,68,68,0.14)',
+    borderColor: 'rgba(239,68,68,0.4)',
+    color: '#F87171',
+  },
+  rejected: {
+    backgroundColor: 'rgba(239,68,68,0.08)',
+    borderColor: 'rgba(239,68,68,0.2)',
+    color: '#EF4444',
+  },
+  rescheduled: {
+    backgroundColor: 'rgba(96,165,250,0.14)',
+    borderColor: 'rgba(96,165,250,0.4)',
+    color: '#93C5FD',
+  },
+};
 
 interface AppointmentRow {
   id: string;
@@ -224,7 +249,8 @@ export default function AdminDashboardPage() {
                     </td>
                     <td className="px-5">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] ${getStatusStyle(row.status)}`}
+                        className="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px]"
+                        style={STATUS_STYLES[row.status]}
                       >
                         {row.status.charAt(0).toUpperCase() + row.status.slice(1)}
                       </span>

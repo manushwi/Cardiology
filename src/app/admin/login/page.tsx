@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import AdminLoginPage from './LoginClient';
 
 export const metadata: Metadata = {
-  title: 'Admin Login | Nanobot Medical',
+  title: 'Admin Login | Dr. Saurabh Biswas',
   robots: 'noindex',
 };
 

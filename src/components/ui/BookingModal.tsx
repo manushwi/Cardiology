@@ -41,6 +41,9 @@ export function useAvailability(date: string) {
 
     setLoading(true);
     setError('');
+    // Clear stale slots immediately so a booked slot from the previously
+    // selected date can never be tapped while this date's data is loading.
+    setSlots([]);
 
     fetch(`/api/availability?date=${encodeURIComponent(date)}`)
       .then((res) => res.json())
@@ -216,7 +219,7 @@ function useAvailableDates(isOpen: boolean) {
       };
 
       try {
-        const res = await fetch('/api/availability?upcoming=1&days=30', { cache: 'no-store' });
+        const res = await fetch('/api/availability?upcoming=1&days=7', { cache: 'no-store' });
         const json = await res.json();
         if (cancelled) return;
         if (json.success) {
@@ -225,7 +228,7 @@ function useAvailableDates(isOpen: boolean) {
             display: string;
             slotCount: number;
           }[];
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
           const offDays = (
             Array.isArray((json as any).data?.offDays)
               ? // eslint-disable-next-line @typescript-eslint/no-explicit-any

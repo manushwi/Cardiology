@@ -4,7 +4,7 @@ import { getSEOMetadata, getSiteWideSettings } from '@/lib/supabase/queries';
 import { BookAppointmentRedirect } from './BookAppointmentRedirect';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const siteUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'http://localhost:3000';
+  const siteUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'https://dr.saurabhbiswas.com';
   const settings = await getSiteWideSettings().catch(() => null);
   const seo = await getSEOMetadata('/book-appointment').catch(() => null);
 

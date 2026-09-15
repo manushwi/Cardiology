@@ -4,7 +4,7 @@ import { getGalleryImages, getSEOMetadata, getSiteWideSettings } from '@/lib/sup
 import { GalleryPageClient } from './GalleryPageClient';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const siteUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'http://localhost:3000';
+  const siteUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'https://dr.saurabhbiswas.com';
   const settings = await getSiteWideSettings().catch(() => null);
   const seo = await getSEOMetadata('/gallery').catch(() => null);
 

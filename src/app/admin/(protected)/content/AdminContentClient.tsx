@@ -402,8 +402,14 @@ function DoctorProfileEditor() {
       >
         {[1, 2, 3, 4, 5].map((i) => (
           <div key={i}>
-            <div className="rounded-8 mb-1 h-3 w-20" style={{ backgroundColor: 'white/5' }} />
-            <div className="rounded-8 h-10 w-full" style={{ backgroundColor: 'white/5' }} />
+            <div
+              className="rounded-8 mb-1 h-3 w-20"
+              style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}
+            />
+            <div
+              className="rounded-8 h-10 w-full"
+              style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}
+            />
           </div>
         ))}
       </div>

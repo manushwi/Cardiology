@@ -24,6 +24,14 @@ function getDPR(): number {
   return Math.min(window.devicePixelRatio || 1, 2);
 }
 
+// Start playing as soon as this many frames are ready so the animation begins
+// almost instantly; the remaining frames stream in and paint as they land.
+const STARTER_FRAMES = 8;
+
+// Frames with index <= this get browser HIGH fetch priority so the sequence
+// can begin as early as possible (later frames are marked LOW).
+const HIGH_PRIORITY_FRAMES = 24;
+
 export function FrameSequenceCanvas({
   scrollYProgress,
   totalFrames,
@@ -41,8 +49,10 @@ export function FrameSequenceCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const imagesRef = useRef<HTMLImageElement[]>([]);
   const loadedCountRef = useRef(0);
+  const readyRef = useRef(false);
   const currentFrameRef = useRef(0);
   const canvasSizeRef = useRef({ width: 0, height: 0 });
+  const drawFrameRef = useRef<(frameIndex: number) => void>(() => {});
   const [isLoading, setIsLoading] = useState(true);
   const [loadProgress, setLoadProgress] = useState(0);
 
@@ -104,6 +114,12 @@ export function FrameSequenceCanvas({
     [backgroundColor, displayScale]
   );
 
+  // Keep the ref in sync so image-onload handlers can repaint without a stale
+  // reference to the memoised drawFrame.
+  useEffect(() => {
+    drawFrameRef.current = drawFrame;
+  });
+
   const loadImages = useCallback(() => {
     const promises: Promise<void>[] = [];
     const imgs: HTMLImageElement[] = [];
@@ -111,27 +127,37 @@ export function FrameSequenceCanvas({
     for (let i = 1; i <= totalFrames; i++) {
       const img = new Image();
       img.decoding = 'async';
+      img.fetchPriority = i <= HIGH_PRIORITY_FRAMES ? 'high' : 'low';
       img.src = encodeURI(
         `${imageFolderPath}/${framePrefix}${String(i).padStart(framePad, '0')}.jpg`
       );
       imgs.push(img);
 
       const promise = new Promise<void>((resolve) => {
-        img.onload = () => {
+        const handle = () => {
           loadedCountRef.current += 1;
-          setLoadProgress(loadedCountRef.current / totalFrames);
+          const progress = loadedCountRef.current / totalFrames;
+          setLoadProgress(progress);
+
+          if (!readyRef.current && loadedCountRef.current >= STARTER_FRAMES) {
+            readyRef.current = true;
+            setIsLoading(false);
+          } else if (readyRef.current) {
+            // A frame landed while already playing — repaint the frame on screen
+            // so it pops in the moment the image finishes decoding.
+            drawFrameRef.current(currentFrameRef.current);
+          }
           resolve();
         };
-        img.onerror = () => {
-          loadedCountRef.current += 1;
-          setLoadProgress(loadedCountRef.current / totalFrames);
-          resolve();
-        };
+        img.onload = handle;
+        img.onerror = handle;
       });
       promises.push(promise);
     }
 
     imagesRef.current = imgs;
+    // All frames loaded — ensure loading state clears regardless of the
+    // STARTER_FRAMES gate (e.g. for a very small frame count).
     Promise.all(promises).then(() => {
       setIsLoading(false);
     });

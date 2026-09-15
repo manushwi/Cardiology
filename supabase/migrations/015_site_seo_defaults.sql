@@ -44,7 +44,7 @@ INSERT INTO site_settings (setting_key, setting_value, updated_at)
 VALUES
   ('site_name', '"Dr. Saurabh Biswas | Cardiology"', NOW()),
   ('site_tagline', '"Consultant Interventional Cardiologist — Specializing in Coronary Interventions & Structural Heart Care"', NOW()),
-  ('site_url', '"https://drbiswascardiology.com"', NOW()),
+  ('site_url', '"https://dr.saurabhbiswas.com"', NOW()),
   ('default_og_image', '"https://ik.imagekit.io/saurabhbiswas/assets/landing.png?tr=w-1200,q-80"', NOW()),
   ('default_og_title', '"Dr. Saurabh Biswas | Specialist Cardiologist & Consultant Physician"', NOW()),
   ('default_og_description', '"Dr. Saurabh Biswas, Consultant Interventional Cardiologist in Kolkata. Coronary angioplasty, pacemakers, TAVI, structural heart care, pacing and preventive diagnostics — book online."', NOW()),

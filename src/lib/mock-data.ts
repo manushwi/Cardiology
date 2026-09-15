@@ -26,7 +26,7 @@ export const mockDoctorProfile: DoctorProfile = {
   profile_image: '/assets/Dissected_human_heart_anatomy_model_202608252134.jpeg',
   contact_details: {
     phone: '+91 98300 12345',
-    email: 'appointments@drbiswascardiology.com',
+    email: 'appointments@dr.saurabhbiswas.com',
     address: 'Biswas Heart Care Clinic, 1st Floor, Medical Plaza, Salt Lake, Kolkata 700091',
   },
   clinic_address: 'Biswas Heart Care Clinic, 1st Floor, Medical Plaza, Salt Lake, Kolkata 700091',

@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { AdminGalleryClient } from './AdminGalleryClient';
 
 export const metadata: Metadata = {
-  title: 'Gallery | Nanobot Medical Admin',
+  title: 'Gallery | Dr. Saurabh Biswas Admin',
   robots: 'noindex',
 };
 

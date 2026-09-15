@@ -25,8 +25,8 @@ loadEnv();
 
 const WATERMARK_TEXT = 'BISWAS HEART CARE';
 const WATERMARK_ANGLE = -30;
-const WATERMARK_DARK_OPACITY = 0.55;
-const WATERMARK_LIGHT_OPACITY = 0.85;
+const WATERMARK_DARK_OPACITY = 0.4;
+const WATERMARK_LIGHT_OPACITY = 0.7;
 
 function watermarkPositions(width, height) {
   return [
@@ -153,6 +153,23 @@ async function processRow({ table, folder }, row) {
     return;
   }
 
+  // Deterministic idempotency: files we uploaded already carry a
+  // 'watermarked' tag. Skip them without downloading (the old pixel
+  // heuristic is too weak to distinguish a light watermark reliably).
+  if (oldFileId) {
+    try {
+      const details = await imagekit.getFileDetails(oldFileId);
+      const tags = details?.tags || [];
+      if (tags.includes('watermarked')) {
+        skipped += 1;
+        console.log(`[skip] ${table}/${id} already watermarked (tag)`);
+        return;
+      }
+    } catch {
+      // File detail lookup failed; fall through to the pixel check below
+    }
+  }
+
   const urlNoQuery = imageUrl.split('?')[0];
   const fileName = decodeURIComponent(urlNoQuery.split('/').pop() || `image-${id}.jpg`);
 
@@ -174,6 +191,7 @@ async function processRow({ table, folder }, row) {
       file: watermarked.toString('base64'),
       fileName,
       folder: `/${folder}`,
+      tags: ['watermarked'],
     });
 
     const { error: updateError } = await supabase

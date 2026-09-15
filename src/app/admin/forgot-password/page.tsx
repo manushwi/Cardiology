@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { ForgotPasswordClient } from './ForgotPasswordClient';
 
 export const metadata: Metadata = {
-  title: 'Forgot Password | Nanobot Medical Admin',
+  title: 'Forgot Password | Dr. Saurabh Biswas Admin',
   robots: 'noindex',
 };
 

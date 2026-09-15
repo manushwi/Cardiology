@@ -19,8 +19,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Video,
+  ExternalLink,
 } from 'lucide-react';
 import Image from 'next/image';
+
+const SITE_URL = process.env['NEXT_PUBLIC_SITE_URL'] || 'https://dr.saurabhbiswas.com';
 
 const adminNavigation = [
   { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
@@ -79,7 +82,7 @@ export default function AdminSidebar({ children }: { children: React.ReactNode }
           <Link href="/admin" className="flex items-center gap-2">
             <Image
               src={IMAGES.logo}
-              alt="Nanobot Admin"
+              alt="Dr. Saurabh Biswas"
               width={366}
               height={200}
               className="h-8 w-auto rounded"
@@ -91,7 +94,7 @@ export default function AdminSidebar({ children }: { children: React.ReactNode }
                   : 'text-base font-semibold text-white/85'
               }
             >
-              Nanobot Admin
+              Dr. Saurabh Biswas
             </span>
           </Link>
           <button
@@ -148,7 +151,27 @@ export default function AdminSidebar({ children }: { children: React.ReactNode }
           <button className="p-2 text-white/60 md:hidden" onClick={() => setSidebarOpen(true)}>
             <Menu className="h-5 w-5" />
           </button>
-          <div />
+          <div className="flex items-center gap-2">
+            <a
+              href={SITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-white/60 transition-colors hover:text-white/90 md:inline-flex"
+              style={{ backgroundColor: 'rgba(46,111,158,0.12)', color: 'var(--accent)' }}
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              View live site
+            </a>
+            <a
+              href={SITE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center rounded-lg p-2 text-white/60 transition-colors hover:text-white/90 md:hidden"
+              aria-label="View live site"
+            >
+              <ExternalLink className="h-5 w-5" />
+            </a>
+          </div>
         </header>
         <main className="flex-1 overflow-auto p-4 md:p-6 lg:p-8">{children}</main>
       </div>

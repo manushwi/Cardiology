@@ -5,8 +5,16 @@ function getResendClient() {
   return new Resend(process.env['RESEND_API_KEY']!);
 }
 
-const FROM_EMAIL = process.env['EMAIL_FROM'] || 'appointments@nanobotmedical.com';
-const DOCTOR_EMAIL = process.env['EMAIL_DOCTOR'] || 'doctor@nanobotmedical.com';
+const FROM_EMAIL = process.env['EMAIL_FROM'] || 'no-reply@dr.saurabhbiswas.com';
+const DOCTOR_EMAIL = process.env['EMAIL_DOCTOR'] || 'doctors.beyond.medicine.india@gmail.com';
+
+// Base URL for links inside emails (dashboard, booking, website). Falls back to
+// the production domain so emails never render "undefined/..." links. Set
+// NEXT_PUBLIC_SITE_URL on Vercel to control this.
+const SITE_URL = (process.env['NEXT_PUBLIC_SITE_URL'] || 'https://dr.saurabhbiswas.com').replace(
+  /\/+$/,
+  ''
+);
 
 interface AppointmentEmailData {
   patientName: string;
@@ -44,32 +52,39 @@ function formatEmailTime(time: string): string {
 function getEmailStyles(): string {
   return `
     <style>
+      :root { color-scheme: dark; }
       * { margin: 0; padding: 0; box-sizing: border-box; }
-      body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1a1a1a; background: #f5f5f5; }
-      .container { max-width: 600px; margin: 0 auto; background: #ffffff; }
-      .header { background: #030303; padding: 40px 30px; text-align: center; }
-      .logo { display: inline-block; }
-      .logo img { width: 120px; height: auto; border-radius: 8px; }
-      .content { padding: 40px 30px; }
-      .greeting { font-size: 24px; font-weight: 600; color: #030303; margin-bottom: 16px; }
-      .message { font-size: 16px; color: #4a4a4a; margin-bottom: 30px; line-height: 1.7; }
-      .details-card { background: #f8f9fa; border-radius: 12px; padding: 24px; margin-bottom: 30px; border: 1px solid #e9ecef; }
-      .detail-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #e9ecef; }
+      body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #E8EFFA; background: #04060C; color-scheme: dark; -webkit-font-smoothing: antialiased; }
+      .container { max-width: 620px; margin: 0 auto; background: #071020; border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; overflow: hidden; box-shadow: 0 48px 96px -48px rgba(0,0,0,0.9); }
+      .header { background: radial-gradient(120% 150% at 50% 0%, #0D1B30 0%, #0A1424 45%, #071020 100%); border-bottom: 1px solid rgba(255,255,255,0.06); box-shadow: inset 0 4px 0 0 #00D4FF; padding: 46px 30px 40px; text-align: center; }
+      .logo { display: inline-block; line-height: 0; }
+      .logo img { width: 150px; height: auto; border-radius: 12px; box-shadow: 0 16px 40px -16px rgba(0,212,255,0.5); }
+      .brand-line { margin-top: 16px; color: #7FD4FF; font-size: 12px; letter-spacing: 3.5px; text-transform: uppercase; font-weight: 600; }
+      .content { padding: 38px 32px 44px; }
+      .eyebrow { color: #00D4FF; font-size: 11px; font-weight: 700; letter-spacing: 2.6px; text-transform: uppercase; margin-bottom: 10px; }
+      .greeting { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; color: #FFFFFF; margin-bottom: 6px; }
+      .message { font-size: 15px; color: #A7B6CC; margin: 12px 0 0; line-height: 1.75; }
+      .message strong { color: #EFF5FF; font-weight: 600; }
+      .details-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 6px 20px; margin: 26px 0; }
+      .detail-row { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; padding: 13px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
       .detail-row:last-child { border-bottom: none; }
-      .detail-label { font-weight: 500; color: #6c757d; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
-      .detail-value { font-weight: 600; color: #030303; font-size: 16px; text-align: right; }
-      .detail-value.highlight { color: #00D4FF; }
-      .cta-button { display: inline-block; background: #00D4FF; color: #030303; padding: 16px 32px; border-radius: 8px; font-weight: 600; font-size: 16px; text-decoration: none; text-align: center; }
-      .footer { background: #f8f9fa; padding: 30px; text-align: center; border-top: 1px solid #e9ecef; }
-      .footer-text { color: #6c757d; font-size: 14px; }
-      .footer-links { margin-top: 16px; }
-      .footer-links a { color: #00D4FF; text-decoration: none; margin: 0 12px; font-size: 14px; }
-      .reference-box { background: #030303; color: #00D4FF; padding: 16px; border-radius: 8px; text-align: center; font-family: monospace; font-size: 16px; font-weight: 600; letter-spacing: 1px; margin-bottom: 24px; }
+      .detail-label { color: #8FA3BF; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.3px; padding-top: 3px; white-space: nowrap; }
+      .detail-value { color: #EAF2FB; font-size: 15px; font-weight: 600; text-align: right; }
+      .detail-value.highlight { color: #4FD8FF; }
+      .reference-box { background: linear-gradient(135deg, rgba(0,212,255,0.14) 0%, rgba(46,111,158,0.14) 100%); border: 1px solid rgba(0,212,255,0.35); color: #62E7FF; padding: 15px 18px; border-radius: 12px; text-align: center; font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; font-size: 15px; font-weight: 700; letter-spacing: 1.2px; margin: 4px 0 8px; }
+      .cta-wrap { text-align: center; margin-top: 38px; }
+      .cta-button { display: inline-block; background: linear-gradient(135deg, #00D4FF 0%, #2E6F9E 100%); color: #04121B; padding: 15px 36px; border-radius: 12px; font-weight: 700; font-size: 15px; text-decoration: none; text-align: center; box-shadow: 0 16px 36px -14px rgba(0,212,255,0.55); }
+      .footer { background: rgba(255,255,255,0.02); border-top: 1px solid rgba(255,255,255,0.06); padding: 28px 30px 30px; text-align: center; }
+      .footer-text { color: #6B7C96; font-size: 13px; }
+      .footer-links { margin-top: 14px; font-size: 13px; }
+      .footer-links a { color: #00D4FF; text-decoration: none; margin: 0 14px; }
       @media (max-width: 480px) {
-        .content { padding: 24px 20px; }
-        .header { padding: 30px 20px; }
-        .detail-row { flex-direction: column; gap: 4px; }
+        .container { border-radius: 12px; }
+        .content { padding: 28px 20px 34px; }
+        .header { padding: 34px 20px 30px; }
+        .detail-row { flex-direction: column; gap: 6px; }
         .detail-value { text-align: left; }
+        .greeting { font-size: 22px; }
       }
     </style>
   `;
@@ -89,8 +104,10 @@ function patientConfirmationTemplate(data: AppointmentEmailData): string {
       <div class="container">
         <div class="header">
           <div class="logo"><img src="${IMAGES.logo}" alt="Dr. Saurabh Biswas" width="220" height="120" /></div>
+          <p class="brand-line">Dr. Saurabh Biswas &middot; Cardiology</p>
         </div>
         <div class="content">
+          <p class="eyebrow">Patient Confirmation</p>
           <h1 class="greeting">Appointment Request Received</h1>
           <p class="message">Dear ${data.patientName},</p>
           <p class="message">
@@ -144,8 +161,8 @@ function patientConfirmationTemplate(data: AppointmentEmailData): string {
             Need to reschedule or cancel? Please contact us at least 24 hours in advance.
           </p>
 
-          <div style="text-align: center; margin-top: 40px;">
-            <a href="${process.env['NEXT_PUBLIC_SITE_URL']}/book-appointment?ref=${data.bookingReference}" class="cta-button">
+          <div class="cta-wrap">
+            <a href="${SITE_URL}/book-appointment?ref=${data.bookingReference}" class="cta-button">
               Manage Appointment
             </a>
           </div>
@@ -153,9 +170,9 @@ function patientConfirmationTemplate(data: AppointmentEmailData): string {
         <div class="footer">
           <p class="footer-text">Dr. Saurabh Biswas - Consultant Interventional Cardiologist</p>
           <div class="footer-links">
-            <a href="${process.env['NEXT_PUBLIC_SITE_URL']}">Website</a>
+            <a href="${SITE_URL}">Website</a>
             <a href="mailto:${FROM_EMAIL}">Contact</a>
-            <a href="${process.env['NEXT_PUBLIC_SITE_URL']}/privacy">Privacy Policy</a>
+            <a href="${SITE_URL}/privacy">Privacy Policy</a>
           </div>
         </div>
       </div>
@@ -178,8 +195,10 @@ function doctorNotificationTemplate(data: AppointmentEmailData): string {
       <div class="container">
         <div class="header">
           <div class="logo"><img src="${IMAGES.logo}" alt="Dr. Saurabh Biswas" width="220" height="120" /></div>
+          <p class="brand-line">Dr. Saurabh Biswas &middot; Cardiology</p>
         </div>
         <div class="content">
+          <p class="eyebrow">Team Notification</p>
           <h1 class="greeting">New Appointment Booked</h1>
           <p class="message">A new appointment has been scheduled:</p>
           
@@ -216,8 +235,8 @@ function doctorNotificationTemplate(data: AppointmentEmailData): string {
             </div>
           </div>
 
-          <div style="text-align: center; margin-top: 40px;">
-            <a href="${process.env['NEXT_PUBLIC_SITE_URL']}/admin/appointments" class="cta-button">
+          <div class="cta-wrap">
+            <a href="${SITE_URL}/admin/appointments" class="cta-button">
               View in Dashboard
             </a>
           </div>
@@ -326,8 +345,10 @@ function appointmentConfirmedPatientTemplate(data: AppointmentEmailData): string
       <div class="container">
         <div class="header">
           <div class="logo"><img src="${IMAGES.logo}" alt="Dr. Saurabh Biswas" width="220" height="120" /></div>
+          <p class="brand-line">Dr. Saurabh Biswas &middot; Cardiology</p>
         </div>
         <div class="content">
+          <p class="eyebrow">Booking Confirmed</p>
           <h1 class="greeting">Appointment Confirmed</h1>
           <p class="message">Dear ${data.patientName},</p>
           <p class="message">Great news! Your appointment has been <strong>confirmed</strong> by the doctor.</p>
@@ -362,8 +383,8 @@ function appointmentConfirmedPatientTemplate(data: AppointmentEmailData): string
             ${data.type.toLowerCase().includes('video') ? 'For video consultations, you will receive a meeting link 15 minutes prior to your appointment.' : ''}
           </p>
 
-          <div style="text-align: center; margin-top: 40px;">
-            <a href="${process.env['NEXT_PUBLIC_SITE_URL']}/book-appointment?ref=${data.bookingReference}" class="cta-button">
+          <div class="cta-wrap">
+            <a href="${SITE_URL}/book-appointment?ref=${data.bookingReference}" class="cta-button">
               View Appointment
             </a>
           </div>
@@ -371,7 +392,7 @@ function appointmentConfirmedPatientTemplate(data: AppointmentEmailData): string
         <div class="footer">
           <p class="footer-text">Dr. Saurabh Biswas - Consultant Interventional Cardiologist</p>
           <div class="footer-links">
-            <a href="${process.env['NEXT_PUBLIC_SITE_URL']}">Website</a>
+            <a href="${SITE_URL}">Website</a>
             <a href="mailto:${FROM_EMAIL}">Contact</a>
           </div>
         </div>
@@ -395,8 +416,10 @@ function appointmentCancelledPatientTemplate(data: AppointmentEmailData): string
       <div class="container">
         <div class="header">
           <div class="logo"><img src="${IMAGES.logo}" alt="Dr. Saurabh Biswas" width="220" height="120" /></div>
+          <p class="brand-line">Dr. Saurabh Biswas &middot; Cardiology</p>
         </div>
         <div class="content">
+          <p class="eyebrow">Booking Cancelled</p>
           <h1 class="greeting">Appointment Cancelled</h1>
           <p class="message">Dear ${data.patientName},</p>
           <p class="message">We regret to inform you that your appointment has been <strong>cancelled</strong>.</p>
@@ -422,8 +445,8 @@ function appointmentCancelledPatientTemplate(data: AppointmentEmailData): string
             If you believe this was a mistake or you would like to reschedule, please contact us.
           </p>
 
-          <div style="text-align: center; margin-top: 40px;">
-            <a href="${process.env['NEXT_PUBLIC_SITE_URL']}/?book=1#contact" class="cta-button">
+          <div class="cta-wrap">
+            <a href="${SITE_URL}/?book=1#contact" class="cta-button">
               Book Again
             </a>
           </div>
@@ -431,7 +454,7 @@ function appointmentCancelledPatientTemplate(data: AppointmentEmailData): string
         <div class="footer">
           <p class="footer-text">Dr. Saurabh Biswas - Consultant Interventional Cardiologist</p>
           <div class="footer-links">
-            <a href="${process.env['NEXT_PUBLIC_SITE_URL']}">Website</a>
+            <a href="${SITE_URL}">Website</a>
             <a href="mailto:${FROM_EMAIL}">Contact</a>
           </div>
         </div>
@@ -455,8 +478,10 @@ function appointmentCompletedPatientTemplate(data: AppointmentEmailData): string
       <div class="container">
         <div class="header">
           <div class="logo"><img src="${IMAGES.logo}" alt="Dr. Saurabh Biswas" width="220" height="120" /></div>
+          <p class="brand-line">Dr. Saurabh Biswas &middot; Cardiology</p>
         </div>
         <div class="content">
+          <p class="eyebrow">Visit Completed</p>
           <h1 class="greeting">Appointment Complete</h1>
           <p class="message">Dear ${data.patientName},</p>
           <p class="message">Your appointment with <strong>${data.doctorName}</strong> has been marked as <strong>completed</strong>.</p>
@@ -487,8 +512,8 @@ function appointmentCompletedPatientTemplate(data: AppointmentEmailData): string
             We&apos;d appreciate it if you could share your experience by leaving a review on our website.
           </p>
 
-          <div style="text-align: center; margin-top: 40px;">
-            <a href="${process.env['NEXT_PUBLIC_SITE_URL']}#testimonials" class="cta-button">
+          <div class="cta-wrap">
+            <a href="${SITE_URL}#testimonials" class="cta-button">
               Leave a Review
             </a>
           </div>
@@ -496,7 +521,7 @@ function appointmentCompletedPatientTemplate(data: AppointmentEmailData): string
         <div class="footer">
           <p class="footer-text">Dr. Saurabh Biswas - Consultant Interventional Cardiologist</p>
           <div class="footer-links">
-            <a href="${process.env['NEXT_PUBLIC_SITE_URL']}">Website</a>
+            <a href="${SITE_URL}">Website</a>
             <a href="mailto:${FROM_EMAIL}">Contact</a>
           </div>
         </div>
@@ -520,8 +545,10 @@ function appointmentRejectedPatientTemplate(data: AppointmentEmailData): string 
       <div class="container">
         <div class="header">
           <div class="logo"><img src="${IMAGES.logo}" alt="Dr. Saurabh Biswas" width="220" height="120" /></div>
+          <p class="brand-line">Dr. Saurabh Biswas &middot; Cardiology</p>
         </div>
         <div class="content">
+          <p class="eyebrow">Slot Not Available</p>
           <h1 class="greeting">Appointment Not Available</h1>
           <p class="message">Dear ${data.patientName},</p>
           <p class="message">
@@ -551,8 +578,8 @@ function appointmentRejectedPatientTemplate(data: AppointmentEmailData): string 
             the dates the doctor is available.
           </p>
 
-          <div style="text-align: center; margin-top: 40px;">
-            <a href="${process.env['NEXT_PUBLIC_SITE_URL']}/?book=1#contact" class="cta-button">
+          <div class="cta-wrap">
+            <a href="${SITE_URL}/?book=1#contact" class="cta-button">
               Book Another Slot
             </a>
           </div>
@@ -560,7 +587,7 @@ function appointmentRejectedPatientTemplate(data: AppointmentEmailData): string 
         <div class="footer">
           <p class="footer-text">Dr. Saurabh Biswas - Consultant Interventional Cardiologist</p>
           <div class="footer-links">
-            <a href="${process.env['NEXT_PUBLIC_SITE_URL']}">Website</a>
+            <a href="${SITE_URL}">Website</a>
             <a href="mailto:${FROM_EMAIL}">Contact</a>
           </div>
         </div>

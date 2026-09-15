@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import { ResetPasswordClient } from './ResetPasswordClient';
 
 export const metadata: Metadata = {
-  title: 'Reset Password | Nanobot Medical Admin',
+  title: 'Reset Password | Dr. Saurabh Biswas Admin',
   robots: 'noindex',
 };
 

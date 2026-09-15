@@ -81,10 +81,17 @@ export function AdminReviewsClient() {
   if (loading) {
     return (
       <div className="animate-pulse">
-        <div className="rounded-8 mb-5 h-6 w-32" style={{ backgroundColor: 'white/5' }} />
+        <div
+          className="rounded-8 mb-5 h-6 w-32"
+          style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}
+        />
         <div className="mb-6 flex flex-wrap gap-2">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-8 w-24 rounded-full" style={{ backgroundColor: 'white/5' }} />
+            <div
+              key={i}
+              className="h-8 w-24 rounded-full"
+              style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}
+            />
           ))}
         </div>
         <div className="grid gap-3.5">

@@ -29,13 +29,40 @@ const TABS = [
   { key: 'cancelled', label: 'Cancelled' },
 ] as const;
 
-const STATUS_STYLES: Record<string, string> = {
-  pending: 'bg-[rgba(245,158,11,0.08)] border-[rgba(245,158,11,0.2)] text-[#F59E0B]',
-  confirmed: 'bg-[rgba(34,197,94,0.08)] border-[rgba(34,197,94,0.2)] text-[#22C55E]',
-  completed: 'bg-[rgba(148,163,184,0.08)] border-[rgba(148,163,184,0.2)] text-[#94A3B8]',
-  cancelled: 'bg-[rgba(239,68,68,0.08)] border-[rgba(239,68,68,0.2)] text-[#EF4444]',
-  rejected: 'bg-[rgba(239,68,68,0.08)] border-[rgba(239,68,68,0.2)] text-[#EF4444]',
-  rescheduled: 'bg-[rgba(96,165,250,0.08)] border-[rgba(96,165,250,0.2)] text-[#60A5FA]',
+const STATUS_STYLES: Record<
+  string,
+  { backgroundColor: string; borderColor: string; color: string }
+> = {
+  pending: {
+    backgroundColor: 'rgba(245,158,11,0.14)',
+    borderColor: 'rgba(245,158,11,0.4)',
+    color: '#FBBF24',
+  },
+  confirmed: {
+    backgroundColor: 'rgba(34,197,94,0.14)',
+    borderColor: 'rgba(34,197,94,0.4)',
+    color: '#4ADE80',
+  },
+  completed: {
+    backgroundColor: 'rgba(148,163,184,0.16)',
+    borderColor: 'rgba(148,163,184,0.4)',
+    color: '#CBD5E1',
+  },
+  cancelled: {
+    backgroundColor: 'rgba(239,68,68,0.14)',
+    borderColor: 'rgba(239,68,68,0.4)',
+    color: '#F87171',
+  },
+  rejected: {
+    backgroundColor: 'rgba(239,68,68,0.08)',
+    borderColor: 'rgba(239,68,68,0.2)',
+    color: '#EF4444',
+  },
+  rescheduled: {
+    backgroundColor: 'rgba(96,165,250,0.14)',
+    borderColor: 'rgba(96,165,250,0.4)',
+    color: '#93C5FD',
+  },
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -145,10 +172,17 @@ export function AdminAppointmentsClient() {
   if (loading) {
     return (
       <div className="animate-pulse">
-        <div className="rounded-8 mb-5 h-6 w-32" style={{ backgroundColor: 'white/5' }} />
+        <div
+          className="rounded-8 mb-5 h-6 w-32"
+          style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}
+        />
         <div className="mb-6 flex flex-wrap gap-2">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-8 w-20 rounded-full" style={{ backgroundColor: 'white/5' }} />
+            <div
+              key={i}
+              className="h-8 w-20 rounded-full"
+              style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}
+            />
           ))}
         </div>
         <div className="grid gap-3.5">
@@ -160,13 +194,22 @@ export function AdminAppointmentsClient() {
             >
               <div
                 className="h-10 w-10 shrink-0 rounded-full"
-                style={{ backgroundColor: 'white/5' }}
+                style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}
               />
               <div className="flex-1 space-y-2">
-                <div className="rounded-8 h-4 w-32" style={{ backgroundColor: 'white/5' }} />
-                <div className="rounded-8 h-3 w-24" style={{ backgroundColor: 'white/5' }} />
+                <div
+                  className="rounded-8 h-4 w-32"
+                  style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}
+                />
+                <div
+                  className="rounded-8 h-3 w-24"
+                  style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}
+                />
               </div>
-              <div className="h-6 w-20 rounded-full" style={{ backgroundColor: 'white/5' }} />
+              <div
+                className="h-6 w-20 rounded-full"
+                style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}
+              />
             </div>
           ))}
         </div>
@@ -264,9 +307,8 @@ export function AdminAppointmentsClient() {
               </div>
 
               <span
-                className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] ${
-                  STATUS_STYLES[apt.status] || ''
-                }`}
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px]"
+                style={STATUS_STYLES[apt.status]}
               >
                 {STATUS_LABEL[apt.status] || apt.status}
               </span>

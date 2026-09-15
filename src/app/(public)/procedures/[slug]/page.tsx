@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: ProcedurePageProps): Promise<
   const procedure = getProcedureBySlug(slug);
   if (!procedure) return {};
 
-  const siteUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'http://localhost:3000';
+  const siteUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'https://dr.saurabhbiswas.com';
   const settings = await getSiteWideSettings().catch(() => null);
   const pagePath = `/procedures/${slug}`;
   const seo = await getSEOMetadata(pagePath).catch(() => null);

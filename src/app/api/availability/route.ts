@@ -2,11 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   getOffDays,
   getClinicSchedule,
-  getAppointments,
-  getAppointmentsInRange,
   updateOffDays,
   updateClinicSchedule,
 } from '@/lib/supabase/queries';
+import { createServerSupabaseClientWithServiceRole } from '@/lib/supabase/server';
 import { getTimeSlots, formatTime, normalizeTime, toDateStr } from '@/lib/utils';
 import { getAdminUser } from '@/lib/supabase/admin';
 import { z } from 'zod';
@@ -37,21 +36,33 @@ export async function GET(request: NextRequest) {
     const date = searchParams.get('date');
     const upcoming = searchParams.get('upcoming');
 
+    const supabase = await createServerSupabaseClientWithServiceRole();
     const [offDays, schedule] = await Promise.all([getOffDays(), getClinicSchedule()]);
     const offDayStrings = offDays.map((o) => o.date);
 
     // Upcoming dates with at least one remaining slot (public booking, no auth)
     if (upcoming === '1') {
-      const days = Math.min(parseInt(searchParams.get('days') || '30', 10) || 30, 60);
+      const days = Math.min(parseInt(searchParams.get('days') || '7', 10) || 7, 14);
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const fromDate = toDateStr(today);
       const toDate = toDateStr(new Date(today.getTime() + days * 86400000));
 
-      const existing = await getAppointmentsInRange(fromDate, toDate).catch((err) => {
+      // Lightweight query: only fetch the 3 columns we need, no count/sort overhead
+      let existing: { appointment_date: string; appointment_time: string; status: string }[] = [];
+      try {
+        const r = await supabase
+          .from('appointments')
+          .select('appointment_date, appointment_time, status')
+          .gte('appointment_date', fromDate)
+          .lte('appointment_date', toDate);
+        existing =
+          (r.data as { appointment_date: string; appointment_time: string; status: string }[]) ||
+          [];
+      } catch (err) {
         console.error('Failed to load appointments for availability:', err);
-        return [];
-      });
+        existing = [];
+      }
 
       const daysOfWeek = [
         'Sunday',
@@ -119,11 +130,18 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: true, data: { offDays: offDayStrings, schedule } });
     }
 
-    const appointmentsResult = await getAppointments({ date }).catch(() => ({
-      data: [] as { appointment_time: string; status?: string }[],
-      total: 0,
-    }));
-    const appointments = appointmentsResult.data;
+    // Lightweight query: only fetch the 2 columns we need, no count/sort/pagination
+    let appointments: { appointment_time: string; status: string }[] = [];
+    try {
+      const r = await supabase
+        .from('appointments')
+        .select('appointment_time, status')
+        .eq('appointment_date', date);
+      appointments = (r.data as { appointment_time: string; status: string }[]) || [];
+    } catch (err) {
+      console.error('Failed to load appointments for date:', err);
+      appointments = [];
+    }
 
     const isOffDay = offDayStrings.includes(date);
     const booked = new Set(

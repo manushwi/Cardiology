@@ -85,7 +85,7 @@ export function SeoEditModal({
 
   const insertSchemaTemplate = () => {
     const isProcedure = path.startsWith('/procedures/');
-    const baseUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'https://www.saurabhbiswas.com';
+    const baseUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'https://dr.saurabhbiswas.com';
     const url = draft.canonical_url?.trim() || `${baseUrl.replace(/\/$/, '')}${path}`;
     const name = draft.meta_title?.trim() || title;
     const schema: Record<string, unknown> = {

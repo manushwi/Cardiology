@@ -2,8 +2,8 @@ import sharp from 'sharp';
 
 const WATERMARK_TEXT = 'BISWAS HEART CARE';
 const WATERMARK_ANGLE = -30;
-const WATERMARK_DARK_OPACITY = 0.55;
-const WATERMARK_LIGHT_OPACITY = 0.85;
+const WATERMARK_DARK_OPACITY = 0.4;
+const WATERMARK_LIGHT_OPACITY = 0.7;
 
 export function watermarkPositions(width: number, height: number) {
   return [

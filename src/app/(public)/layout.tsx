@@ -45,7 +45,7 @@ const DEFAULT_KEYWORDS = [
 ];
 
 export async function generateMetadata(): Promise<Metadata> {
-  const envUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'http://localhost:3000';
+  const envUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'https://dr.saurabhbiswas.com';
   const settings = await getSiteWideSettings().catch(() => null);
   const baseUrl = settings?.site_url || envUrl;
   const siteName = settings?.site_name || 'Dr. Saurabh Biswas | Cardiology';

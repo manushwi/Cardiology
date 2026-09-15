@@ -2,7 +2,7 @@ import { IMAGES } from '@/lib/imagekit';
 import { getSiteWideSettings } from '@/lib/supabase/queries';
 
 export async function JsonLd() {
-  const envUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'http://localhost:3000';
+  const envUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'https://dr.saurabhbiswas.com';
   const settings = await getSiteWideSettings().catch(() => null);
 
   const siteUrl = (settings?.site_url || envUrl).replace(/\/$/, '');

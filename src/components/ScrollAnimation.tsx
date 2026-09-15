@@ -11,6 +11,8 @@ export interface ScrollAnimationProps {
   mobileTotalFrames?: number;
   framePrefix?: string;
   framePad?: number;
+  mobileFramePrefix?: string;
+  mobileFramePad?: number;
   accentColor?: string;
   backgroundColor?: string;
   scrollHeight?: string;
@@ -31,6 +33,8 @@ export function ScrollAnimation({
   mobileTotalFrames,
   framePrefix = '',
   framePad = 0,
+  mobileFramePrefix,
+  mobileFramePad,
   accentColor = '#2e6f9e',
   backgroundColor = '#08090D',
   scrollHeight = '300vh',
@@ -54,6 +58,9 @@ export function ScrollAnimation({
 
   const activeFolder = isMobile && mobileImageFolderPath ? mobileImageFolderPath : imageFolderPath;
   const activeFrames = isMobile && mobileTotalFrames ? mobileTotalFrames : totalFrames;
+  const activePrefix =
+    isMobile && mobileFramePrefix !== undefined ? mobileFramePrefix : framePrefix;
+  const activePad = isMobile && mobileFramePad !== undefined ? mobileFramePad : framePad;
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -80,8 +87,8 @@ export function ScrollAnimation({
             scrollYProgress={scrollYProgress}
             totalFrames={activeFrames}
             imageFolderPath={activeFolder}
-            framePrefix={framePrefix}
-            framePad={framePad}
+            framePrefix={activePrefix}
+            framePad={activePad}
             backgroundColor={backgroundColor}
             loadingTitle={loadingTitle}
             loadingSubtitle={loadingSubtitle}

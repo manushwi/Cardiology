@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { GalleryImage } from '@/types';
 
 // Intentional bento collage for 6 images on a 4-col x 3-row grid:
@@ -46,11 +46,40 @@ export function GalleryPreview() {
 
   if (loading) {
     return (
-      <section className="bg-dark-bg border-dark-border border-t px-6 py-24 text-white md:px-12 md:py-32">
+      <section
+        className="bg-dark-bg border-dark-border border-t px-6 py-24 text-white md:px-12 md:py-32"
+        aria-busy="true"
+        aria-label="Loading gallery"
+      >
         <div className="mx-auto max-w-[1400px]">
-          <div className="text-dark-text-muted flex items-center justify-center gap-2">
-            <Loader2 className="h-5 w-5 animate-spin" />
-            <span className="font-mono text-xs tracking-widest uppercase">Loading gallery...</span>
+          <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div>
+              <span className="text-accent block font-mono text-[11px] font-bold tracking-[0.3em] uppercase">
+                Showcase
+              </span>
+              <h2 className="ref-title-2 mt-3">Our Gallery</h2>
+            </div>
+            <Link href="/gallery" className="ref-link inline-flex items-center gap-2">
+              View Full Gallery <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div
+            className="grid auto-rows-[150px] grid-cols-2 gap-4 md:grid-cols-4 lg:auto-rows-[180px]"
+            aria-hidden="true"
+          >
+            {[0, 1, 2, 3, 4, 5].map((i) => {
+              const config = TILE_CONFIG[i % TILE_CONFIG.length]!;
+              return (
+                <div
+                  key={i}
+                  className={`border-dark-border relative overflow-hidden rounded-2xl border ${config.col} ${config.row} ${config.aspect}`}
+                >
+                  <div className="bg-dark-panel animate-skeleton absolute inset-0" />
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/[0.06] via-transparent to-transparent" />
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

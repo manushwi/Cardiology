@@ -125,18 +125,42 @@ export function InstagramReels() {
                   key={reel.id || `reel-${safeIdx * perView + i}`}
                   className="bg-dark-panel border-dark-border relative flex w-full flex-col overflow-hidden rounded-2xl border shadow-2xl"
                 >
-                  <div className="relative aspect-[9/14] w-full">
+                  {/* Card header — Instagram glyph + permalink */}
+                  <div className="border-dark-border/40 flex items-center justify-between gap-2 px-4 py-2.5">
+                    <span className="flex items-center gap-2">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-[#F58529] via-[#DD2A7B] to-[#8134AF]">
+                        <Instagram className="h-3.5 w-3.5 text-white" />
+                      </span>
+                      <span className="text-dark-text-secondary font-mono text-[10px] font-bold tracking-widest uppercase">
+                        Reel
+                      </span>
+                    </span>
+                    <a
+                      href={reel.url.replace(/\/embed\/?$/, '')}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-accent font-mono text-[10px] font-bold tracking-wider uppercase hover:underline"
+                    >
+                      View <span aria-hidden="true">&nearr;</span>
+                    </a>
+                  </div>
+
+                  {/* Video — the embed is scaled up and cropped so Instagram's
+                      white header/footer chrome falls outside the dark card. */}
+                  <div className="relative aspect-[9/14] w-full overflow-hidden bg-black">
                     <iframe
                       src={reel.url}
-                      className="absolute inset-0 h-full w-full border-0"
+                      className="absolute top-[-13%] left-0 h-[142%] w-full border-0"
                       allowFullScreen
                       loading="lazy"
                       title={`Instagram Reel: ${reel.caption}`}
                     />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
                   </div>
-                  <div className="border-dark-border/40 border-t px-4 py-2">
-                    <span className="text-accent block font-mono text-[11px] font-bold tracking-widest uppercase">
-                      {reel.caption}
+
+                  <div className="border-dark-border/40 border-t px-4 py-3">
+                    <span className="line-clamp-2 block text-xs font-light text-white/70">
+                      {reel.caption || 'Watch on Instagram'}
                     </span>
                   </div>
                 </div>

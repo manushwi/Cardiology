@@ -66,7 +66,7 @@ export function ForgotPasswordClient() {
           >
             <Image
               src={IMAGES.logo}
-              alt="Nanobot Medical"
+              alt="Dr. Saurabh Biswas"
               width={366}
               height={200}
               className="h-12 w-auto rounded"

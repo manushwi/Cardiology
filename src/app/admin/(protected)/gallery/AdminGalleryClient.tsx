@@ -155,14 +155,17 @@ export function AdminGalleryClient() {
             className="rounded-12 mb-5 p-8"
             style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }}
           >
-            <div className="rounded-12 h-12 w-full" style={{ backgroundColor: 'white/5' }} />
+            <div
+              className="rounded-12 h-12 w-full"
+              style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}
+            />
           </div>
           <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <div
                 key={i}
                 className="rounded-12 aspect-[4/3]"
-                style={{ backgroundColor: 'white/5' }}
+                style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}
               />
             ))}
           </div>

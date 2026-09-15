@@ -123,7 +123,10 @@ export function AdminAvailabilityClient() {
   if (loading) {
     return (
       <div className="animate-pulse">
-        <div className="rounded-8 mb-5 h-6 w-40" style={{ backgroundColor: 'white/5' }} />
+        <div
+          className="rounded-8 mb-5 h-6 w-40"
+          style={{ backgroundColor: 'rgba(255,255,255,0.06)' }}
+        />
         <div className="rounded-12 h-96" style={{ backgroundColor: '#161714' }} />
       </div>
     );

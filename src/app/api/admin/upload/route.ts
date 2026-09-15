@@ -91,8 +91,10 @@ export async function POST(request: NextRequest) {
     // the bytes with sharp rather than trusting the client MIME header, which is
     // often empty or wrong.
     const inputBuffer = Buffer.from(base64, 'base64');
+    let watermarked = false;
     if (await isRasterImage(inputBuffer)) {
       base64 = (await addWatermark(inputBuffer)).toString('base64');
+      watermarked = true;
     }
 
     const safeName = String(fileName).replace(/[^a-zA-Z0-9._-]/g, '_');
@@ -103,6 +105,8 @@ export async function POST(request: NextRequest) {
       file: base64,
       fileName: safeName,
       ...(safeFolder ? { folder: safeFolder } : {}),
+      // Tag marks the file as already watermarked so backfill runs can skip it
+      ...(watermarked ? { tags: ['watermarked'] } : {}),
     });
 
     return NextResponse.json({

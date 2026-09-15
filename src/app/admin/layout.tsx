@@ -15,7 +15,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: 'Admin | Nanobot Medical', template: '%s | Nanobot Medical' },
+  title: { default: 'Admin | Dr. Saurabh Biswas', template: '%s | Dr. Saurabh Biswas' },
   robots: 'noindex',
 };
 
