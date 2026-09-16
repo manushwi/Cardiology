@@ -120,6 +120,8 @@ export function useCreateBooking() {
       return {
         success: true,
         bookingReference: json.data?.bookingReference as string | undefined,
+        notifications: json.notifications as
+          { patientEmail?: boolean; doctorEmail?: boolean } | undefined,
       };
     } catch {
       return { success: false, error: 'Failed to book appointment. Please try again.' };
@@ -264,6 +266,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
   const [selectedTime, setSelectedTime] = useState('');
   const [selectedDisplayTime, setSelectedDisplayTime] = useState('');
   const [bookingReference, setBookingReference] = useState('');
+  const [emailStatus, setEmailStatus] = useState<'ok' | 'failed' | 'unknown'>('unknown');
 
   const [patientDetails, setPatientDetails] = useState({
     name: '',
@@ -290,6 +293,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
     setValidationError('');
 
     setPatientDetails((prev) => ({ ...prev, notes: initialReason || '' }));
+    setEmailStatus('unknown');
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -390,6 +394,7 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
 
       if (res.success) {
         setBookingReference(res.bookingReference || '');
+        setEmailStatus(res.notifications?.patientEmail === false ? 'failed' : 'ok');
         setStep(4);
       } else {
         setValidationError(res.error || 'Failed to book appointment. Please try again.');
@@ -828,13 +833,26 @@ export function BookingModal({ isOpen, onClose, initialReason = '' }: BookingMod
                       )}
                       <p>
                         <span className="font-bold text-white">COMMUNICATION:</span>{' '}
-                        <span className="text-accent">EMAIL DISPATCHED</span>
+                        <span
+                          className={emailStatus === 'failed' ? 'text-amber-400' : 'text-accent'}
+                        >
+                          {emailStatus === 'failed'
+                            ? 'EMAIL FAILED — CHECK SPAM OR CONTACT CLINIC'
+                            : 'EMAIL DISPATCHED'}
+                        </span>
                       </p>
                       <p>
                         <span className="font-bold text-white">TIMEZONE:</span> Asia/Kolkata (IST)
                       </p>
                     </div>
                   </div>
+
+                  {emailStatus === 'failed' && (
+                    <p className="max-w-sm rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs leading-relaxed text-amber-200/90">
+                      Your slot is booked, but the confirmation email could not be dispatched right
+                      now. Please note your booking reference above, or call the clinic to confirm.
+                    </p>
+                  )}
 
                   <div className="border-dark-border flex w-full justify-center border-t pt-6">
                     <button

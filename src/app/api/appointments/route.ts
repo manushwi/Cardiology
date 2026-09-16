@@ -144,20 +144,36 @@ export async function POST(request: NextRequest) {
     // Get doctor profile for notifications
     const doctor = await getDoctorProfile();
 
-    // Send notifications (non-blocking)
-    sendBookingConfirmation({
-      patient_name: appointment.patient_name,
-      patient_phone: appointment.patient_phone,
-      patient_email: appointment.patient_email,
-      appointment_date: appointment.appointment_date,
-      appointment_time: appointment.appointment_time,
-      appointment_type: appointment.appointment_type,
-      reason: appointment.reason,
-      booking_reference: appointment.booking_reference,
-      doctor_name: doctor?.name || 'Dr. Cardiologist',
-      clinic_info: doctor?.clinic_address || 'Nanobot Medical Clinic',
-      clinic_address: doctor?.clinic_address || 'Nanobot Medical Clinic',
-    }).catch(console.error);
+    // Send notifications and surface the result so failed emails don't go
+    // unnoticed (booking would otherwise appear "complete" with no mail sent).
+    let notifications = { patientEmail: false, doctorEmail: false };
+    try {
+      const results = await sendBookingConfirmation({
+        patient_name: appointment.patient_name,
+        patient_phone: appointment.patient_phone,
+        patient_email: appointment.patient_email,
+        appointment_date: appointment.appointment_date,
+        appointment_time: appointment.appointment_time,
+        appointment_type: appointment.appointment_type,
+        reason: appointment.reason,
+        booking_reference: appointment.booking_reference,
+        doctor_name: doctor?.name || 'Dr. Cardiologist',
+        clinic_info: doctor?.clinic_address || 'Nanobot Medical Clinic',
+        clinic_address: doctor?.clinic_address || 'Nanobot Medical Clinic',
+      });
+      notifications = {
+        patientEmail: results.results.patient.success,
+        doctorEmail: results.results.doctor.success,
+      };
+      if (!notifications.patientEmail || !notifications.doctorEmail) {
+        console.warn(
+          `Booking ${appointment.booking_reference}: notification results incomplete`,
+          JSON.stringify(results.results)
+        );
+      }
+    } catch (err) {
+      console.error(`Booking ${appointment.booking_reference}: notifications threw`, err);
+    }
 
     return NextResponse.json({
       success: true,
@@ -169,6 +185,7 @@ export async function POST(request: NextRequest) {
           type: appointment.appointment_type,
         },
       },
+      notifications,
     });
   } catch (error) {
     console.error('Error creating appointment:', error);

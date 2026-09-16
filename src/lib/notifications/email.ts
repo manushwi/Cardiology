@@ -121,30 +121,30 @@ function patientConfirmationTemplate(data: AppointmentEmailData): string {
           <div class="details-card">
             <div class="detail-row">
               <span class="detail-label">Doctor</span>
-              <span class="detail-value highlight">${data.doctorName}</span>
+              <span class="detail-value highlight"> ${data.doctorName}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Appointment Type</span>
-              <span class="detail-value">${data.type}</span>
+              <span class="detail-value"> ${data.type}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Date</span>
-              <span class="detail-value">${formatEmailDate(data.date)}</span>
+              <span class="detail-value"> ${formatEmailDate(data.date)}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Time</span>
-              <span class="detail-value">${formatEmailTime(data.time)}</span>
+              <span class="detail-value"> ${formatEmailTime(data.time)}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Location</span>
-              <span class="detail-value">${data.clinicInfo}</span>
+              <span class="detail-value"> ${data.clinicInfo}</span>
             </div>
             ${
               data.reason
                 ? `
             <div class="detail-row">
               <span class="detail-label">Reason</span>
-              <span class="detail-value">${data.reason}</span>
+              <span class="detail-value"> ${data.reason}</span>
             </div>
             `
                 : ''
@@ -160,12 +160,6 @@ function patientConfirmationTemplate(data: AppointmentEmailData): string {
           <p class="message">
             Need to reschedule or cancel? Please contact us at least 24 hours in advance.
           </p>
-
-          <div class="cta-wrap">
-            <a href="${SITE_URL}/book-appointment?ref=${data.bookingReference}" class="cta-button">
-              Manage Appointment
-            </a>
-          </div>
         </div>
         <div class="footer">
           <p class="footer-text">Dr. Saurabh Biswas - Consultant Interventional Cardiologist</p>
@@ -207,31 +201,31 @@ function doctorNotificationTemplate(data: AppointmentEmailData): string {
           <div class="details-card">
             <div class="detail-row">
               <span class="detail-label">Patient</span>
-              <span class="detail-value highlight">${data.patientName}</span>
+              <span class="detail-value highlight"> ${data.patientName}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Phone</span>
-              <span class="detail-value">${data.patientPhone}</span>
+              <span class="detail-value"> ${data.patientPhone}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Email</span>
-              <span class="detail-value">${data.patientEmail}</span>
+              <span class="detail-value">   ${data.patientEmail}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Appointment Type</span>
-              <span class="detail-value">${data.type}</span>
+              <span class="detail-value"> ${data.type}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Date</span>
-              <span class="detail-value">${formatEmailDate(data.date)}</span>
+              <span class="detail-value"> ${formatEmailDate(data.date)}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Time</span>
-              <span class="detail-value">${formatEmailTime(data.time)}</span>
+              <span class="detail-value"> ${formatEmailTime(data.time)}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Reason</span>
-              <span class="detail-value">${data.reason || 'Not specified'}</span>
+              <span class="detail-value"> ${data.reason || 'Not specified'}</span>
             </div>
           </div>
 
@@ -358,23 +352,23 @@ function appointmentConfirmedPatientTemplate(data: AppointmentEmailData): string
           <div class="details-card">
             <div class="detail-row">
               <span class="detail-label">Doctor</span>
-              <span class="detail-value highlight">${data.doctorName}</span>
+              <span class="detail-value highlight"> ${data.doctorName}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Appointment Type</span>
-              <span class="detail-value">${data.type}</span>
+              <span class="detail-value"> ${data.type}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Date</span>
-              <span class="detail-value">${formatEmailDate(data.date)}</span>
+              <span class="detail-value">  ${formatEmailDate(data.date)}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Time</span>
-              <span class="detail-value">${formatEmailTime(data.time)}</span>
+              <span class="detail-value"> ${formatEmailTime(data.time)}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Location</span>
-              <span class="detail-value">${data.clinicInfo}</span>
+              <span class="detail-value"> ${data.clinicInfo}</span>
             </div>
           </div>
 
@@ -429,15 +423,15 @@ function appointmentCancelledPatientTemplate(data: AppointmentEmailData): string
           <div class="details-card">
             <div class="detail-row">
               <span class="detail-label">Date</span>
-              <span class="detail-value">${formatEmailDate(data.date)}</span>
+              <span class="detail-value"> ${formatEmailDate(data.date)}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Time</span>
-              <span class="detail-value">${formatEmailTime(data.time)}</span>
+              <span class="detail-value"> ${formatEmailTime(data.time)}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Type</span>
-              <span class="detail-value">${data.type}</span>
+              <span class="detail-value"> ${data.type}</span>
             </div>
           </div>
 
@@ -491,15 +485,15 @@ function appointmentCompletedPatientTemplate(data: AppointmentEmailData): string
           <div class="details-card">
             <div class="detail-row">
               <span class="detail-label">Doctor</span>
-              <span class="detail-value highlight">${data.doctorName}</span>
+              <span class="detail-value highlight"> ${data.doctorName}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Date</span>
-              <span class="detail-value">${formatEmailDate(data.date)}</span>
+              <span class="detail-value"> ${formatEmailDate(data.date)}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Time</span>
-              <span class="detail-value">${formatEmailTime(data.time)}</span>
+              <span class="detail-value"> ${formatEmailTime(data.time)}</span>
             </div>
           </div>
 
@@ -561,15 +555,15 @@ function appointmentRejectedPatientTemplate(data: AppointmentEmailData): string 
           <div class="details-card">
             <div class="detail-row">
               <span class="detail-label">Date Requested</span>
-              <span class="detail-value">${formatEmailDate(data.date)}</span>
+              <span class="detail-value"> ${formatEmailDate(data.date)}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Time Requested</span>
-              <span class="detail-value">${formatEmailTime(data.time)}</span>
+              <span class="detail-value"> ${formatEmailTime(data.time)}</span>
             </div>
             <div class="detail-row">
               <span class="detail-label">Type</span>
-              <span class="detail-value">${data.type}</span>
+              <span class="detail-value"> ${data.type}</span>
             </div>
           </div>
 
