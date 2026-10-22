@@ -6,6 +6,7 @@ import { ScrollAnimation } from '@/components/ScrollAnimation';
 
 import { useBooking } from '@/components/layout/PublicLayout';
 import { siteData } from '@/data/siteData';
+import { googleReviewsMeta, formatRating } from '@/data/googleReviews';
 import type { SiteWideSettings } from '@/types';
 
 // Section components imports
@@ -79,6 +80,14 @@ export default function HomeClient({ children, siteWide = {} }: HomeClientProps)
             url: siteUrl,
             logo,
             priceRange: '$$',
+            aggregateRating: {
+              '@type': 'AggregateRating',
+              ratingValue: formatRating(googleReviewsMeta.ratingValue),
+              reviewCount: String(googleReviewsMeta.reviewCount),
+              ratingCount: String(googleReviewsMeta.reviewCount),
+              bestRating: String(googleReviewsMeta.bestRating),
+              worstRating: String(googleReviewsMeta.worstRating),
+            },
             openingHoursSpecification: [
               {
                 '@type': 'OpeningHoursSpecification',

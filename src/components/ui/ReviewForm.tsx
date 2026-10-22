@@ -2,6 +2,9 @@
 
 import React, { useState } from 'react';
 import { Star, Send, ShieldAlert, Loader2 } from 'lucide-react';
+import { GoogleGIcon } from './GoogleGIcon';
+
+const GOOGLE_REVIEW_URL = process.env['NEXT_PUBLIC_GOOGLE_REVIEW_URL'] || '';
 
 export function ReviewForm() {
   const [rating, setRating] = useState(5);
@@ -10,6 +13,7 @@ export function ReviewForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const [lastQuote, setLastQuote] = useState('');
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -39,12 +43,22 @@ export function ReviewForm() {
         setError(json.error || 'Failed to submit your review. Please try again.');
         return;
       }
+      setLastQuote(payload.quote);
       setSuccess(true);
     } catch {
       setError('Failed to submit your review. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleGoogleShare = async () => {
+    try {
+      await navigator.clipboard.writeText(lastQuote);
+    } catch {
+      // Clipboard access can fail — the Google page still opens.
+    }
+    window.open(GOOGLE_REVIEW_URL, '_blank', 'noopener,noreferrer');
   };
 
   if (success) {
@@ -60,6 +74,26 @@ export function ReviewForm() {
           Your review has been submitted successfully. It will appear on the website once verified
           and approved by the clinic.
         </p>
+
+        {GOOGLE_REVIEW_URL && (
+          <div className="border-dark-border/40 mx-auto max-w-md space-y-3 border-t pt-6">
+            <p className="text-dark-text-secondary text-[13px] leading-relaxed font-light">
+              Your experience helps other patients most on Google — would you share it there too?
+            </p>
+            <button
+              type="button"
+              onClick={handleGoogleShare}
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-full bg-white px-6 py-3 font-mono text-[11px] font-bold tracking-widest text-[#1f1f1f] transition-colors hover:bg-[#f1f3f4] sm:w-auto"
+            >
+              <GoogleGIcon className="h-4 w-4" />
+              COPY MY REVIEW &amp; OPEN GOOGLE
+            </button>
+            <p className="text-dark-text-secondary/40 font-mono text-[10px] tracking-wider uppercase">
+              Your review text is copied — paste it on Google
+            </p>
+          </div>
+        )}
+
         <button
           onClick={() => setSuccess(false)}
           className="text-accent mt-2 inline-block cursor-pointer font-mono text-[12px] font-bold tracking-widest uppercase hover:underline"

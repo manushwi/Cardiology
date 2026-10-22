@@ -1,5 +1,6 @@
 import { IMAGES } from '@/lib/imagekit';
 import { getSiteWideSettings } from '@/lib/supabase/queries';
+import { googleReviews, googleReviewsMeta, formatRating } from '@/data/googleReviews';
 
 export async function JsonLd() {
   const envUrl = process.env['NEXT_PUBLIC_SITE_URL'] || 'https://dr.saurabhbiswas.com';
@@ -20,6 +21,36 @@ export async function JsonLd() {
   const addressRegion = settings?.clinic_region || 'West Bengal';
   const postalCode = settings?.clinic_postal_code || '700091';
   const addressCountry = settings?.clinic_country || 'IN';
+
+  // Star rating taken from the Google Business Profile listing. Keep in sync
+  // with src/data/googleReviews.ts — that file is the single source of truth.
+  const aggregateRating = {
+    '@type': 'AggregateRating',
+    ratingValue: formatRating(googleReviewsMeta.ratingValue),
+    reviewCount: String(googleReviewsMeta.reviewCount),
+    ratingCount: String(googleReviewsMeta.reviewCount),
+    bestRating: String(googleReviewsMeta.bestRating),
+    worstRating: String(googleReviewsMeta.worstRating),
+  };
+
+  // Individual reviews are only published when they carry a real date.
+  const reviewNodes = googleReviews
+    .filter((review) => Boolean(review.publishedAt))
+    .map((review) => ({
+      '@type': 'Review',
+      author: {
+        '@type': 'Person',
+        name: review.authorName,
+      },
+      datePublished: review.publishedAt,
+      reviewBody: review.text,
+      reviewRating: {
+        '@type': 'Rating',
+        ratingValue: String(review.rating),
+        bestRating: String(googleReviewsMeta.bestRating),
+        worstRating: String(googleReviewsMeta.worstRating),
+      },
+    }));
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -44,6 +75,8 @@ export async function JsonLd() {
         },
         areaServed: 'IN',
         openingHours,
+        aggregateRating,
+        review: reviewNodes,
       },
       {
         '@type': 'MedicalClinic',
@@ -62,6 +95,8 @@ export async function JsonLd() {
         physician: {
           '@id': `${siteUrl}/#physician`,
         },
+        aggregateRating,
+        review: reviewNodes,
       },
       {
         '@type': 'WebSite',

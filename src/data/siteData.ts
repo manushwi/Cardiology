@@ -19,14 +19,6 @@ export interface CredentialItem {
   logoUrl?: string;
 }
 
-export interface TestimonialItem {
-  quote: string;
-  patientName: string;
-  condition: string;
-  stars: number;
-  consentNote: string;
-}
-
 export interface ArticleItem {
   num: string;
   category: string;
@@ -241,33 +233,6 @@ export const siteData = {
       logoUrl: 'member',
     },
   ] as CredentialItem[],
-
-  testimonials: [
-    {
-      quote:
-        "Under Dr. Biswas's care, I received a drug-eluting stent for an 85% blockage. The guidance, explanation of the anatomical frames, and the smooth procedure restored my health completely. I'm back to my morning jogs without any chest constriction.",
-      patientName: 'A. K. Mukherjee',
-      condition: 'Post-Angioplasty Patient',
-      stars: 5,
-      consentNote: 'Consent obtained for public display.',
-    },
-    {
-      quote:
-        'Dr. Saurabh took the time to explain my pacemaker options. The consultation was 45 minutes of complete face-to-face attention. He answered every question my family had. A truly empathetic physician.',
-      patientName: 'S. Dev',
-      condition: 'Pacemaker Implantation Patient',
-      stars: 5,
-      consentNote: 'Consent obtained for public display.',
-    },
-    {
-      quote:
-        'His preventative profiling caught my hyperlipidemia before it led to vascular complications. With specialized lipid-lowering protocols, my plaque risk factors have dramatically regressed.',
-      patientName: 'Dr. P. Sen',
-      condition: 'Preventative Cardiac Care Patient',
-      stars: 5,
-      consentNote: 'Consent obtained for public display.',
-    },
-  ] as TestimonialItem[],
 
   articles: [
     {

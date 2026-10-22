@@ -563,7 +563,7 @@ function appointmentRejectedPatientTemplate(data: AppointmentEmailData): string 
             </div>
             <div class="detail-row">
               <span class="detail-label">Type</span>
-              <span class="detail-value"> ${data.type}</span>
+              <span class="detail-value">  ${data.type}</span>
             </div>
           </div>
 
