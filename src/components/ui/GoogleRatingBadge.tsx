@@ -1,7 +1,8 @@
 import React from 'react';
 import { Star, ExternalLink } from 'lucide-react';
 import { GoogleGIcon } from './GoogleGIcon';
-import { getGoogleBusinessUrl, googleReviewsMeta, formatRating } from '@/data/googleReviews';
+import { googleReviewsMeta, formatRating } from '@/data/googleReviews';
+import { getGoogleBusinessUrl } from '@/lib/google-links';
 
 export function GoogleRatingBadge() {
   const { ratingValue, reviewCount } = googleReviewsMeta;

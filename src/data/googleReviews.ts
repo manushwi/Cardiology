@@ -92,16 +92,3 @@ export const googleReviews: GoogleReview[] = [
     publishedAt: '2026-10-20',
   },
 ];
-
-/**
- * Public URL of the Google Business Profile listing, used by the "View on
- * Google" links. Falls back to the g.page review link with its `/review`
- * suffix stripped, since the two share the same short id.
- */
-export function getGoogleBusinessUrl(): string {
-  const explicit = process.env['NEXT_PUBLIC_GOOGLE_BUSINESS_URL'];
-  if (explicit) return explicit;
-
-  const reviewUrl = process.env['NEXT_PUBLIC_GOOGLE_REVIEW_URL'] || '';
-  return reviewUrl.replace(/\/review\/?$/, '');
-}

@@ -2,7 +2,8 @@ import React from 'react';
 import Image from 'next/image';
 import { Star, ExternalLink } from 'lucide-react';
 import { GoogleGIcon } from './GoogleGIcon';
-import { getGoogleBusinessUrl, type GoogleReview } from '@/data/googleReviews';
+import { getGoogleBusinessUrl } from '@/lib/google-links';
+import type { GoogleReview } from '@/data/googleReviews';
 
 /** Google flags reviews posted in the last two weeks as "New". */
 const NEW_REVIEW_WINDOW_DAYS = 14;

@@ -113,8 +113,9 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const fontClass = `${manrope.variable} ${playfair.variable} ${jetbrainsMono.variable}`;
+  const siteWide = await getSiteWideSettings().catch(() => null);
 
   return (
     <html lang="en" className={fontClass}>
@@ -123,7 +124,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body className="bg-bg-warm text-text-dark min-h-screen antialiased">
-        <PublicLayout>{children}</PublicLayout>
+        <PublicLayout siteWide={siteWide}>{children}</PublicLayout>
       </body>
     </html>
   );

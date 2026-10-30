@@ -5,6 +5,7 @@ import { ScrollProvider } from '@/lib/animations/ScrollProvider';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { BookingModal } from '@/components/ui/BookingModal';
+import type { SiteWideSettings } from '@/types';
 
 // 1. Create Context for triggering Booking Modal globally
 export const BookingContext = createContext<(reason?: string) => void>(() => {});
@@ -13,7 +14,13 @@ export function useBooking() {
   return useContext(BookingContext);
 }
 
-export function PublicLayout({ children }: { children: React.ReactNode }) {
+export function PublicLayout({
+  children,
+  siteWide,
+}: {
+  children: React.ReactNode;
+  siteWide?: Partial<SiteWideSettings> | null;
+}) {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [bookingReason, setBookingReason] = useState('');
 
@@ -55,7 +62,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
           {children}
         </main>
 
-        <Footer />
+        <Footer siteSocialLinks={siteWide?.social_links} />
 
         <BookingModal
           isOpen={bookingOpen}

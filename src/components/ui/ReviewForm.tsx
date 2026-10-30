@@ -3,8 +3,9 @@
 import React, { useState } from 'react';
 import { Star, Send, ShieldAlert, Loader2 } from 'lucide-react';
 import { GoogleGIcon } from './GoogleGIcon';
+import { getGoogleReviewUrl } from '@/lib/google-links';
 
-const GOOGLE_REVIEW_URL = process.env['NEXT_PUBLIC_GOOGLE_REVIEW_URL'] || '';
+const GOOGLE_REVIEW_URL = getGoogleReviewUrl();
 
 export function ReviewForm() {
   const [rating, setRating] = useState(5);

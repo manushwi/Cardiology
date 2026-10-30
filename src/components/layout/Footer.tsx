@@ -15,8 +15,13 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import { siteData } from '@/data/siteData';
+import type { SiteSocialLinks } from '@/types';
 
-export function Footer() {
+interface FooterProps {
+  siteSocialLinks?: SiteSocialLinks;
+}
+
+export function Footer({ siteSocialLinks }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
   const [address, setAddress] = useState(siteData.doctor.address);
@@ -24,6 +29,12 @@ export function Footer() {
   const [email, setEmail] = useState(siteData.doctor.email);
   const [lat, setLat] = useState<number | null>(null);
   const [lng, setLng] = useState<number | null>(null);
+  const [socialLinks, setSocialLinks] = useState<SiteSocialLinks>({
+    linkedin: siteData.doctor.social_links.linkedin,
+    twitter: siteData.doctor.social_links.twitter,
+    instagram: siteData.doctor.social_links.instagram,
+    ...siteSocialLinks,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -39,6 +50,9 @@ export function Footer() {
         if (p.contact_details?.email) setEmail(p.contact_details.email);
         if (p.clinic_lat != null) setLat(p.clinic_lat);
         if (p.clinic_lng != null) setLng(p.clinic_lng);
+        if (p.social_links && typeof p.social_links === 'object') {
+          setSocialLinks((prev) => ({ ...prev, ...p.social_links }));
+        }
       })
       .catch(() => {
         /* keep defaults */
@@ -53,6 +67,10 @@ export function Footer() {
   const mapSrc = mapQuery
     ? `https://maps.google.com/maps?q=${mapQuery}&z=16&output=embed`
     : undefined;
+  const telHref = `tel:${phone.replace(/[^\d+]/g, '')}`;
+  const linkedinUrl = socialLinks.linkedin?.trim();
+  const twitterUrl = socialLinks.twitter?.trim();
+  const instagramUrl = socialLinks.instagram?.trim();
 
   return (
     <footer
@@ -86,35 +104,43 @@ export function Footer() {
               interventions. Restoring patient quality of life with precise diagnostics.
             </p>
 
-            <div className="flex gap-4 pt-2">
-              <a
-                href={siteData.doctor.social_links.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-dark-text-secondary hover:text-accent transition-colors"
-                aria-label="LinkedIn"
-              >
-                <Linkedin className="h-4.5 w-4.5" />
-              </a>
-              <a
-                href={siteData.doctor.social_links.twitter}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-dark-text-secondary hover:text-accent transition-colors"
-                aria-label="Twitter"
-              >
-                <Twitter className="h-4.5 w-4.5" />
-              </a>
-              <a
-                href={siteData.doctor.social_links.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-dark-text-secondary hover:text-accent transition-colors"
-                aria-label="Instagram"
-              >
-                <Instagram className="h-4.5 w-4.5" />
-              </a>
-            </div>
+            {(linkedinUrl || twitterUrl || instagramUrl) && (
+              <div className="flex gap-4 pt-2">
+                {linkedinUrl && (
+                  <a
+                    href={linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-dark-text-secondary hover:text-accent transition-colors"
+                    aria-label="LinkedIn"
+                  >
+                    <Linkedin className="h-4.5 w-4.5" />
+                  </a>
+                )}
+                {twitterUrl && (
+                  <a
+                    href={twitterUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-dark-text-secondary hover:text-accent transition-colors"
+                    aria-label="Twitter"
+                  >
+                    <Twitter className="h-4.5 w-4.5" />
+                  </a>
+                )}
+                {instagramUrl && (
+                  <a
+                    href={instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-dark-text-secondary hover:text-accent transition-colors"
+                    aria-label="Instagram"
+                  >
+                    <Instagram className="h-4.5 w-4.5" />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Quick links sitemaps */}
@@ -151,7 +177,7 @@ export function Footer() {
               </div>
               <div className="flex items-center gap-3">
                 <Phone className="text-accent h-4.5 w-4.5 flex-shrink-0" />
-                <a href={`tel:${phone}`} className="hover:text-accent font-mono transition-colors">
+                <a href={telHref} className="hover:text-accent font-mono transition-colors">
                   {phone}
                 </a>
               </div>
@@ -168,7 +194,7 @@ export function Footer() {
 
             <div className="flex flex-wrap gap-4 pt-2">
               <a
-                href={`tel:${phone}`}
+                href={telHref}
                 className="btn border-dark-border hover:border-accent bg-dark-panel flex items-center justify-center gap-2 rounded-full border px-4 py-2.5 font-mono text-[11px] font-semibold tracking-wider text-white transition-all"
               >
                 <Phone className="text-accent h-3.5 w-3.5" />

@@ -1,7 +1,8 @@
 import { ExternalLink, Star } from 'lucide-react';
 import { GoogleGIcon } from './GoogleGIcon';
+import { getGoogleReviewUrl } from '@/lib/google-links';
 
-const GOOGLE_REVIEW_URL = process.env['NEXT_PUBLIC_GOOGLE_REVIEW_URL'] || '';
+const GOOGLE_REVIEW_URL = getGoogleReviewUrl();
 
 export function GoogleCTACard() {
   if (!GOOGLE_REVIEW_URL) return null;
