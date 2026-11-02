@@ -21,7 +21,7 @@ INSERT INTO doctor_profile (
   350.00,
   '{"phone": "+1 (555) 123-4567", "email": "appointments@nanobotmedical.com"}',
   'Nanobot Medical Cardiology Center, 123 Heart Health Blvd, Medical District, NYC 10001',
-  '{"linkedin": "https://linkedin.com/in/drsarahchen", "twitter": "https://twitter.com/drsarahchen"}'
+  '{"linkedin": "https://linkedin.com/in/drsarahchen", "facebook": "", "youtube": ""}'
 ) ON CONFLICT DO NOTHING;
 
 -- Insert default availability (Mon-Fri 9AM-5PM, 30 min slots)
@@ -104,7 +104,7 @@ INSERT INTO site_settings (setting_key, setting_value) VALUES
   ('contact_email', '"appointments@nanobotmedical.com"'),
   ('contact_phone', '"+1 (555) 123-4567"'),
   ('clinic_address', '"Nanobot Medical Cardiology Center, 123 Heart Health Blvd, Medical District, NYC 10001"'),
-  ('social_links', '{"linkedin": "https://linkedin.com/company/nanobotmedical", "twitter": "https://twitter.com/nanobotmedical", "instagram": "https://instagram.com/nanobotmedical"}'),
+  ('social_links', '{"linkedin": "https://linkedin.com/company/nanobotmedical", "facebook": "", "instagram": "https://instagram.com/nanobotmedical", "youtube": ""}'),
   ('booking_enabled', 'true'),
   ('video_consultation_enabled', 'true')
 ON CONFLICT (setting_key) DO NOTHING;

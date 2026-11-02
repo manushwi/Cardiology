@@ -8,8 +8,9 @@ import {
   Phone,
   MapPin,
   Linkedin,
-  Twitter,
+  Facebook,
   Instagram,
+  Youtube,
   ShieldAlert,
   MessageSquare,
 } from 'lucide-react';
@@ -31,8 +32,9 @@ export function Footer({ siteSocialLinks }: FooterProps) {
   const [lng, setLng] = useState<number | null>(null);
   const [socialLinks, setSocialLinks] = useState<SiteSocialLinks>({
     linkedin: siteData.doctor.social_links.linkedin,
-    twitter: siteData.doctor.social_links.twitter,
+    facebook: siteData.doctor.social_links.facebook,
     instagram: siteData.doctor.social_links.instagram,
+    youtube: siteData.doctor.social_links.youtube,
     ...siteSocialLinks,
   });
 
@@ -69,8 +71,9 @@ export function Footer({ siteSocialLinks }: FooterProps) {
     : undefined;
   const telHref = `tel:${phone.replace(/[^\d+]/g, '')}`;
   const linkedinUrl = socialLinks.linkedin?.trim();
-  const twitterUrl = socialLinks.twitter?.trim();
+  const facebookUrl = socialLinks.facebook?.trim();
   const instagramUrl = socialLinks.instagram?.trim();
+  const youtubeUrl = socialLinks.youtube?.trim();
 
   return (
     <footer
@@ -104,7 +107,7 @@ export function Footer({ siteSocialLinks }: FooterProps) {
               interventions. Restoring patient quality of life with precise diagnostics.
             </p>
 
-            {(linkedinUrl || twitterUrl || instagramUrl) && (
+            {(linkedinUrl || facebookUrl || instagramUrl || youtubeUrl) && (
               <div className="flex gap-4 pt-2">
                 {linkedinUrl && (
                   <a
@@ -117,15 +120,15 @@ export function Footer({ siteSocialLinks }: FooterProps) {
                     <Linkedin className="h-4.5 w-4.5" />
                   </a>
                 )}
-                {twitterUrl && (
+                {facebookUrl && (
                   <a
-                    href={twitterUrl}
+                    href={facebookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-dark-text-secondary hover:text-accent transition-colors"
-                    aria-label="Twitter"
+                    aria-label="Facebook"
                   >
-                    <Twitter className="h-4.5 w-4.5" />
+                    <Facebook className="h-4.5 w-4.5" />
                   </a>
                 )}
                 {instagramUrl && (
@@ -137,6 +140,17 @@ export function Footer({ siteSocialLinks }: FooterProps) {
                     aria-label="Instagram"
                   >
                     <Instagram className="h-4.5 w-4.5" />
+                  </a>
+                )}
+                {youtubeUrl && (
+                  <a
+                    href={youtubeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-dark-text-secondary hover:text-accent transition-colors"
+                    aria-label="YouTube"
+                  >
+                    <Youtube className="h-4.5 w-4.5" />
                   </a>
                 )}
               </div>

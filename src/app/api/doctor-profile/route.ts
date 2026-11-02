@@ -54,8 +54,9 @@ const doctorUpdateSchema = z.object({
   social_links: z
     .object({
       linkedin: z.string().optional(),
-      twitter: z.string().optional(),
+      facebook: z.string().optional(),
       instagram: z.string().optional(),
+      youtube: z.string().optional(),
     })
     .optional(),
 });

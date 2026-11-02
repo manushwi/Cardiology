@@ -32,8 +32,9 @@ export const mockDoctorProfile: DoctorProfile = {
   clinic_address: 'Biswas Heart Care Clinic, 1st Floor, Medical Plaza, Salt Lake, Kolkata 700091',
   social_links: {
     linkedin: 'https://linkedin.com/in/dr-saurabh-biswas',
-    twitter: 'https://twitter.com/dr_saurabh_biswas',
+    facebook: '',
     instagram: 'https://instagram.com/dr_saurabh_biswas',
+    youtube: '',
   },
   updated_at: new Date().toISOString(),
 };
@@ -398,8 +399,9 @@ export const mockSiteSettings: Record<string, SiteSetting> = {
     setting_key: 'social_links',
     setting_value: {
       linkedin: 'https://linkedin.com/company/nanobotmedical',
-      twitter: 'https://twitter.com/nanobotmedical',
+      facebook: '',
       instagram: 'https://instagram.com/nanobotmedical',
+      youtube: '',
     },
     updated_at: new Date().toISOString(),
   },

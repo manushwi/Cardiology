@@ -57,8 +57,9 @@ export const siteData = {
     ],
     social_links: {
       linkedin: 'https://linkedin.com/in/dr-saurabh-biswas',
-      twitter: 'https://twitter.com/dr_saurabh_biswas',
+      facebook: '',
       instagram: 'https://instagram.com/dr_saurabh_biswas',
+      youtube: '',
     },
   },
 

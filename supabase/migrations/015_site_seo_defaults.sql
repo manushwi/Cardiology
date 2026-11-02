@@ -60,6 +60,6 @@ VALUES
   ('clinic_postal_code', '"700091"', NOW()),
   ('clinic_country', '"IN"', NOW()),
   ('opening_hours', '"Mo-Fr 09:00-17:00"', NOW()),
-  ('social_links', '{"linkedin":"https://linkedin.com/in/dr-saurabh-biswas","twitter":"https://twitter.com/dr_saurabh_biswas","instagram":"https://instagram.com/dr_saurabh_biswas"}', NOW())
+  ('social_links', '{"linkedin":"https://linkedin.com/in/dr-saurabh-biswas","facebook":"","instagram":"https://instagram.com/dr_saurabh_biswas","youtube":""}', NOW())
 ON CONFLICT (setting_key) DO UPDATE
 SET setting_value = EXCLUDED.setting_value, updated_at = NOW();

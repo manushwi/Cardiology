@@ -1,9 +1,4 @@
-import type {
-  EducationEntry,
-  ExperienceEntry,
-  SpecializationEntry,
-  LanguageEntry,
-} from '@/types';
+import type { EducationEntry, ExperienceEntry, SpecializationEntry, LanguageEntry } from '@/types';
 
 export interface DoctorProfileData {
   name: string;
@@ -25,7 +20,7 @@ export interface DoctorProfileData {
   clinic_lat: number | null;
   clinic_lng: number | null;
   contact_details: { phone: string; email: string; address: string };
-  social_links: { linkedin?: string; twitter?: string; instagram?: string };
+  social_links: { linkedin?: string; facebook?: string; instagram?: string; youtube?: string };
 }
 
 // --- Default CV data for Dr. Saurabh Biswas ---

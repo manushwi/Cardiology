@@ -581,21 +581,26 @@ function DoctorProfileEditor() {
             onClearInvalid={() => clearMissing('email')}
           />
         </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
           <TextField
             label="LinkedIn URL"
             value={profile.social_links.linkedin || ''}
             onChange={(v) => set({ social_links: { ...profile.social_links, linkedin: v } })}
           />
           <TextField
-            label="Twitter/X URL"
-            value={profile.social_links.twitter || ''}
-            onChange={(v) => set({ social_links: { ...profile.social_links, twitter: v } })}
+            label="Facebook URL"
+            value={profile.social_links.facebook || ''}
+            onChange={(v) => set({ social_links: { ...profile.social_links, facebook: v } })}
           />
           <TextField
             label="Instagram URL"
             value={profile.social_links.instagram || ''}
             onChange={(v) => set({ social_links: { ...profile.social_links, instagram: v } })}
+          />
+          <TextField
+            label="YouTube URL"
+            value={profile.social_links.youtube || ''}
+            onChange={(v) => set({ social_links: { ...profile.social_links, youtube: v } })}
           />
         </div>
       </SectionShell>

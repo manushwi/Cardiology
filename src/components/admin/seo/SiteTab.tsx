@@ -52,8 +52,9 @@ const LABELS = {
   clinic_country: 'Country Code',
   opening_hours: 'Opening Hours (JSON-LD)',
   linkedin: 'LinkedIn',
-  twitter: 'Twitter / X',
+  facebook: 'Facebook',
   instagram: 'Instagram',
+  youtube: 'YouTube',
 } as const;
 
 function label(key: string): string {
@@ -264,8 +265,8 @@ export function SiteTab({ settings, savingKey, onSave }: SiteTabProps) {
         style={{ backgroundColor: '#161714', border: '1px solid rgba(255,255,255,0.06)' }}
       >
         <h3 className="mb-4 text-sm font-semibold text-white/85">Social Links</h3>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {['linkedin', 'twitter', 'instagram'].map((key) => (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {['linkedin', 'facebook', 'instagram', 'youtube'].map((key) => (
             <Field
               key={key}
               label={label(key)}

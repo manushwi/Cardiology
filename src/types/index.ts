@@ -52,8 +52,9 @@ export interface DoctorProfile {
   slot_duration?: number | null;
   social_links: {
     linkedin?: string;
-    twitter?: string;
+    facebook?: string;
     instagram?: string;
+    youtube?: string;
   };
   updated_at: string;
 }
@@ -149,7 +150,6 @@ export interface SiteSetting {
 
 export interface SiteSocialLinks {
   linkedin?: string;
-  twitter?: string;
   instagram?: string;
   facebook?: string;
   youtube?: string;
