@@ -1,54 +1,76 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-const FALLBACK_IMAGE = '/assets/dr_biswas_video_thumb.jpg';
+gsap.registerPlugin(ScrollTrigger);
 
-interface DoctorImageResponse {
-  success: boolean;
-  data?: { profile_image?: string | null } | null;
-}
+const POSTER_IMAGE = '/assets/bissu-thumb.jpg';
 
 export function VideoReel() {
-  const [doctorImage, setDoctorImage] = useState<string>(FALLBACK_IMAGE);
+  const sectionRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    let cancelled = false;
-    fetch('/api/doctor-profile')
-      .then((res) => res.json())
-      .then((json: DoctorImageResponse) => {
-        if (cancelled) return;
-        if (json.success && json.data?.profile_image) {
-          setDoctorImage(json.data.profile_image);
-        }
-      })
-      .catch(() => {
-        /* keep fallback */
+    const section = sectionRef.current;
+    const video = videoRef.current;
+    if (!section || !video) return;
+
+    const playVideo = () => {
+      video.muted = true;
+      video.play().catch(() => {
+        /* autoplay can be blocked until user interaction */
       });
+    };
+    const pauseVideo = () => video.pause();
+
+    const trigger = ScrollTrigger.create({
+      trigger: section,
+      start: 'top 80%',
+      end: 'bottom 20%',
+      onToggle: (self) => {
+        if (self.isActive) playVideo();
+        else pauseVideo();
+      },
+    });
+
+    const rect = section.getBoundingClientRect();
+    if (rect.top < window.innerHeight * 0.8 && rect.bottom > window.innerHeight * 0.2) {
+      playVideo();
+    }
+
     return () => {
-      cancelled = true;
+      trigger.kill();
+      video.pause();
     };
   }, []);
 
   return (
     <section
+      ref={sectionRef}
       id="video-reel"
       className="bg-dark-bg relative overflow-hidden px-6 py-24 text-white md:px-12 md:py-32"
       aria-labelledby="video-title"
     >
       <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-16">
-        {/* Left: Doctor Portrait */}
+        {/* Left: Welcome Video */}
         <div className="border-dark-border group bg-dark-panel relative overflow-hidden rounded-2xl border shadow-2xl lg:col-span-7">
           <div className="relative aspect-video w-full">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={doctorImage}
-              alt="Dr. Saurabh Biswas"
-              className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-[1.01]"
-              loading="lazy"
+            <video
+              ref={videoRef}
+              src="/assets/bissu.mp4"
+              poster={POSTER_IMAGE}
+              muted
+              playsInline
+              loop
+              controls
+              preload="metadata"
+              className="h-full w-full object-cover"
+              aria-label="Dr. Saurabh Biswas welcome video"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#000000]/80 via-transparent to-transparent" />
-            <div className="bg-dark-bg/80 border-dark-border absolute bottom-4 left-4 rounded-lg border px-3 py-1.5 font-mono text-[12px] font-bold tracking-wider text-white uppercase backdrop-blur-sm">
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#000000]/80 via-transparent to-transparent" />
+            <div className="bg-dark-bg/80 border-dark-border absolute top-4 left-4 rounded-lg border px-3 py-1.5 font-mono text-[12px] font-bold tracking-wider text-white uppercase backdrop-blur-sm">
               MEET DR. BISWAS
             </div>
           </div>
