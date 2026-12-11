@@ -46,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const stats = [
-  { value: '5+', label: 'Years of Experience' },
+  { value: '7+', label: 'Years of Experience' },
   { value: '4+', label: 'Hospitals & Roles' },
   { value: '3', label: 'Degrees (MBBS, MD, DrNB)' },
   { value: '5', label: 'Clinical Skills' },
